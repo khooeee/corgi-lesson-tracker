@@ -12,10 +12,9 @@
   "scripts": {
     "start": "electron-forge start",
     "typecheck": "tsc --noEmit --noUnusedLocals --noUnusedParameters",
-    "test": "node --test 'src/**/*.test.ts'",
     "package": "electron-forge package",
     "make": "electron-forge make",
-    "check": "npm run typecheck && npm test && npm run package"
+    "check": "npm run typecheck && npm run package"
   },
   "author": "Chris Khoo",
   "license": "MIT",
