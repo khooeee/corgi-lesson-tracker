@@ -2,7 +2,18 @@
 
 Mac app that tracks a week of lessons: whether each class was journaled, revised on enough later days, and has its content saved, such as a recording or a summary. Each of these can have notes, files and links. It also tracks daily practice, such as piano or reading, holidays included.
 
-## Start
+## Install
+
+You need a Mac with Apple Silicon (M1 or later).
+
+1. Download the `.dmg` from the [latest release](../../releases/latest).
+2. Open it and drag **Corgi Lesson Tracker** into Applications.
+
+The app doesn't update itself. To update, quit it, then download the new version and replace the old one. Your data stays where it is.
+
+**Compose in Gmail** needs [gog](https://github.com/openclaw/gogcli), signed in to your Google account with Gmail. Without it, everything else works.
+
+## Run from source
 
 You need [Node.js](https://nodejs.org) 22.18 or later.
 
@@ -11,9 +22,7 @@ npm install
 npm start
 ```
 
-For an app you can keep in Applications, run `npm run package` and copy it from `out/`.
-
-**Compose in Gmail** needs [gog](https://github.com/openclaw/gogcli), signed in to your Google account with Gmail. Without it, everything else works.
+To build the app yourself, run `npm run package` and copy it from `out/`, or `npm run make` for a `.dmg` in `out/make/`.
 
 ## Use
 
@@ -42,6 +51,24 @@ Updating the app can upgrade the database, and older versions of the app can't o
 ```sh
 npm run check
 ```
+
+## Release
+
+Push a version tag, and GitHub builds, signs and notarizes the `.dmg`, then publishes it as a release. The tag sets the app's version.
+
+```sh
+git tag v0.1.0 origin/main
+git push origin v0.1.0
+```
+
+To try a build without releasing it, run the **Release** workflow by hand and download the `.dmg` from its page.
+
+The workflow needs these repository secrets:
+
+- `MACOS_CERTIFICATE`: a Developer ID Application certificate with its private key, as a `.p12` file in base64
+- `MACOS_CERTIFICATE_PASSWORD`: the password of that `.p12` file
+- `MACOS_NOTARY_KEY`: the contents of an App Store Connect API key, a `.p8` file
+- `MACOS_NOTARY_KEY_ID` and `MACOS_NOTARY_ISSUER_ID`: that key's ID and issuer ID
 
 ## License
 
