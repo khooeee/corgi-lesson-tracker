@@ -16,16 +16,16 @@ interface Props {
 export function LessonTable({ title, lessons, today, selectedKey, onSelect }: Props) {
   const days = [...Map.groupBy(lessons, (lesson) => lesson.date)];
   return (
-    <section className="card">
+    <section className="card lessons">
       {title && <h2>{title}</h2>}
       <table>
         <tbody>
           {days.map(([date, onDay], index) => (
             <Fragment key={date}>
-              <tr className="day">
+              <tr className={`day ${date === today ? 'today' : ''}`}>
                 {/* Keeps the day above the class names, not the times. */}
                 <td />
-                <th>{formatDay(date)}{date === today && ' · Today'}</th>
+                <th className="date">{formatDay(date)}{date === today && ' · Today'}</th>
                 {index === 0 ? (
                   <>
                     <th scope="col">Journal</th>
