@@ -155,6 +155,41 @@ test('a version 7 lesson keeps its links, and a revised day can now have some to
   );
 });
 
+test('a version 8 lesson keeps everything, and its other files move to its journal', (t) => {
+  const lesson = { classId: 'drums', date: '2030-01-09' };
+  const part = `part TEXT NOT NULL CHECK (part IN ('journal', 'recording', 'summary', 'other')
+    OR part GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]')`;
+  const db = reopen(
+    t,
+    8,
+    `DROP TABLE files;
+     CREATE TABLE files (id INTEGER PRIMARY KEY AUTOINCREMENT, class_id TEXT NOT NULL, lesson_date TEXT NOT NULL,
+       ${part}, name TEXT NOT NULL, path TEXT, url TEXT, CHECK ((path IS NULL) <> (url IS NULL))) STRICT;
+     INSERT INTO files VALUES
+       (4, 'drums', '2030-01-09', 'summary', 'class.pdf', 'files/class.pdf', NULL),
+       (5, 'drums', '2030-01-09', 'other', 'photo.jpg', 'files/photo.jpg', NULL),
+       (6, 'drums', '2030-01-09', '2030-01-10', 'example.com/a', NULL, 'https://example.com/a');
+     DROP TABLE journals;
+     CREATE TABLE notes (class_id TEXT NOT NULL, lesson_date TEXT NOT NULL, ${part}, text TEXT NOT NULL,
+       PRIMARY KEY (class_id, lesson_date, part)) STRICT;
+     INSERT INTO notes VALUES
+       ('drums', '2030-01-09', 'journal', 'Paradiddles'),
+       ('drums', '2030-01-16', '2030-01-17', 'Rolls');
+     INSERT INTO revisions VALUES ('drums', '2030-01-09', '2030-01-10'), ('drums', '2030-01-16', '2030-01-17');`,
+  );
+  const lessons = new LessonStore(db);
+  assert.deepEqual(
+    lessons.read(lesson.date, lesson.date)(lesson).files.map(({ id, part }) => [id, part]),
+    [[4, 'summary'], [5, 'journal'], [6, '2030-01-10']],
+  );
+  assert.deepEqual(lessons.getFile(5), { name: 'photo.jpg', path: 'files/photo.jpg' });
+  const next = { ...lesson, date: '2030-01-16' };
+  assert.deepEqual(lessons.read(next.date, next.date)(next).notes, { '2030-01-17': 'Rolls' });
+  for (const table of ['files', 'notes']) {
+    assert.throws(() => db.exec(`UPDATE ${table} SET part = 'other'`), /CHECK constraint/);
+  }
+});
+
 test('a file from a newer version is left alone', (t) => {
   assert.throws(() => reopen(t, 99, ''), /newer version/);
 });

@@ -15,15 +15,19 @@ export const FILES = `
   ) STRICT;
 `;
 
-/** Lets a revised day have files and links too. A table's checks can't change in place, so this makes a new one. */
+/** Brings files and links up to the parts a lesson has now. A table's checks can't change in place, so this makes a new one. */
 export function upgradeFiles(db: DatabaseSync, version: number): void {
   // Until version 7 a lesson only had files, not links.
   if (version < 7) db.exec('ALTER TABLE files ADD COLUMN url TEXT');
+  // Until version 8 the part was called a kind, and a revised day had no files.
+  if (version < 8) db.exec('ALTER TABLE files RENAME COLUMN kind TO part');
+  // Until version 9 a lesson also had other files. They move to its journal, so none are lost.
   db.exec(`
     ALTER TABLE files RENAME TO old_files;
     ${FILES}
     INSERT INTO files (id, class_id, lesson_date, part, name, path, url)
-      SELECT id, class_id, lesson_date, kind, name, path, url FROM old_files;
+      SELECT id, class_id, lesson_date, CASE part WHEN 'other' THEN 'journal' ELSE part END, name, path, url
+      FROM old_files;
     DROP TABLE old_files;
   `);
 }
