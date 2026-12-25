@@ -10,6 +10,7 @@ import { dataRoot } from './main/paths.ts';
 import { registerRevisionIpc } from './main/lessons/registerRevisionIpc.ts';
 import { registerIpc } from './main/registerIpc.ts';
 import { startReminders } from './main/reminder/startReminders.ts';
+import { showDevIcon } from './main/showDevIcon.ts';
 import { showWindow } from './main/showWindow.ts';
 
 app.setName('Corgi Lesson Tracker');
@@ -22,6 +23,7 @@ function start(): void {
   registerClassIpc(stores);
   registerFileIpc(root, stores);
   registerRevisionIpc(root, stores);
+  showDevIcon();
   createWindow();
   startReminders(stores);
   app.on('second-instance', showWindow);

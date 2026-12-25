@@ -19,6 +19,7 @@ Electron app for one family: weekly classes with journaling, revision and upload
 - `src/shared/hasContent.ts`, `src/shared/partLabel.ts`, `src/shared/contentSummary.ts` — the parts of a lesson: its recording or summary, journal, and each day he revised, named by that day. Notes, files and links all belong to a part.
 - `src/shared/lesson.ts`, `src/shared/week.ts`, `src/shared/trackerApi.ts` — the types, and the typed `window.tracker` bridge that `src/preload.ts` provides.
 - `src/main.ts`, `src/main/createWindow.ts`, `src/main/showWindow.ts`, `src/main/registerIpc.ts` — Electron entry, window, and IPC handlers.
+- `assets/` — the app icon: `icon.icns` for the packaged app, and `icon.png`, which `src/main/showDevIcon.ts` puts in the Dock under `npm start`. Make both from the same picture.
 - `src/main/db/` — opening the database and upgrading older files, and one store per kind of record.
 - `src/main/lessons/` — joins the timetable with what was saved into a week, and adds and removes revised days.
 - `src/main/files/` — copying, opening and removing a lesson's files and links. Both are rows in `files`. `src/shared/webAddress.ts` checks a link.
