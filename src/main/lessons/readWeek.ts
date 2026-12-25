@@ -5,6 +5,7 @@ import type { Week } from '../../shared/week.ts';
 import type { Stores } from '../db/Stores.ts';
 import { readPracticeWeek } from '../practices/readPracticeWeek.ts';
 import { readLessons } from './readLessons.ts';
+import { readUnfinishedWeeks } from './readUnfinishedWeeks.ts';
 
 /** Everything the week page shows for the week starting on `monday`. */
 export function readWeek(stores: Stores, monday: string, today: string): Week {
@@ -22,6 +23,7 @@ export function readWeek(stores: Stores, monday: string, today: string): Week {
             ({ progress }) => progress.state === 'open',
           )
         : [],
+    unfinishedWeeks: readUnfinishedWeeks(stores, today),
     practices: readPracticeWeek(stores, monday, today),
     holidays: stores.holidays.between(monday, sunday),
   };

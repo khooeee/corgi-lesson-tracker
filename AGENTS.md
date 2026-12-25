@@ -22,12 +22,12 @@ Electron app for a family's lessons: weekly classes with journaling, revision an
 - `src/main.ts`, `src/main/createWindow.ts`, `src/main/showWindow.ts`, `src/main/registerIpc.ts` — Electron entry, window, and IPC handlers.
 - `assets/` — the app icon: `icon.icns` for the packaged app, and `icon.png`, which `src/main/showDevIcon.ts` puts in the Dock under `npm start`. Make both from the same picture.
 - `src/main/db/` — opening the database and upgrading older files, and one store per kind of record.
-- `src/main/lessons/` — joins the timetable with what was saved into a week, and adds and removes revised days.
+- `src/main/lessons/` — joins the timetable with what was saved into a week, finds earlier weeks with classes to finish, and adds and removes revised days.
 - `src/main/files/` — copying, opening and removing a lesson's files and links. Both are rows in `files`. `src/shared/webAddress.ts` checks a link.
 - `src/main/reminder/` — the 7pm notification.
 - `src/main/email/` — making a Gmail draft with `gog`, a command the user installs and signs in with, and opening it. It never sends.
 - `src/renderer/App.tsx`, `useWeek.ts`, `useAutosave.ts` — layout, loading and saving, and fields that save themselves.
-- `src/renderer/features/` — `week/` (page and class table), `lesson/` (side panel, where `SectionCard.tsx` frames each section, `SectionStatus.tsx` is its status, also used in the class table, and `PartFields.tsx` is the notes, files and links of one part), `classes/` (add and edit forms, in the same place), `practice/` (the daily practice table, and its add and edit forms in the side panel's place), `holidays/` (the list, and the add form in the side panel's place), `email/` (the progress of each class, to copy or compose in Gmail, styled inline because a stylesheet doesn't go along). `src/shared/progressItems.ts` says what is done and not done for a lesson.
+- `src/renderer/features/` — `week/` (page, class table, and the buttons to unfinished weeks), `lesson/` (side panel, where `SectionCard.tsx` frames each section, `SectionStatus.tsx` is its status, also used in the class table, and `PartFields.tsx` is the notes, files and links of one part), `classes/` (add and edit forms, in the same place), `practice/` (the daily practice table, and its add and edit forms in the side panel's place), `holidays/` (the list, and the add form in the side panel's place), `email/` (the progress of each class, to copy or compose in Gmail, styled inline because a stylesheet doesn't go along). `src/shared/progressItems.ts` says what is done and not done for a lesson.
 
 ## Conventions
 

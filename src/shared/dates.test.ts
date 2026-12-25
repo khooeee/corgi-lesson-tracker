@@ -4,6 +4,7 @@ import { addDays } from './addDays.ts';
 import { exampleClasses } from './exampleClasses.ts';
 import { formatDay } from './formatDay.ts';
 import { formatMinutes } from './formatMinutes.ts';
+import { formatWeek } from './formatWeek.ts';
 import { isDate } from './isDate.ts';
 import { lessonsBetween } from './lessonsBetween.ts';
 import { mondayOf } from './mondayOf.ts';
@@ -14,6 +15,13 @@ test('days cross years and clock changes', () => {
   assert.equal(mondayOf('2030-01-13'), '2030-01-07');
   assert.equal(mondayOf('2030-01-07'), '2030-01-07');
   assert.equal(formatDay('2030-01-07'), 'Mon, Jan 7');
+});
+
+test('a week is named by its first and last day', () => {
+  // The spaces around the dash are thin ones.
+  const plain = (monday: string) => formatWeek(monday).replace(/\s/g, ' ');
+  assert.equal(plain('2030-01-07'), 'Jan 7 – 13');
+  assert.equal(plain('2030-01-28'), 'Jan 28 – Feb 3');
 });
 
 test('only real days are accepted', () => {

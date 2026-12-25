@@ -8,6 +8,12 @@ export interface Holiday {
   to: string;
 }
 
+/** An earlier week, and how many of its classes are still to finish. */
+export interface UnfinishedWeek {
+  monday: string;
+  unfinished: number;
+}
+
 /** Everything the week page shows. */
 export interface Week {
   today: string;
@@ -18,6 +24,8 @@ export interface Week {
   lessons: Lesson[];
   /** Unfinished lessons from last week that are not late yet. Only on the current week. */
   stillDue: Lesson[];
+  /** Every week before the current one with classes to finish, earliest first. The same on every week. */
+  unfinishedWeeks: UnfinishedWeek[];
   /** What is practiced every day. */
   practices: PracticeWeek[];
   holidays: Holiday[];
