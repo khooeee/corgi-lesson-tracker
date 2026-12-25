@@ -1,0 +1,60 @@
+import { formatDay } from '../../../shared/formatDay';
+import type { Lesson } from '../../../shared/lesson';
+import { uploadLabel } from '../../../shared/uploadLabel';
+import type { Save } from '../../save';
+import { FileSection } from './FileSection';
+import { JournalField } from './JournalField';
+import { RevisionSection } from './RevisionSection';
+import { StatusBadge } from './StatusBadge';
+
+interface Props {
+  lesson: Lesson;
+  today: string;
+  save: Save;
+  onClose: () => void;
+}
+
+/** Everything about one lesson, beside the week. */
+export function LessonPanel({ lesson, today, save, onClose }: Props) {
+  const { weeklyClass, skip } = lesson;
+  const upload = weeklyClass.upload?.kind;
+
+  return (
+    <aside aria-label={weeklyClass.name}>
+      <header>
+        <div>
+          <h2>{weeklyClass.name}</h2>
+          <span className="muted">{[formatDay(lesson.date), weeklyClass.time].filter(Boolean).join(' · ')}</span>
+        </div>
+        <StatusBadge lesson={lesson} />
+        <button className="plain" aria-label="Close" onClick={onClose}>✕</button>
+      </header>
+
+      {skip?.by !== 'holiday' && (
+        <button onClick={() => void save(window.tracker.setSkipped(lesson, !skip))}>
+          {skip ? 'Don’t skip this class' : 'Skip this class'}
+        </button>
+      )}
+
+      <section>
+        <h3>Journal</h3>
+        <JournalField lesson={lesson} save={save} />
+        <FileSection lesson={lesson} kind="journal" addLabel="Add photo or PDF" save={save} />
+      </section>
+
+      <RevisionSection lesson={lesson} today={today} save={save} />
+
+      {upload && (
+        <section>
+          <h3>{uploadLabel[upload]}</h3>
+          <FileSection lesson={lesson} kind={upload} addLabel={`Add ${upload}`} save={save} />
+        </section>
+      )}
+
+      <section>
+        <h3>Other files</h3>
+        <FileSection lesson={lesson} kind="other" addLabel="Add file" save={save} />
+      </section>
+    </aside>
+  );
+}

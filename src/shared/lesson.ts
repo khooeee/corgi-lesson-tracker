@@ -1,0 +1,41 @@
+import type { WeeklyClass } from './weeklyClass.ts';
+
+/** One class on one day. */
+export interface LessonRef {
+  classId: string;
+  date: string;
+}
+
+export type FileKind = 'journal' | 'recording' | 'summary' | 'other';
+
+export interface LessonFile {
+  id: number;
+  kind: FileKind;
+  name: string;
+}
+
+export type Skip = { by: 'lesson' } | { by: 'holiday'; name: string };
+
+/** What was saved for a lesson. */
+export interface LessonRecord {
+  journal: string;
+  /** Days he revised, earliest first. */
+  revisedOn: string[];
+  files: LessonFile[];
+  skip: Skip | null;
+}
+
+export interface LessonProgress {
+  journaled: boolean;
+  revised: boolean;
+  /** `none` when this class has nothing to upload, `later` when it is not out yet. */
+  upload: 'none' | 'later' | 'missing' | 'done';
+  state: 'skipped' | 'upcoming' | 'open' | 'late' | 'done';
+}
+
+export interface Lesson extends LessonRef, LessonRecord {
+  weeklyClass: WeeklyClass;
+  /** The last day before the next class. Work after it still counts, but as late. */
+  dueBy: string;
+  progress: LessonProgress;
+}

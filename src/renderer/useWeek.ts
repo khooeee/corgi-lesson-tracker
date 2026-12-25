@@ -1,0 +1,44 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Week } from '../shared/week';
+import { errorText } from './errorText';
+
+/** Loads a week (null is the current one) and keeps it current after every change. */
+export function useWeek(monday: string | null) {
+  const [week, setWeek] = useState<Week | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const latest = useRef(0);
+
+  const refresh = useCallback(async () => {
+    const request = ++latest.current;
+    try {
+      const loaded = await window.tracker.getWeek(monday);
+      // A slower answer for a week the user already left must not replace the newer one.
+      if (request === latest.current) setWeek(loaded);
+    } catch (problem) {
+      setError(errorText(problem));
+    }
+  }, [monday]);
+
+  useEffect(() => {
+    void refresh();
+    // The day may have changed while the app was in the background.
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, [refresh]);
+
+  /** Waits for a change to be saved, then reloads. */
+  const save = useCallback(
+    async (change: Promise<void>) => {
+      try {
+        await change;
+        setError(null);
+      } catch (problem) {
+        setError(errorText(problem));
+      }
+      await refresh();
+    },
+    [refresh],
+  );
+
+  return { week, error, save, clearError: () => setError(null) };
+}

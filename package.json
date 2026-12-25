@@ -1,0 +1,38 @@
+{
+  "name": "corgi-lesson-tracker",
+  "productName": "Corgi Lesson Tracker",
+  "version": "0.1.0",
+  "description": "Desktop app for tracking weekly lessons, revision, recordings and daily piano practice",
+  "main": ".vite/build/main.cjs",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "start": "electron-forge start",
+    "typecheck": "tsc --noEmit --noUnusedLocals --noUnusedParameters",
+    "test": "node --test 'src/**/*.test.ts'",
+    "package": "electron-forge package",
+    "check": "npm run typecheck && npm test && npm run package"
+  },
+  "author": "Chris Khoo",
+  "devDependencies": {
+    "@electron-forge/cli": "^8.0.1",
+    "@electron-forge/plugin-fuses": "^8.0.1",
+    "@electron-forge/plugin-vite": "^8.0.1",
+    "@electron-forge/shared-types": "8.0.1",
+    "@electron/fuses": "^2.1.3",
+    "@types/node": "24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "45.7.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.3"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

@@ -1,0 +1,21 @@
+import type { FileKind, LessonRef } from './lesson.ts';
+import type { Holiday, Week } from './week.ts';
+
+/** What the window can ask the main process to do, as `window.tracker`. */
+export interface TrackerApi {
+  /** The week starting on `monday`, or the current one. */
+  getWeek(monday: string | null): Promise<Week>;
+  saveJournal(lesson: LessonRef, text: string): Promise<void>;
+  addRevision(lesson: LessonRef, date: string): Promise<void>;
+  removeRevision(lesson: LessonRef, date: string): Promise<void>;
+  setSkipped(lesson: LessonRef, skipped: boolean): Promise<void>;
+  /** Asks which files to add, then copies them. */
+  addFiles(lesson: LessonRef, kind: FileKind): Promise<void>;
+  openFile(id: number): Promise<void>;
+  /** Asks first, then moves the app's copy to the Trash. */
+  removeFile(id: number): Promise<void>;
+  addHoliday(holiday: Omit<Holiday, 'id'>): Promise<void>;
+  removeHoliday(id: number): Promise<void>;
+  /** Null clears the day. */
+  setPiano(date: string, minutes: number | null): Promise<void>;
+}
