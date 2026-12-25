@@ -6,7 +6,7 @@ import { SCHEDULES, upgradeSchedules } from './upgradeSchedules.ts';
 import { upgradeClassTimes } from './upgradeClassTimes.ts';
 
 /** Raise this when the tables change, and upgrade older files in `openDatabase`. */
-const VERSION = 8;
+const VERSION = 9;
 
 /** `id` is also a folder name, so it only holds letters, digits and dashes. */
 const CLASSES = `
@@ -73,7 +73,7 @@ export function openDatabase(file: string): DatabaseSync {
     }
     if (version > 0) {
       upgradeFiles(db, version);
-      upgradeNotes(db);
+      upgradeNotes(db, version);
     }
     db.exec(`PRAGMA user_version = ${VERSION}; COMMIT;`);
     return db;

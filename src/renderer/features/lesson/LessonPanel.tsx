@@ -3,7 +3,6 @@ import { formatDay } from '../../../shared/formatDay';
 import type { Lesson } from '../../../shared/lesson';
 import { partLabel } from '../../../shared/partLabel';
 import type { Save } from '../../save';
-import { FileSection } from './FileSection';
 import { PartFields } from './PartFields';
 import { RevisionSection } from './RevisionSection';
 import { StatusBadge } from './StatusBadge';
@@ -57,11 +56,6 @@ export function LessonPanel({ lesson, today, save, onEditClass, onClose }: Props
       )}
 
       {(weeklyClass.revise || revisedOn.length > 0) && <RevisionSection lesson={lesson} today={today} save={save} />}
-
-      <section>
-        <h3>{partLabel('other')}</h3>
-        <FileSection lesson={lesson} part="other" save={save} />
-      </section>
     </aside>
   );
 }

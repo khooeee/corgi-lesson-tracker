@@ -12,8 +12,19 @@ export const NOTES = `
   ) STRICT;
 `;
 
-/** Lets every part of a lesson have notes. Until version 8 only the journal had them. */
-export function upgradeNotes(db: DatabaseSync): void {
+/** Brings notes up to the parts a lesson has now. Other files, a part until version 9, never had any. */
+export function upgradeNotes(db: DatabaseSync, version: number): void {
+  if (version === 8) {
+    db.exec(`
+      ALTER TABLE notes RENAME TO old_notes;
+      ${NOTES}
+      INSERT INTO notes (class_id, lesson_date, part, text)
+        SELECT class_id, lesson_date, part, text FROM old_notes;
+      DROP TABLE old_notes;
+    `);
+    return;
+  }
+  // Until version 8 only the journal had notes.
   db.exec(`
     ${NOTES}
     INSERT INTO notes (class_id, lesson_date, part, text)
