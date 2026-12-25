@@ -24,7 +24,11 @@ export function EditClassPanel({ lesson, monday, save, onClose }: Props) {
   const [from, setFrom] = useState(monday);
   const [saving, setSaving] = useState(false);
   const problem = classProblem(details);
-  const asksWeek = details.weekday !== weeklyClass.weekday || !sameUpload(details.upload, weeklyClass.upload);
+  const asksWeek =
+    details.weekday !== weeklyClass.weekday ||
+    details.journal !== weeklyClass.journal ||
+    details.revise !== weeklyClass.revise ||
+    !sameUpload(details.upload, weeklyClass.upload);
 
   const submit = async () => {
     setSaving(true);
@@ -49,7 +53,7 @@ export function EditClassPanel({ lesson, monday, save, onClose }: Props) {
         {asksWeek && (
           <>
             <StartingWeekField monday={monday} value={from} onChange={setFrom} />
-            <p className="muted">Earlier weeks keep the old day and upload.</p>
+            <p className="muted">Earlier weeks keep the old day, journal, revise and upload choices.</p>
           </>
         )}
         {problem && <p className="bad">{problem}</p>}

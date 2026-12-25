@@ -6,7 +6,7 @@ import type { WeeklyClass } from './weeklyClass.ts';
 /** Works out where a lesson stands from what was saved for it. */
 export function buildLesson(weeklyClass: WeeklyClass, date: string, record: LessonRecord, today: string): Lesson {
   const dueBy = addDays(date, 6);
-  const { upload: needed } = weeklyClass;
+  const { journal, revise, upload: needed } = weeklyClass;
 
   const journaled = record.journal.trim() !== '' || record.files.some((file) => file.kind === 'journal');
   const revised = record.revisedOn.length >= revisionsNeeded;
@@ -19,7 +19,8 @@ export function buildLesson(weeklyClass: WeeklyClass, date: string, record: Less
 
   let state: LessonProgress['state'] = 'open';
   if (record.skip) state = 'skipped';
-  else if (journaled && revised && (upload === 'none' || upload === 'done')) state = 'done';
+  else if (!journal && !revise && !needed) state = 'none';
+  else if ((journaled || !journal) && (revised || !revise) && (upload === 'none' || upload === 'done')) state = 'done';
   else if (today < date) state = 'upcoming';
   else if (today > dueBy) state = 'late';
 

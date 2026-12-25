@@ -47,6 +47,16 @@ test('a new upload keeps a day that changes in a later week', () => {
   assert.deepEqual(lessons().map(({ weeklyClass }) => weeklyClass.upload?.kind), ['recording', undefined, undefined, undefined]);
 });
 
+test('what a class needs changes from the chosen week, one choice at a time', () => {
+  const { edit, lessons } = newStores();
+  edit('2030-01-28', { revise: false });
+  edit('2030-01-14', { journal: false }, '2030-01-21');
+  assert.deepEqual(
+    lessons().map(({ weeklyClass: { journal, revise, upload } }) => [journal, revise, upload?.kind]),
+    [[true, true, 'recording'], [true, true, 'recording'], [false, true, 'recording'], [false, false, 'recording']],
+  );
+});
+
 test('the first day can move either way, also after the class changed its day', () => {
   const { edit, days, lessons } = newStores();
   edit('2030-01-21', { weekday: 4 });

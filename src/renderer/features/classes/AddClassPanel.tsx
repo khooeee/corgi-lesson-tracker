@@ -24,6 +24,8 @@ export function AddClassPanel({ week, save, onClose }: Props) {
     endsAt: null,
     // Not earlier than today, so a new class isn't already behind.
     startsOn: week.monday > week.today ? week.monday : week.today,
+    journal: true,
+    revise: true,
   }));
   const [saving, setSaving] = useState(false);
   const { startsOn, weekday } = details;

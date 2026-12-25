@@ -22,9 +22,13 @@ export function LessonRow({ lesson, selected, onSelect }: Props) {
         <button className="link" aria-pressed={selected}>{weeklyClass.name}</button>
         {weeklyClass.program && <small>{weeklyClass.program}</small>}
       </td>
-      <td>{!skipped && (progress.journaled ? <span className="ok">✓ Done</span> : <span className="muted">Not yet</span>)}</td>
       <td>
-        {!skipped && (
+        {!skipped && weeklyClass.journal && (
+          <span className={progress.journaled ? 'ok' : 'muted'}>{progress.journaled ? '✓ Done' : 'Not yet'}</span>
+        )}
+      </td>
+      <td>
+        {!skipped && weeklyClass.revise && (
           <span className={progress.revised ? 'ok' : 'muted'}>
             {progress.revised && '✓ '}{revisedOn.length} of {revisionsNeeded}
           </span>

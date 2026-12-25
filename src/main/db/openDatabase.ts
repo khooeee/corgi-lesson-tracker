@@ -1,9 +1,10 @@
 import { DatabaseSync } from 'node:sqlite';
+import { upgradeNeeds } from './upgradeNeeds.ts';
 import { SCHEDULES, upgradeSchedules } from './upgradeSchedules.ts';
 import { upgradeClassTimes } from './upgradeClassTimes.ts';
 
 /** Raise this when the tables change, and upgrade older files in `openDatabase`. */
-const VERSION = 4;
+const VERSION = 5;
 
 /** `id` is also a folder name, so it only holds letters, digits and dashes. */
 const CLASSES = `
@@ -72,6 +73,7 @@ export function openDatabase(file: string): DatabaseSync {
     if (version === 0) db.exec(SCHEMA);
     // Version 1 had the timetable in the code.
     else if (version === 1) db.exec(CLASSES + SCHEDULES);
+    else if (version === 4) upgradeNeeds(db);
     else {
       if (version === 2) upgradeClassTimes(db);
       upgradeSchedules(db);
