@@ -10,7 +10,7 @@ interface Props {
 export function UploadField({ upload, onChange }: Props) {
   return (
     <label>
-      Upload
+      Upload lesson content
       <select value={upload ?? ''} onChange={(event) => onChange((event.target.value || undefined) as ClassUpload | undefined)}>
         <option value="">Nothing</option>
         <option value="recording">{uploadLabel.recording}</option>

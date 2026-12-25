@@ -38,6 +38,7 @@ export function ClassFields({ details, onChange }: Props) {
         First day
         <input type="date" value={details.startsOn} onChange={(event) => set({ startsOn: event.target.value })} />
       </label>
+      <UploadField upload={details.upload} onChange={(upload) => set({ upload })} />
       <div className="pair">
         <label className="check">
           <input type="checkbox" checked={details.journal} onChange={(event) => set({ journal: event.target.checked })} />
@@ -48,7 +49,6 @@ export function ClassFields({ details, onChange }: Props) {
           Revise
         </label>
       </div>
-      <UploadField upload={details.upload} onChange={(upload) => set({ upload })} />
     </>
   );
 }
