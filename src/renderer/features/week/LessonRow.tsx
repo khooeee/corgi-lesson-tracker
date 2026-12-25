@@ -17,11 +17,11 @@ export function LessonRow({ lesson, selected, onSelect }: Props) {
 
   return (
     <tr className={`lesson ${progress.state} ${selected ? 'selected' : ''}`} onClick={onSelect}>
-      <td>
+      <td className="time">{formatClassTime(weeklyClass) || '–'}</td>
+      <td className="class">
         <button className="link" aria-pressed={selected}>{weeklyClass.name}</button>
         {weeklyClass.program && <small>{weeklyClass.program}</small>}
       </td>
-      <td className="time">{formatClassTime(weeklyClass) || <span className="muted">–</span>}</td>
       <td>{!skipped && (progress.journaled ? <span className="ok">✓ Done</span> : <span className="muted">Not yet</span>)}</td>
       <td>
         {!skipped && (

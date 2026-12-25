@@ -87,9 +87,10 @@ thead th:first-child { color: var(--text); font-size: 15px; font-weight: 700; }
 .day th { padding: 12px 0 4px; color: var(--muted); font-size: 12px; }
 .lesson { cursor: pointer; }
 .lesson td { padding: 8px 8px 8px 0; border-top: 1px solid var(--border); }
-.lesson td:first-child { width: 30%; }
-.lesson td:first-child small { margin-left: 8px; }
-.lesson .time { white-space: nowrap; }
+/* As narrow as the longest time, with every time right beside its class. */
+.lesson .time { width: 1%; color: var(--muted); font-size: 11px; text-align: right; white-space: nowrap; }
+.lesson .class { width: 36%; }
+.lesson .class small { margin-left: 8px; }
 .lesson:hover td, .lesson.selected td { background: var(--panel-2); }
 .lesson.skipped button.link { color: var(--muted); }
 
