@@ -13,7 +13,7 @@ interface Props {
   save: Save;
 }
 
-/** The days he revised this lesson. Each day counts once, and the lesson's own day doesn't count. */
+/** The days this lesson was revised. Each day counts once, and the lesson's own day doesn't count. */
 export function RevisionSection({ lesson, today, save }: Props) {
   const { revisions } = lesson.weeklyClass;
 

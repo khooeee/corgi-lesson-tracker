@@ -1,4 +1,4 @@
-/** Which part of a lesson a row belongs to: one that every lesson can have, or a day he revised it. */
+/** Which part of a lesson a row belongs to: one that every lesson can have, or a day it was revised. */
 export const PART = `
     part TEXT NOT NULL CHECK (
       part IN ('content', 'journal')

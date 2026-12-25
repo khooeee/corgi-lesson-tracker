@@ -14,7 +14,7 @@ export function changeClass(stores: Stores, classId: string, change: () => void,
     const after = daysShown();
     const hidden = before.findLast((date) => !after.includes(date));
     if (hidden) {
-      throw new Error(`This would hide his work for the ${formatDay(hidden)} class. ${advice}`);
+      throw new Error(`This would hide saved work for the ${formatDay(hidden)} class. ${advice}`);
     }
   });
 }

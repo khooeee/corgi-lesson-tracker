@@ -6,7 +6,7 @@ import type { Lesson } from './lesson.ts';
 export function reminderText(lessons: Lesson[], pianoMinutes: number | null, today: string): string | null {
   const open = lessons.filter((lesson) => lesson.progress.state === 'open');
   const toJournal = open.filter(({ weeklyClass, progress }) => weeklyClass.journal && !progress.journaled);
-  // Each revision needs its own day, so these run out of days unless he revises tonight.
+  // Each revision needs its own day, so these run out of days unless one is done tonight.
   const toRevise = open.filter((lesson) => {
     const missing = lesson.weeklyClass.revisions - lesson.revisedOn.length;
     if (missing <= 0 || today <= lesson.date || lesson.revisedOn.some((day) => day === today)) return false;

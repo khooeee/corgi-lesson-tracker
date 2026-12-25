@@ -6,10 +6,10 @@ export interface LessonRef {
   date: string;
 }
 
-/** A day he revised a lesson, as `YYYY-MM-DD`. */
+/** A day a lesson was revised, as `YYYY-MM-DD`. */
 export type RevisedDay = `${number}-${number}-${number}`;
 
-/** A part of a lesson that things are added to. Each day he revised is a part of its own, named by that day. */
+/** A part of a lesson that things are added to. Each revised day is a part of its own, named by that day. */
 export type LessonPart = 'content' | 'journal' | RevisedDay;
 
 /** A file or a link that was added to a part of a lesson. */
@@ -27,7 +27,7 @@ export type Skip = { by: 'lesson' } | { by: 'holiday'; name: string };
 export interface LessonRecord {
   /** What was typed for each part that has any. */
   notes: Partial<Record<LessonPart, string>>;
-  /** Days he revised, earliest first. */
+  /** Days it was revised, earliest first. */
   revisedOn: RevisedDay[];
   files: LessonFile[];
   skip: Skip | null;

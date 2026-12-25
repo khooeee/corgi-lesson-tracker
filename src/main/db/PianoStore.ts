@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 
-/** Saves how many minutes of piano he did each day. */
+/** Saves how many minutes of piano were played each day. */
 export class PianoStore {
   readonly #db: DatabaseSync;
 

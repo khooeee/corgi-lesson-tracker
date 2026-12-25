@@ -16,7 +16,7 @@ Electron app for one family: weekly classes with journaling, revision and upload
 - `src/main/classes/` — adding, editing and removing classes, and refusing a change that would hide saved work. `src/shared/classProblem.ts` checks a filled-in class.
 - `src/shared/exampleClasses.ts` — an invented timetable for tests.
 - `src/shared/buildLesson.ts` — the rules: what counts as journaled, revised, uploaded, late and done. A class that needs nothing is only shown. `pianoDay.ts` and `reminderText.ts` hold the rules for piano and the evening reminder.
-- `src/shared/hasContent.ts`, `src/shared/partLabel.ts`, `src/shared/contentSummary.ts` — the parts of a lesson: its content (a recording, a summary or both), journal, and each day he revised, named by that day. Notes, files and links all belong to a part.
+- `src/shared/hasContent.ts`, `src/shared/partLabel.ts`, `src/shared/contentSummary.ts` — the parts of a lesson: its content (a recording, a summary or both), journal, and each day it was revised, named by that day. Notes, files and links all belong to a part.
 - `src/shared/lesson.ts`, `src/shared/week.ts`, `src/shared/trackerApi.ts` — the types, and the typed `window.tracker` bridge that `src/preload.ts` provides.
 - `src/main.ts`, `src/main/createWindow.ts`, `src/main/showWindow.ts`, `src/main/registerIpc.ts` — Electron entry, window, and IPC handlers.
 - `assets/` — the app icon: `icon.icns` for the packaged app, and `icon.png`, which `src/main/showDevIcon.ts` puts in the Dock under `npm start`. Make both from the same picture.
