@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
-import type { ClassDetails, ClassUpload, WeeklyClass } from '../../shared/weeklyClass.ts';
+import type { ClassDetails, WeeklyClass } from '../../shared/weeklyClass.ts';
 import { newClassId } from './newClassId.ts';
 
 interface Row {
@@ -14,7 +14,7 @@ interface Row {
   weekday: number;
   journal: number;
   revise: number;
-  upload: ClassUpload | null;
+  upload: number;
 }
 
 /** The weekly timetable. Its names and times are the same in every week. Its days, and what they need, can change from a week on. */
@@ -44,7 +44,7 @@ export class ClassStore {
       startsOn: row.first_date,
       journal: row.journal === 1,
       revise: row.revise === 1,
-      upload: row.upload ?? undefined,
+      upload: row.upload === 1,
       from: row.from_date,
       to: row.to_date,
     }));
@@ -63,7 +63,7 @@ export class ClassStore {
         `INSERT INTO schedules (class_id, from_date, weekday, journal, revise, upload)
          VALUES (?, ?, ?, ?, ?, ?)`,
       )
-      .run(id, startsOn, weekday, Number(journal), Number(revise), upload ?? null);
+      .run(id, startsOn, weekday, Number(journal), Number(revise), Number(upload));
     return id;
   }
 
@@ -100,9 +100,9 @@ export class ClassStore {
     this.#db.prepare('UPDATE schedules SET revise = ? WHERE class_id = ? AND from_date >= ?').run(Number(revise), id, from);
   }
 
-  setUpload(id: string, upload: ClassUpload | undefined, from: string): void {
+  setUpload(id: string, upload: boolean, from: string): void {
     this.#splitAt(id, from);
-    this.#db.prepare('UPDATE schedules SET upload = ? WHERE class_id = ? AND from_date >= ?').run(upload ?? null, id, from);
+    this.#db.prepare('UPDATE schedules SET upload = ? WHERE class_id = ? AND from_date >= ?').run(Number(upload), id, from);
   }
 
   /** Ends a class the day before `from`. */

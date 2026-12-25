@@ -38,16 +38,28 @@ function reopen(t: TestContext, version: number, tables: string): DatabaseSync {
   const lessons = new LessonStore(db);
   const { notes, files } = lessons.read(lesson.date, lesson.date)(lesson);
   assert.deepEqual(notes, { journal: 'Paradiddles' });
-  assert.deepEqual(files[0], { id: 4, part: 'summary', name: 'class.pdf', url: undefined });
+  assert.deepEqual(files[0], { id: 4, part: 'content', name: 'class.pdf', url: undefined });
   assert.deepEqual(lessons.getFile(4), { name: 'class.pdf', path: 'files/class.pdf' });
   return db;
 }
+
+/** Versions 6 to 9, with a class that changed what must be uploaded. */
+const timetable = `
+  CREATE TABLE classes (id TEXT PRIMARY KEY, name TEXT NOT NULL, program TEXT, starts_at TEXT, ends_at TEXT) STRICT;
+  CREATE TABLE schedules (class_id TEXT NOT NULL, from_date TEXT NOT NULL, to_date TEXT, weekday INTEGER NOT NULL,
+    journal INTEGER NOT NULL DEFAULT 1, revise INTEGER NOT NULL DEFAULT 1, upload TEXT CHECK (upload IN ('recording', 'summary')),
+    PRIMARY KEY (class_id, from_date), CHECK (to_date >= from_date)) STRICT;
+  INSERT INTO classes VALUES ('drums', 'Drums', NULL, '16:00', NULL);
+  INSERT INTO schedules VALUES
+    ('drums', '2030-01-07', '2030-01-13', 3, 1, 1, 'summary'),
+    ('drums', '2030-01-14', '2030-01-20', 3, 1, 1, 'recording'),
+    ('drums', '2030-01-21', NULL, 3, 1, 1, NULL);`;
 
 test('a version 1 file gains the timetable', (t) => {
   const classes = new ClassStore(reopen(t, 1, ''));
   for (const weeklyClass of Object.values(exampleClasses)) classes.add(weeklyClass);
   assert.deepEqual(classes.all().map(({ id }) => id), ['pottery', 'drums', 'chess']);
-  assert.deepEqual(classes.all()[1].upload, 'summary');
+  assert.deepEqual(classes.all().map(({ upload }) => upload), [true, true, false]);
 });
 
 test('a version 2 timetable gets real times and keeps the rest', (t) => {
@@ -78,8 +90,9 @@ test('a version 2 timetable gets real times and keeps the rest', (t) => {
   );
   const { name, program, startsOn, upload } = classes[0];
   assert.deepEqual({ name, program, startsOn, upload }, {
-    name: 'Range', program: 'Club', startsOn: '2030-01-07', upload: 'summary',
+    name: 'Range', program: 'Club', startsOn: '2030-01-07', upload: true,
   });
+  assert.equal(classes[1].upload, false);
 });
 
 test('a version 3 class keeps its day, first day and upload, and goes on', (t) => {
@@ -108,7 +121,7 @@ test('a version 4 class still needs its journal and revising, and can now go wit
   const classes = new ClassStore(db);
   assert.deepEqual(classes.all(), [{ ...exampleClasses.drums, program: undefined }]);
   classes.add({ ...exampleClasses.chess, journal: false, revise: false });
-  assert.deepEqual(classes.all()[1], { ...exampleClasses.chess, journal: false, revise: false, upload: undefined });
+  assert.deepEqual(classes.all()[1], { ...exampleClasses.chess, journal: false, revise: false });
 });
 
 test('a version 5 class keeps its upload, but not when that was ready', (t) => {
@@ -127,8 +140,8 @@ test('a version 5 class keeps its upload, but not when that was ready', (t) => {
 });
 
 test('a version 6 lesson keeps its files, and can now have links', (t) => {
-  const lessons = new LessonStore(reopen(t, 6, ''));
-  lessons.addLink({ classId: 'drums', date: '2030-01-09' }, 'summary', 'https://example.com/a');
+  const lessons = new LessonStore(reopen(t, 6, timetable));
+  lessons.addLink({ classId: 'drums', date: '2030-01-09' }, 'content', 'https://example.com/a');
   assert.deepEqual(lessons.getFile(5), { name: 'example.com/a', url: 'https://example.com/a' });
 });
 
@@ -144,14 +157,15 @@ test('a version 7 lesson keeps its links, and a revised day can now have some to
      INSERT INTO files SELECT *, NULL FROM older_files;
      DROP TABLE older_files;
      INSERT INTO files VALUES (5, 'drums', '2030-01-09', 'summary', 'example.com/a', NULL, 'https://example.com/a');
-     INSERT INTO revisions VALUES ('drums', '2030-01-09', '2030-01-10');`,
+     INSERT INTO revisions VALUES ('drums', '2030-01-09', '2030-01-10');
+     ${timetable}`,
   );
   const lessons = new LessonStore(db);
   assert.deepEqual(lessons.getFile(5), { name: 'example.com/a', url: 'https://example.com/a' });
   lessons.addLink(lesson, '2030-01-10', 'https://example.com/b');
   assert.deepEqual(
     lessons.read(lesson.date, lesson.date)(lesson).files.map(({ id, part }) => [id, part]),
-    [[4, 'summary'], [5, 'summary'], [6, '2030-01-10']],
+    [[4, 'content'], [5, 'content'], [6, '2030-01-10']],
   );
 });
 
@@ -175,12 +189,13 @@ test('a version 8 lesson keeps everything, and its other files move to its journ
      INSERT INTO notes VALUES
        ('drums', '2030-01-09', 'journal', 'Paradiddles'),
        ('drums', '2030-01-16', '2030-01-17', 'Rolls');
-     INSERT INTO revisions VALUES ('drums', '2030-01-09', '2030-01-10'), ('drums', '2030-01-16', '2030-01-17');`,
+     INSERT INTO revisions VALUES ('drums', '2030-01-09', '2030-01-10'), ('drums', '2030-01-16', '2030-01-17');
+     ${timetable}`,
   );
   const lessons = new LessonStore(db);
   assert.deepEqual(
     lessons.read(lesson.date, lesson.date)(lesson).files.map(({ id, part }) => [id, part]),
-    [[4, 'summary'], [5, 'journal'], [6, '2030-01-10']],
+    [[4, 'content'], [5, 'journal'], [6, '2030-01-10']],
   );
   assert.deepEqual(lessons.getFile(5), { name: 'photo.jpg', path: 'files/photo.jpg' });
   const next = { ...lesson, date: '2030-01-16' };
@@ -188,6 +203,38 @@ test('a version 8 lesson keeps everything, and its other files move to its journ
   for (const table of ['files', 'notes']) {
     assert.throws(() => db.exec(`UPDATE ${table} SET part = 'other'`), /CHECK constraint/);
   }
+});
+
+test('a version 9 recording and summary become one part, for a class that needs an upload or doesn’t', (t) => {
+  const part = `part TEXT NOT NULL CHECK (part IN ('journal', 'recording', 'summary')
+    OR part GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]')`;
+  const db = reopen(
+    t,
+    9,
+    `DROP TABLE files;
+     CREATE TABLE files (id INTEGER PRIMARY KEY AUTOINCREMENT, class_id TEXT NOT NULL, lesson_date TEXT NOT NULL,
+       ${part}, name TEXT NOT NULL, path TEXT, url TEXT, CHECK ((path IS NULL) <> (url IS NULL))) STRICT;
+     INSERT INTO files VALUES
+       (4, 'drums', '2030-01-09', 'summary', 'class.pdf', 'files/class.pdf', NULL),
+       (5, 'drums', '2030-01-09', 'recording', 'example.com/a', NULL, 'https://example.com/a');
+     DROP TABLE journals;
+     CREATE TABLE notes (class_id TEXT NOT NULL, lesson_date TEXT NOT NULL, ${part}, text TEXT NOT NULL,
+       PRIMARY KEY (class_id, lesson_date, part)) STRICT;
+     INSERT INTO notes VALUES
+       ('drums', '2030-01-09', 'journal', 'Paradiddles'),
+       ('drums', '2030-01-16', 'summary', 'Fills'),
+       ('drums', '2030-01-16', 'recording', 'Rolls'),
+       ('drums', '2030-01-16', 'journal', 'Flams');
+     ${timetable}`,
+  );
+  const lessons = new LessonStore(db);
+  const read = (date: string) => lessons.read(date, date)({ classId: 'drums', date });
+  assert.deepEqual(read('2030-01-09').files.map(({ id, part }) => [id, part]), [[4, 'content'], [5, 'content']]);
+  assert.deepEqual(read('2030-01-16').notes, { content: 'Rolls\n\nFills', journal: 'Flams' });
+  assert.deepEqual(
+    new ClassStore(db).all().map(({ from, to, upload }) => [from, to, upload]),
+    [['2030-01-07', '2030-01-13', true], ['2030-01-14', '2030-01-20', true], ['2030-01-21', null, false]],
+  );
 });
 
 test('a file from a newer version is left alone', (t) => {

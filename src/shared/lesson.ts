@@ -1,4 +1,4 @@
-import type { ClassUpload, WeeklyClass } from './weeklyClass.ts';
+import type { WeeklyClass } from './weeklyClass.ts';
 
 /** One class on one day. */
 export interface LessonRef {
@@ -10,7 +10,7 @@ export interface LessonRef {
 export type RevisedDay = `${number}-${number}-${number}`;
 
 /** A part of a lesson that things are added to. Each day he revised is a part of its own, named by that day. */
-export type LessonPart = ClassUpload | 'journal' | RevisedDay;
+export type LessonPart = 'content' | 'journal' | RevisedDay;
 
 /** A file or a link that was added to a part of a lesson. */
 export interface LessonFile {

@@ -1,7 +1,6 @@
 import { formatClassTime } from '../../../shared/formatClassTime';
 import type { Lesson } from '../../../shared/lesson';
 import { revisionsNeeded } from '../../../shared/revisionsNeeded';
-import { uploadLabel } from '../../../shared/uploadLabel';
 import { StatusBadge } from '../lesson/StatusBadge';
 
 interface Props {
@@ -15,7 +14,6 @@ export function LessonRow({ lesson, selected, onSelect }: Props) {
   const skipped = progress.state === 'skipped';
   // Nothing is owed before the class is held.
   const unmet = progress.state === 'upcoming' ? 'muted' : 'bad';
-  const uploadName = weeklyClass.upload ? uploadLabel[weeklyClass.upload] : '';
 
   return (
     <tr className={`lesson ${progress.state} ${selected ? 'selected' : ''}`} onClick={onSelect}>
@@ -25,9 +23,9 @@ export function LessonRow({ lesson, selected, onSelect }: Props) {
         {weeklyClass.program && <small>{weeklyClass.program}</small>}
       </td>
       <td>
-        {!skipped && progress.upload === 'done' && <span className="ok">✓ {uploadName}</span>}
-        {!skipped && progress.upload === 'missing' && <span className="bad">{uploadName} missing</span>}
-        {!skipped && progress.upload === 'later' && <span className="muted">{uploadName} later</span>}
+        {!skipped && progress.upload === 'done' && <span className="ok">✓ Done</span>}
+        {!skipped && progress.upload === 'missing' && <span className="bad">Missing</span>}
+        {!skipped && progress.upload === 'later' && <span className="muted">Later</span>}
       </td>
       <td>
         {!skipped && weeklyClass.journal && (

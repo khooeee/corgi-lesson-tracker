@@ -42,9 +42,9 @@ test('a new name and time show in every week', () => {
 test('a new upload keeps a day that changes in a later week', () => {
   const { edit, days, lessons } = newStores();
   edit('2030-01-28', { weekday: 4 });
-  edit('2030-01-14', { upload: undefined });
+  edit('2030-01-14', { upload: false });
   assert.deepEqual(days(), ['01-07', '01-14', '01-21', '01-31']);
-  assert.deepEqual(lessons().map(({ weeklyClass }) => weeklyClass.upload), ['recording', undefined, undefined, undefined]);
+  assert.deepEqual(lessons().map(({ weeklyClass }) => weeklyClass.upload), [true, false, false, false]);
 });
 
 test('what a class needs changes from the chosen week, one choice at a time', () => {
@@ -53,7 +53,7 @@ test('what a class needs changes from the chosen week, one choice at a time', ()
   edit('2030-01-14', { journal: false }, '2030-01-21');
   assert.deepEqual(
     lessons().map(({ weeklyClass: { journal, revise, upload } }) => [journal, revise, upload]),
-    [[true, true, 'recording'], [true, true, 'recording'], [false, true, 'recording'], [false, false, 'recording']],
+    [[true, true, true], [true, true, true], [false, true, true], [false, false, true]],
   );
 });
 

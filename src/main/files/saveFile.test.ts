@@ -15,9 +15,9 @@ test('files are copied beside each other, and a failed copy leaves nothing', asy
   const source = path.join(root, 'class.mp4');
   writeFileSync(source, 'video');
 
-  await saveFile(root, store, lesson, 'recording', source);
-  await saveFile(root, store, lesson, 'recording', source);
-  await assert.rejects(saveFile(root, store, lesson, 'recording', path.join(root, 'gone.mp4')));
+  await saveFile(root, store, lesson, 'content', source);
+  await saveFile(root, store, lesson, 'content', source);
+  await assert.rejects(saveFile(root, store, lesson, 'content', path.join(root, 'gone.mp4')));
 
   const { files } = store.read(lesson.date, lesson.date)(lesson);
   assert.deepEqual(files.map(({ name }) => name), ['class.mp4', 'class 2.mp4']);

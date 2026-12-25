@@ -1,5 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { PART } from './partColumn.ts';
+import { UPGRADED_PART } from './upgradedPart.ts';
 
 /** What was added to a part of a lesson: a file in the data folder, or a link. */
 export const FILES = `
@@ -21,13 +22,11 @@ export function upgradeFiles(db: DatabaseSync, version: number): void {
   if (version < 7) db.exec('ALTER TABLE files ADD COLUMN url TEXT');
   // Until version 8 the part was called a kind, and a revised day had no files.
   if (version < 8) db.exec('ALTER TABLE files RENAME COLUMN kind TO part');
-  // Until version 9 a lesson also had other files. They move to its journal, so none are lost.
   db.exec(`
     ALTER TABLE files RENAME TO old_files;
     ${FILES}
     INSERT INTO files (id, class_id, lesson_date, part, name, path, url)
-      SELECT id, class_id, lesson_date, CASE part WHEN 'other' THEN 'journal' ELSE part END, name, path, url
-      FROM old_files;
+      SELECT id, class_id, lesson_date, ${UPGRADED_PART}, name, path, url FROM old_files;
     DROP TABLE old_files;
   `);
 }

@@ -4,9 +4,10 @@ import { upgradeNeeds } from './upgradeNeeds.ts';
 import { NOTES, upgradeNotes } from './upgradeNotes.ts';
 import { SCHEDULES, upgradeSchedules } from './upgradeSchedules.ts';
 import { upgradeClassTimes } from './upgradeClassTimes.ts';
+import { upgradeUploads } from './upgradeUploads.ts';
 
 /** Raise this when the tables change, and upgrade older files in `openDatabase`. */
-const VERSION = 9;
+const VERSION = 10;
 
 /** `id` is also a folder name, so it only holds letters, digits and dashes. */
 const CLASSES = `
@@ -66,10 +67,11 @@ export function openDatabase(file: string): DatabaseSync {
     else if (version <= 3) {
       if (version === 2) upgradeClassTimes(db);
       upgradeSchedules(db);
-    } else if (version <= 5) {
+    } else {
       if (version === 4) upgradeNeeds(db);
       // Until version 6 a class also had how many days later its upload was ready.
-      db.exec('ALTER TABLE schedules DROP COLUMN upload_after_days');
+      if (version <= 5) db.exec('ALTER TABLE schedules DROP COLUMN upload_after_days');
+      upgradeUploads(db);
     }
     if (version > 0) {
       upgradeFiles(db, version);

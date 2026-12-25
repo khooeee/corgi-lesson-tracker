@@ -1,9 +1,8 @@
 import { formatDay } from './formatDay.ts';
 import { isRevisedDay } from './isRevisedDay.ts';
 import type { LessonPart } from './lesson.ts';
-import { uploadLabel } from './uploadLabel.ts';
 
-const labels = { ...uploadLabel, journal: 'Journal' };
+const labels = { content: 'Lesson content', journal: 'Journal' };
 
 /** What a part of a lesson is called in the app. */
 export function partLabel(part: LessonPart): string {

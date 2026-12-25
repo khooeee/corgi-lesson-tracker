@@ -14,5 +14,5 @@ test('counts what one part of a lesson has, and leaves out what it doesn’t', (
   assert.equal(contentSummary(lesson, '2030-01-08'), '2 files · 1 link · notes');
   assert.equal(contentSummary(lesson, '2030-01-09'), 'notes');
   assert.equal(contentSummary(lesson, 'journal'), '1 file');
-  assert.equal(contentSummary(lesson, 'recording'), '');
+  assert.equal(contentSummary(lesson, 'content'), '');
 });

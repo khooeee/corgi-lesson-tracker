@@ -9,11 +9,11 @@ const nothing: LessonRecord = { notes: {}, revisedOn: [], files: [], skip: null 
 const progress = (id: keyof typeof exampleClasses, date: string, record: Partial<LessonRecord>, today: string) =>
   buildLesson(exampleClasses[id], date, { ...nothing, ...record }, today).progress;
 
-test('a lesson is done with a journal, two revision days and its recording', () => {
+test('a lesson is done with a journal, two revision days and its content', () => {
   const record: Partial<LessonRecord> = {
     notes: { journal: 'Glazes' },
     revisedOn: ['2030-01-08', '2030-01-09'],
-    files: [{ id: 1, part: 'recording', name: 'class.mp4' }],
+    files: [{ id: 1, part: 'content', name: 'class.mp4' }],
   };
   const state = (changes: Partial<LessonRecord>) =>
     progress('pottery', '2030-01-07', { ...record, ...changes }, '2030-01-09').state;
@@ -34,7 +34,7 @@ test('notes, a file or a link each count as the journal or the upload, for their
     return [journaled, upload];
   };
   for (const record of ways('journal')) assert.deepEqual(drums(record), [true, 'missing']);
-  for (const record of ways('summary')) assert.deepEqual(drums(record), [false, 'done']);
+  for (const record of ways('content')) assert.deepEqual(drums(record), [false, 'done']);
   for (const record of ways('2030-01-10')) assert.deepEqual(drums(record), [false, 'missing']);
 });
 
@@ -61,7 +61,7 @@ test('only what a class needs counts', () => {
   assert.equal(state({ revise: false }, { notes: { journal: 'Openings' } }), 'done');
   assert.equal(state({ journal: false }, { notes: { journal: 'Openings' } }), 'open');
   assert.equal(state({ journal: false }, { revisedOn: ['2030-01-12', '2030-01-13'] }), 'done');
-  assert.equal(state({ journal: false, revise: false, upload: 'recording' }, {}), 'open');
+  assert.equal(state({ journal: false, revise: false, upload: true }, {}), 'open');
 });
 
 test('a class that needs nothing is never due, done or late, but can be skipped', () => {

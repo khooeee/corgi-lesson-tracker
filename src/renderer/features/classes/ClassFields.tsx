@@ -1,6 +1,5 @@
 import type { ClassDetails } from '../../../shared/weeklyClass';
 import { weekdayNames } from '../../../shared/weekdayNames';
-import { UploadField } from './UploadField';
 
 interface Props {
   details: ClassDetails;
@@ -38,7 +37,10 @@ export function ClassFields({ details, onChange }: Props) {
         First day
         <input type="date" value={details.startsOn} onChange={(event) => set({ startsOn: event.target.value })} />
       </label>
-      <UploadField upload={details.upload} onChange={(upload) => set({ upload })} />
+      <label className="check">
+        <input type="checkbox" checked={details.upload} onChange={(event) => set({ upload: event.target.checked })} />
+        Upload lesson content
+      </label>
       <div className="pair">
         <label className="check">
           <input type="checkbox" checked={details.journal} onChange={(event) => set({ journal: event.target.checked })} />
