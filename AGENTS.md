@@ -1,6 +1,6 @@
 # Corgi Lesson Tracker
 
-Electron app for one family: weekly classes with journaling, revision and uploads, plus daily piano minutes.
+Electron app for a family's lessons: weekly classes with journaling, revision and uploads, plus daily piano minutes.
 
 ## Checks
 
@@ -30,7 +30,7 @@ Electron app for one family: weekly classes with journaling, revision and upload
 
 ## Conventions
 
-- Keep the repo private. Never commit the timetable, lesson files, recordings or a database, and keep real class, teacher and school names out of code, tests, commits and pull requests.
+- Never commit the timetable, lesson files, recordings or a database, and keep real class, teacher and school names out of code, tests, commits and pull requests.
 - Days are `YYYY-MM-DD` text in local time. Compare them as text and move between them with `addDays`.
 - Lessons are not stored. They come from the timetable, and records point to a class id and a day. Never change or reuse a class id, so a removed class keeps its `classes` row.
 - Raise `VERSION` in `openDatabase.ts` when the tables change, and upgrade existing files there.
