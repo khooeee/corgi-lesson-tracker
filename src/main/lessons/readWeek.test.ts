@@ -49,6 +49,17 @@ test('a lesson that only misses its upload is still due, until it is uploaded', 
   assert.equal(stillDue(), 0);
 });
 
+test('a link counts as the upload, like a file', () => {
+  const stores = newStores();
+  const lesson = () => find(readWeek(stores, '2030-01-07', '2030-01-11').lessons)[0];
+  assert.equal(lesson().progress.upload, 'missing');
+  stores.lessons.addLink(drums, 'summary', 'https://example.com/class?id=1');
+  assert.equal(lesson().progress.upload, 'done');
+  const [{ id, name, url }] = lesson().files;
+  assert.deepEqual([name, url], ['example.com/class?id=1', 'https://example.com/class?id=1']);
+  assert.deepEqual(stores.lessons.getFile(id), { name, url });
+});
+
 test('a holiday skips classes but not piano', () => {
   const stores = newStores();
   stores.holidays.add({ name: 'Ski week', from: '2030-02-18', to: '2030-02-21' });

@@ -9,7 +9,7 @@ interface Props {
   save: Save;
 }
 
-/** A lesson's files of one kind, and the button to add more. */
+/** A lesson's files and links of one kind, and the button to add more files. */
 export function FileSection({ lesson, kind, addLabel, save }: Props) {
   const [adding, setAdding] = useState(false);
   const files = lesson.files.filter((file) => file.kind === kind);
@@ -26,7 +26,13 @@ export function FileSection({ lesson, kind, addLabel, save }: Props) {
         <ul className="items">
           {files.map((file) => (
             <li key={file.id}>
-              <button className="link" onClick={() => void save(window.tracker.openFile(file.id))}>{file.name}</button>
+              <button
+                className={file.url ? 'link address' : 'link'}
+                title={file.url}
+                onClick={() => void save(window.tracker.openFile(file.id))}
+              >
+                {file.name}
+              </button>
               <button
                 className="plain"
                 aria-label={`Remove ${file.name}`}

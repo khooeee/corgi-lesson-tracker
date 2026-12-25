@@ -8,6 +8,7 @@ const api: TrackerApi = {
   removeRevision: (lesson, date) => ipcRenderer.invoke('revision:remove', lesson, date),
   setSkipped: (lesson, skipped) => ipcRenderer.invoke('lesson:skip', lesson, skipped),
   addFiles: (lesson, kind) => ipcRenderer.invoke('files:add', lesson, kind),
+  addLink: (lesson, kind, address) => ipcRenderer.invoke('links:add', lesson, kind, address),
   openFile: (id) => ipcRenderer.invoke('files:open', id),
   removeFile: (id) => ipcRenderer.invoke('files:remove', id),
   addClass: (details) => ipcRenderer.invoke('class:add', details),

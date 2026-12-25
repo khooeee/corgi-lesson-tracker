@@ -6,6 +6,7 @@ import path from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { exampleClasses } from '../../shared/exampleClasses.ts';
 import { ClassStore } from './ClassStore.ts';
+import { LessonStore } from './LessonStore.ts';
 import { openDatabase } from './openDatabase.ts';
 
 /** Saves a file as an older version of the app did, then opens it twice with this one. */
@@ -15,6 +16,11 @@ function reopen(t: TestContext, version: number, tables: string): DatabaseSync {
   const file = path.join(dir, 'lessons.sqlite');
   const old = new DatabaseSync(file);
   old.exec("CREATE TABLE piano (date TEXT PRIMARY KEY, minutes INTEGER); INSERT INTO piano VALUES ('2030-01-07', 30)");
+  old.exec(
+    `CREATE TABLE files (id INTEGER PRIMARY KEY AUTOINCREMENT, class_id TEXT NOT NULL, lesson_date TEXT NOT NULL,
+       kind TEXT NOT NULL, name TEXT NOT NULL, path TEXT NOT NULL) STRICT;
+     INSERT INTO files VALUES (4, 'drums', '2030-01-09', 'summary', 'class.pdf', 'files/class.pdf');`,
+  );
   old.exec(`${tables} PRAGMA user_version = ${version}`);
   old.close();
 
@@ -22,6 +28,7 @@ function reopen(t: TestContext, version: number, tables: string): DatabaseSync {
   const db = openDatabase(file);
   t.after(() => db.close());
   assert.equal(db.prepare('SELECT minutes FROM piano').get()?.minutes, 30);
+  assert.deepEqual(new LessonStore(db).getFile(4), { name: 'class.pdf', path: 'files/class.pdf' });
   return db;
 }
 
@@ -106,6 +113,12 @@ test('a version 5 class keeps its upload, but not when that was ready', (t) => {
   );
   assert.deepEqual(new ClassStore(db).all(), [{ ...exampleClasses.drums, program: undefined }]);
   assert.ok(!db.prepare('PRAGMA table_info(schedules)').all().some(({ name }) => name === 'upload_after_days'));
+});
+
+test('a version 6 lesson keeps its files, and can now have links', (t) => {
+  const lessons = new LessonStore(reopen(t, 6, ''));
+  lessons.addLink({ classId: 'drums', date: '2030-01-09' }, 'summary', 'https://example.com/a');
+  assert.deepEqual(lessons.getFile(5), { name: 'example.com/a', url: 'https://example.com/a' });
 });
 
 test('a file from a newer version is left alone', (t) => {

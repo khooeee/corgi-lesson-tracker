@@ -22,5 +22,7 @@ test('files are copied beside each other, and a failed copy leaves nothing', asy
   const { files } = store.read(lesson.date, lesson.date)(lesson);
   assert.deepEqual(files.map(({ name }) => name), ['class.mp4', 'class 2.mp4']);
   assert.deepEqual(readdirSync(path.join(root, 'files/pottery/2030-01-07')).sort(), ['class 2.mp4', 'class.mp4']);
-  assert.equal(readFileSync(path.join(root, store.getFile(files[1].id).path), 'utf8'), 'video');
+  const saved = store.getFile(files[1].id);
+  assert.ok('path' in saved);
+  assert.equal(readFileSync(path.join(root, saved.path), 'utf8'), 'video');
 });

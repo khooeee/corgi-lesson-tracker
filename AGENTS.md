@@ -20,7 +20,7 @@ Electron app for one family: weekly classes with journaling, revision and upload
 - `src/main.ts`, `src/main/createWindow.ts`, `src/main/showWindow.ts`, `src/main/registerIpc.ts` — Electron entry, window, and IPC handlers.
 - `src/main/db/` — opening the database and upgrading older files, and one store per kind of record.
 - `src/main/lessons/` — joins the timetable with what was saved into a week.
-- `src/main/files/` — copying, opening and removing a lesson's files.
+- `src/main/files/` — copying, opening and removing a lesson's files, and the links a recording or summary can be instead. Both are rows in `files`. `src/shared/webAddress.ts` checks a link.
 - `src/main/reminder/` — the 7pm notification.
 - `src/renderer/App.tsx`, `useWeek.ts`, `useAutosave.ts` — layout, loading and saving, and fields that save themselves.
 - `src/renderer/features/` — `week/` (page and class table), `lesson/` (side panel), `classes/` (add and edit forms, in the same place), `piano/`, `holidays/`.
