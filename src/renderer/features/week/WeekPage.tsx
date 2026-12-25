@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Lesson } from '../../../shared/lesson';
 import type { Week } from '../../../shared/week';
 import type { Save } from '../../save';
+import { EmailDialog } from '../email/EmailDialog';
 import { HolidayForm } from '../holidays/HolidayForm';
 import { HolidayList } from '../holidays/HolidayList';
 import { PianoWeek } from '../piano/PianoWeek';
@@ -20,6 +21,7 @@ interface Props {
 
 export function WeekPage({ week, selectedKey, onSelect, onShowWeek, onAddClass, save }: Props) {
   const [addingHoliday, setAddingHoliday] = useState(false);
+  const [emailing, setEmailing] = useState(false);
   const table = { today: week.today, selectedKey, onSelect };
 
   return (
@@ -27,9 +29,11 @@ export function WeekPage({ week, selectedKey, onSelect, onShowWeek, onAddClass, 
       <WeekHeader
         week={week}
         onShowWeek={onShowWeek}
+        onEmail={() => setEmailing(true)}
         onAddClass={onAddClass}
         onAddHoliday={() => setAddingHoliday(true)}
       />
+      {emailing && <EmailDialog week={week} onClose={() => setEmailing(false)} />}
       {addingHoliday && (
         <HolidayForm key={week.monday} week={week} save={save} onClose={() => setAddingHoliday(false)} />
       )}
