@@ -30,7 +30,7 @@ export function WeekHeader({ week, onShowWeek, onEmail, onAddClass, onAddPractic
         label="More"
         items={[
           { label: 'Add class', onSelect: onAddClass },
-          { label: 'Add practice', onSelect: onAddPractice },
+          { label: 'Add daily practice', onSelect: onAddPractice },
           { label: 'Add holiday', onSelect: onAddHoliday },
         ]}
       />

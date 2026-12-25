@@ -27,7 +27,7 @@ For an app you can keep in Applications, run `npm run package` and copy it from 
 - **Revised**: every day starts open. Click its date to fold it away. Removing a day also removes what was added to it, after asking.
 - **Links** open in your browser, and the app doesn't keep a copy of what they lead to.
 - **Daily practice**: enter the minutes for each day, or tick it. An empty or zero past day shows as missed.
-- **Add practice**, in the **⋯** menu above the week, adds something to do every day from its first day on, tracked in minutes or with a tick. That choice can't change later. Click a practice's name to change its name or first day, or to remove it. Removing stops it from today, and earlier days keep it.
+- **Add daily practice**, in the **⋯** menu above the week, adds something to do every day from its first day on, tracked in minutes or with a tick. That choice can't change later. Click a practice's name to change its name or first day, or to remove it. Removing stops it from today, and earlier days keep it.
 - **Skip this class** skips one class. **Add holiday**, in the **⋯** menu, skips every class in a range of days, but not daily practice.
 - **Evening reminder**: at 7pm, if something is waiting. The app must be open, though its window can be closed.
 
