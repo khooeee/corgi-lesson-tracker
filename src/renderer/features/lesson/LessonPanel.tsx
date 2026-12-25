@@ -41,6 +41,13 @@ export function LessonPanel({ lesson, today, save, onEditClass, onClose }: Props
         <button onClick={onEditClass}>Edit class</button>
       </div>
 
+      {upload && (
+        <section>
+          <h3>{uploadLabel[upload]}</h3>
+          <FileSection lesson={lesson} kind={upload} addLabel={`Add ${upload}`} save={save} />
+        </section>
+      )}
+
       {/* What was saved before a class stopped needing it still shows. */}
       {(weeklyClass.journal || progress.journaled) && (
         <section>
@@ -51,13 +58,6 @@ export function LessonPanel({ lesson, today, save, onEditClass, onClose }: Props
       )}
 
       {(weeklyClass.revise || revisedOn.length > 0) && <RevisionSection lesson={lesson} today={today} save={save} />}
-
-      {upload && (
-        <section>
-          <h3>{uploadLabel[upload]}</h3>
-          <FileSection lesson={lesson} kind={upload} addLabel={`Add ${upload}`} save={save} />
-        </section>
-      )}
 
       <section>
         <h3>Other files</h3>
