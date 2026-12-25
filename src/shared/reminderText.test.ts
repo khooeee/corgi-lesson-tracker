@@ -31,7 +31,7 @@ test('asks for revising only once waiting another day would be too late', () => 
 test('asks for revising earlier for a class that needs more days of it', () => {
   assert.equal(about({}, '2030-01-14', { revisions: 3 }), null);
   assert.match(about({}, '2030-01-15', { revisions: 3 }) ?? '', /revising tonight/);
-  assert.match(about({}, '2030-01-12', { revisions: 6 }) ?? '', /revising tonight/);
+  assert.match(about({}, '2030-01-13', { revisions: 5 }) ?? '', /revising tonight/);
   assert.equal(about({ revisedOn: ['2030-01-12'] }, '2030-01-17', { revisions: 1 }), null);
 });
 
