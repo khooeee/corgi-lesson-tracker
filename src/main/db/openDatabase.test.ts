@@ -11,6 +11,7 @@ import { openDatabase } from './openDatabase.ts';
 
 /** Saves a file as an older version of the app did, then opens it twice with this one. */
 function reopen(t: TestContext, version: number, tables: string): DatabaseSync {
+  const lesson = { classId: 'drums', date: '2030-01-09' };
   const dir = mkdtempSync(path.join(tmpdir(), 'corgi-'));
   t.after(() => rmSync(dir, { recursive: true }));
   const file = path.join(dir, 'lessons.sqlite');
@@ -19,7 +20,13 @@ function reopen(t: TestContext, version: number, tables: string): DatabaseSync {
   old.exec(
     `CREATE TABLE files (id INTEGER PRIMARY KEY AUTOINCREMENT, class_id TEXT NOT NULL, lesson_date TEXT NOT NULL,
        kind TEXT NOT NULL, name TEXT NOT NULL, path TEXT NOT NULL) STRICT;
-     INSERT INTO files VALUES (4, 'drums', '2030-01-09', 'summary', 'class.pdf', 'files/class.pdf');`,
+     INSERT INTO files VALUES (4, 'drums', '2030-01-09', 'summary', 'class.pdf', 'files/class.pdf');
+     CREATE TABLE journals (class_id TEXT NOT NULL, lesson_date TEXT NOT NULL, text TEXT NOT NULL,
+       PRIMARY KEY (class_id, lesson_date)) STRICT;
+     INSERT INTO journals VALUES ('drums', '2030-01-09', 'Paradiddles');
+     CREATE TABLE revisions (class_id TEXT NOT NULL, lesson_date TEXT NOT NULL, revised_on TEXT NOT NULL,
+       PRIMARY KEY (class_id, lesson_date, revised_on)) STRICT;
+     CREATE TABLE skips (class_id TEXT NOT NULL, lesson_date TEXT NOT NULL, PRIMARY KEY (class_id, lesson_date)) STRICT;`,
   );
   old.exec(`${tables} PRAGMA user_version = ${version}`);
   old.close();
@@ -28,7 +35,11 @@ function reopen(t: TestContext, version: number, tables: string): DatabaseSync {
   const db = openDatabase(file);
   t.after(() => db.close());
   assert.equal(db.prepare('SELECT minutes FROM piano').get()?.minutes, 30);
-  assert.deepEqual(new LessonStore(db).getFile(4), { name: 'class.pdf', path: 'files/class.pdf' });
+  const lessons = new LessonStore(db);
+  const { notes, files } = lessons.read(lesson.date, lesson.date)(lesson);
+  assert.deepEqual(notes, { journal: 'Paradiddles' });
+  assert.deepEqual(files[0], { id: 4, part: 'summary', name: 'class.pdf', url: undefined });
+  assert.deepEqual(lessons.getFile(4), { name: 'class.pdf', path: 'files/class.pdf' });
   return db;
 }
 
@@ -119,6 +130,29 @@ test('a version 6 lesson keeps its files, and can now have links', (t) => {
   const lessons = new LessonStore(reopen(t, 6, ''));
   lessons.addLink({ classId: 'drums', date: '2030-01-09' }, 'summary', 'https://example.com/a');
   assert.deepEqual(lessons.getFile(5), { name: 'example.com/a', url: 'https://example.com/a' });
+});
+
+test('a version 7 lesson keeps its links, and a revised day can now have some too', (t) => {
+  const lesson = { classId: 'drums', date: '2030-01-09' };
+  const db = reopen(
+    t,
+    7,
+    `ALTER TABLE files RENAME TO older_files;
+     CREATE TABLE files (id INTEGER PRIMARY KEY AUTOINCREMENT, class_id TEXT NOT NULL, lesson_date TEXT NOT NULL,
+       kind TEXT NOT NULL CHECK (kind IN ('journal', 'recording', 'summary', 'other')), name TEXT NOT NULL,
+       path TEXT, url TEXT, CHECK ((path IS NULL) <> (url IS NULL))) STRICT;
+     INSERT INTO files SELECT *, NULL FROM older_files;
+     DROP TABLE older_files;
+     INSERT INTO files VALUES (5, 'drums', '2030-01-09', 'summary', 'example.com/a', NULL, 'https://example.com/a');
+     INSERT INTO revisions VALUES ('drums', '2030-01-09', '2030-01-10');`,
+  );
+  const lessons = new LessonStore(db);
+  assert.deepEqual(lessons.getFile(5), { name: 'example.com/a', url: 'https://example.com/a' });
+  lessons.addLink(lesson, '2030-01-10', 'https://example.com/b');
+  assert.deepEqual(
+    lessons.read(lesson.date, lesson.date)(lesson).files.map(({ id, part }) => [id, part]),
+    [[4, 'summary'], [5, 'summary'], [6, '2030-01-10']],
+  );
 });
 
 test('a file from a newer version is left alone', (t) => {

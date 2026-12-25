@@ -3,12 +3,12 @@ import type { TrackerApi } from './shared/trackerApi';
 
 const api: TrackerApi = {
   getWeek: (monday) => ipcRenderer.invoke('week:get', monday),
-  saveJournal: (lesson, text) => ipcRenderer.invoke('journal:save', lesson, text),
-  addRevision: (lesson, date) => ipcRenderer.invoke('revision:add', lesson, date),
-  removeRevision: (lesson, date) => ipcRenderer.invoke('revision:remove', lesson, date),
+  saveNotes: (lesson, part, text) => ipcRenderer.invoke('notes:save', lesson, part, text),
+  addRevision: (lesson, day) => ipcRenderer.invoke('revision:add', lesson, day),
+  removeRevision: (lesson, day) => ipcRenderer.invoke('revision:remove', lesson, day),
   setSkipped: (lesson, skipped) => ipcRenderer.invoke('lesson:skip', lesson, skipped),
-  addFiles: (lesson, kind) => ipcRenderer.invoke('files:add', lesson, kind),
-  addLink: (lesson, kind, address) => ipcRenderer.invoke('links:add', lesson, kind, address),
+  addFiles: (lesson, part) => ipcRenderer.invoke('files:add', lesson, part),
+  addLink: (lesson, part, address) => ipcRenderer.invoke('links:add', lesson, part, address),
   openFile: (id) => ipcRenderer.invoke('files:open', id),
   removeFile: (id) => ipcRenderer.invoke('files:remove', id),
   addClass: (details) => ipcRenderer.invoke('class:add', details),

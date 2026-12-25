@@ -2,30 +2,40 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildLesson } from './buildLesson.ts';
 import { exampleClasses } from './exampleClasses.ts';
-import type { LessonRecord } from './lesson.ts';
+import type { LessonPart, LessonRecord } from './lesson.ts';
 import type { WeeklyClass } from './weeklyClass.ts';
 
-const nothing: LessonRecord = { journal: '', revisedOn: [], files: [], skip: null };
+const nothing: LessonRecord = { notes: {}, revisedOn: [], files: [], skip: null };
 const progress = (id: keyof typeof exampleClasses, date: string, record: Partial<LessonRecord>, today: string) =>
   buildLesson(exampleClasses[id], date, { ...nothing, ...record }, today).progress;
 
 test('a lesson is done with a journal, two revision days and its recording', () => {
-  const record = {
-    journal: 'Glazes',
+  const record: Partial<LessonRecord> = {
+    notes: { journal: 'Glazes' },
     revisedOn: ['2030-01-08', '2030-01-09'],
-    files: [{ id: 1, kind: 'recording' as const, name: 'class.mp4' }],
+    files: [{ id: 1, part: 'recording', name: 'class.mp4' }],
   };
   const state = (changes: Partial<LessonRecord>) =>
     progress('pottery', '2030-01-07', { ...record, ...changes }, '2030-01-09').state;
   assert.equal(state({}), 'done');
   assert.equal(state({ files: [] }), 'open');
   assert.equal(state({ revisedOn: ['2030-01-08'] }), 'open');
-  assert.equal(state({ journal: ' ' }), 'open');
+  assert.equal(state({ notes: { journal: ' ' } }), 'open');
 });
 
-test('a journal page counts as journaling', () => {
-  const files = [{ id: 1, kind: 'journal' as const, name: 'page.pdf' }];
-  assert.equal(progress('chess', '2030-01-11', { files }, '2030-01-11').journaled, true);
+test('notes, a file or a link each count as the journal or the upload, for their own part only', () => {
+  const ways = (part: LessonPart): Partial<LessonRecord>[] => [
+    { notes: { [part]: 'Rolls' } },
+    { files: [{ id: 1, part, name: 'page.pdf' }] },
+    { files: [{ id: 1, part, name: 'example.com/a', url: 'https://example.com/a' }] },
+  ];
+  const drums = (record: Partial<LessonRecord>) => {
+    const { journaled, upload } = progress('drums', '2030-01-09', record, '2030-01-09');
+    return [journaled, upload];
+  };
+  for (const record of ways('journal')) assert.deepEqual(drums(record), [true, 'missing']);
+  for (const record of ways('summary')) assert.deepEqual(drums(record), [false, 'done']);
+  for (const record of ways('2030-01-10')) assert.deepEqual(drums(record), [false, 'missing']);
 });
 
 test('a lesson turns late once its next class comes round', () => {
@@ -48,8 +58,8 @@ test('only what a class needs counts', () => {
   const state = (needs: Partial<WeeklyClass>, record: Partial<LessonRecord>, today = '2030-01-12') =>
     buildLesson({ ...exampleClasses.chess, ...needs }, '2030-01-11', { ...nothing, ...record }, today).progress.state;
   assert.equal(state({ revise: false }, {}), 'open');
-  assert.equal(state({ revise: false }, { journal: 'Openings' }), 'done');
-  assert.equal(state({ journal: false }, { journal: 'Openings' }), 'open');
+  assert.equal(state({ revise: false }, { notes: { journal: 'Openings' } }), 'done');
+  assert.equal(state({ journal: false }, { notes: { journal: 'Openings' } }), 'open');
   assert.equal(state({ journal: false }, { revisedOn: ['2030-01-12', '2030-01-13'] }), 'done');
   assert.equal(state({ journal: false, revise: false, upload: 'recording' }, {}), 'open');
 });
@@ -59,7 +69,7 @@ test('a class that needs nothing is never due, done or late, but can be skipped'
     buildLesson({ ...exampleClasses.chess, journal: false, revise: false }, '2030-01-11', { ...nothing, ...record }, today)
       .progress.state;
   assert.equal(state({}, '2030-01-10'), 'none');
-  assert.equal(state({ journal: 'Openings' }, '2030-01-11'), 'none');
+  assert.equal(state({ notes: { journal: 'Openings' } }, '2030-01-11'), 'none');
   assert.equal(state({}, '2030-03-01'), 'none');
   assert.equal(state({ skip: { by: 'lesson' } }, '2030-01-11'), 'skipped');
 });

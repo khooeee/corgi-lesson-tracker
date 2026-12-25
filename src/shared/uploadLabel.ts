@@ -1,8 +1,6 @@
-import type { FileKind } from './lesson.ts';
+import type { ClassUpload } from './weeklyClass.ts';
 
-export const uploadLabel: Record<FileKind, string> = {
-  journal: 'Journal page',
+export const uploadLabel: Record<ClassUpload, string> = {
   recording: 'Recording',
   summary: 'Summary',
-  other: 'File',
 };

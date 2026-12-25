@@ -1,22 +1,21 @@
 import { useState } from 'react';
-import type { FileKind, Lesson } from '../../../shared/lesson';
+import type { Lesson, LessonPart } from '../../../shared/lesson';
 import type { Save } from '../../save';
 
 interface Props {
   lesson: Lesson;
-  kind: FileKind;
-  addLabel: string;
+  part: LessonPart;
   save: Save;
 }
 
-/** A lesson's files and links of one kind, and the button to add more files. */
-export function FileSection({ lesson, kind, addLabel, save }: Props) {
+/** The files and links of one part of a lesson, and the button to add more files. */
+export function FileSection({ lesson, part, save }: Props) {
   const [adding, setAdding] = useState(false);
-  const files = lesson.files.filter((file) => file.kind === kind);
+  const files = lesson.files.filter((file) => file.part === part);
 
   const add = async () => {
     setAdding(true);
-    await save(window.tracker.addFiles(lesson, kind));
+    await save(window.tracker.addFiles(lesson, part));
     setAdding(false);
   };
 
@@ -44,7 +43,7 @@ export function FileSection({ lesson, kind, addLabel, save }: Props) {
           ))}
         </ul>
       )}
-      <button disabled={adding} onClick={() => void add()}>{adding ? 'Adding…' : addLabel}</button>
+      <button disabled={adding} onClick={() => void add()}>{adding ? 'Adding…' : 'Add files'}</button>
     </>
   );
 }

@@ -8,7 +8,7 @@ import type { WeeklyClass } from './weeklyClass.ts';
 
 /** What the reminder says about one chess lesson from January 11, due by January 17. */
 const about = (record: Partial<LessonRecord>, today: string, needs: Partial<WeeklyClass> = {}) => {
-  const saved = { journal: 'Openings', revisedOn: [], files: [], skip: null, ...record };
+  const saved = { notes: { journal: 'Openings' }, revisedOn: [], files: [], skip: null, ...record };
   return reminderText([buildLesson({ ...exampleClasses.chess, ...needs }, '2030-01-11', saved, today)], 30, today);
 };
 
@@ -29,12 +29,12 @@ test('asks for revising only once waiting another day would be too late', () => 
 });
 
 test('ignores skipped lessons', () => {
-  assert.equal(about({ journal: '', skip: { by: 'lesson' } }, '2030-01-16'), null);
+  assert.equal(about({ notes: {}, skip: { by: 'lesson' } }, '2030-01-16'), null);
 });
 
 test('asks only for what a class needs', () => {
   const lastDay = '2030-01-17';
-  assert.doesNotMatch(about({ journal: '' }, lastDay, { journal: false }) ?? '', /journaled/);
-  assert.doesNotMatch(about({ journal: '' }, lastDay, { revise: false }) ?? '', /revising/);
-  assert.equal(about({ journal: '' }, lastDay, { journal: false, revise: false }), null);
+  assert.doesNotMatch(about({ notes: {} }, lastDay, { journal: false }) ?? '', /journaled/);
+  assert.doesNotMatch(about({ notes: {} }, lastDay, { revise: false }) ?? '', /revising/);
+  assert.equal(about({ notes: {} }, lastDay, { journal: false, revise: false }), null);
 });

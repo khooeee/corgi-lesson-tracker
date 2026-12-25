@@ -120,9 +120,13 @@ th { text-align: left; }
 aside { width: 360px; flex: none; overflow: auto; display: grid; gap: 20px; align-content: start; padding: 20px; background: var(--panel); border-left: 1px solid var(--border); }
 aside header { display: flex; align-items: start; gap: 8px; }
 aside header div { flex: 1; }
+/* No wider than the panel, however long a link in it is. */
+aside, aside section { grid-template-columns: minmax(0, 1fr); }
 aside section { display: grid; gap: 8px; }
 aside section > button, aside > button { justify-self: start; }
 .items li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 2px 0; }
+.revision-day { display: flex; align-items: center; gap: 8px; padding: 2px 0; }
+.revision-day + section { padding: 4px 0 12px 16px; }
 .link-form { display: flex; gap: 8px; }
 .link-form input { flex: 1; min-width: 0; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }

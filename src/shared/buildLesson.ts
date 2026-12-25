@@ -1,4 +1,5 @@
 import { addDays } from './addDays.ts';
+import { hasContent } from './hasContent.ts';
 import type { Lesson, LessonProgress, LessonRecord } from './lesson.ts';
 import { revisionsNeeded } from './revisionsNeeded.ts';
 import type { WeeklyClass } from './weeklyClass.ts';
@@ -8,12 +9,12 @@ export function buildLesson(weeklyClass: WeeklyClass, date: string, record: Less
   const dueBy = addDays(date, 6);
   const { journal, revise, upload: needed } = weeklyClass;
 
-  const journaled = record.journal.trim() !== '' || record.files.some((file) => file.kind === 'journal');
+  const journaled = hasContent(record, 'journal');
   const revised = record.revisedOn.length >= revisionsNeeded;
 
   let upload: LessonProgress['upload'] = 'none';
   if (needed) {
-    if (record.files.some((file) => file.kind === needed)) upload = 'done';
+    if (hasContent(record, needed)) upload = 'done';
     else upload = today < date ? 'later' : 'missing';
   }
 

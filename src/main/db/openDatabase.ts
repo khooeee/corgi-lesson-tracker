@@ -1,11 +1,12 @@
 import { DatabaseSync } from 'node:sqlite';
 import { FILES, upgradeFiles } from './upgradeFiles.ts';
 import { upgradeNeeds } from './upgradeNeeds.ts';
+import { NOTES, upgradeNotes } from './upgradeNotes.ts';
 import { SCHEDULES, upgradeSchedules } from './upgradeSchedules.ts';
 import { upgradeClassTimes } from './upgradeClassTimes.ts';
 
 /** Raise this when the tables change, and upgrade older files in `openDatabase`. */
-const VERSION = 7;
+const VERSION = 8;
 
 /** `id` is also a folder name, so it only holds letters, digits and dashes. */
 const CLASSES = `
@@ -21,12 +22,7 @@ const CLASSES = `
 const SCHEMA = `
   ${CLASSES}
   ${SCHEDULES}
-  CREATE TABLE journals (
-    class_id TEXT NOT NULL,
-    lesson_date TEXT NOT NULL,
-    text TEXT NOT NULL,
-    PRIMARY KEY (class_id, lesson_date)
-  ) STRICT;
+  ${NOTES}
   CREATE TABLE revisions (
     class_id TEXT NOT NULL,
     lesson_date TEXT NOT NULL,
@@ -75,7 +71,10 @@ export function openDatabase(file: string): DatabaseSync {
       // Until version 6 a class also had how many days later its upload was ready.
       db.exec('ALTER TABLE schedules DROP COLUMN upload_after_days');
     }
-    if (version > 0) upgradeFiles(db);
+    if (version > 0) {
+      upgradeFiles(db, version);
+      upgradeNotes(db);
+    }
     db.exec(`PRAGMA user_version = ${VERSION}; COMMIT;`);
     return db;
   } catch (error) {

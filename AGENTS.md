@@ -16,14 +16,15 @@ Electron app for one family: weekly classes with journaling, revision and upload
 - `src/main/classes/` — adding, editing and removing classes, and refusing a change that would hide saved work. `src/shared/classProblem.ts` checks a filled-in class.
 - `src/shared/exampleClasses.ts` — an invented timetable for tests.
 - `src/shared/buildLesson.ts` — the rules: what counts as journaled, revised, uploaded, late and done. A class that needs nothing is only shown. `pianoDay.ts` and `reminderText.ts` hold the rules for piano and the evening reminder.
+- `src/shared/hasContent.ts`, `src/shared/partLabel.ts`, `src/shared/contentSummary.ts` — the parts of a lesson: its recording or summary, journal, other files, and each day he revised, named by that day. Notes, files and links all belong to a part.
 - `src/shared/lesson.ts`, `src/shared/week.ts`, `src/shared/trackerApi.ts` — the types, and the typed `window.tracker` bridge that `src/preload.ts` provides.
 - `src/main.ts`, `src/main/createWindow.ts`, `src/main/showWindow.ts`, `src/main/registerIpc.ts` — Electron entry, window, and IPC handlers.
 - `src/main/db/` — opening the database and upgrading older files, and one store per kind of record.
-- `src/main/lessons/` — joins the timetable with what was saved into a week.
-- `src/main/files/` — copying, opening and removing a lesson's files, and the links a recording or summary can be instead. Both are rows in `files`. `src/shared/webAddress.ts` checks a link.
+- `src/main/lessons/` — joins the timetable with what was saved into a week, and adds and removes revised days.
+- `src/main/files/` — copying, opening and removing a lesson's files and links. Both are rows in `files`. `src/shared/webAddress.ts` checks a link.
 - `src/main/reminder/` — the 7pm notification.
 - `src/renderer/App.tsx`, `useWeek.ts`, `useAutosave.ts` — layout, loading and saving, and fields that save themselves.
-- `src/renderer/features/` — `week/` (page and class table), `lesson/` (side panel), `classes/` (add and edit forms, in the same place), `piano/`, `holidays/`.
+- `src/renderer/features/` — `week/` (page and class table), `lesson/` (side panel, where `PartFields.tsx` is the notes, files and links of one part), `classes/` (add and edit forms, in the same place), `piano/`, `holidays/`.
 
 ## Conventions
 

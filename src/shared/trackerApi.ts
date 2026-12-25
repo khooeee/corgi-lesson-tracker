@@ -1,19 +1,20 @@
-import type { FileKind, LessonRef } from './lesson.ts';
+import type { LessonPart, LessonRef, RevisedDay } from './lesson.ts';
 import type { Holiday, Week } from './week.ts';
-import type { ClassDetails, ClassUpload } from './weeklyClass.ts';
+import type { ClassDetails } from './weeklyClass.ts';
 
 /** What the window can ask the main process to do, as `window.tracker`. */
 export interface TrackerApi {
   /** The week starting on `monday`, or the current one. */
   getWeek(monday: string | null): Promise<Week>;
-  saveJournal(lesson: LessonRef, text: string): Promise<void>;
-  addRevision(lesson: LessonRef, date: string): Promise<void>;
-  removeRevision(lesson: LessonRef, date: string): Promise<void>;
+  saveNotes(lesson: LessonRef, part: LessonPart, text: string): Promise<void>;
+  addRevision(lesson: LessonRef, day: RevisedDay): Promise<void>;
+  /** Asks first when the day has anything added to it, which goes too. */
+  removeRevision(lesson: LessonRef, day: RevisedDay): Promise<void>;
   setSkipped(lesson: LessonRef, skipped: boolean): Promise<void>;
   /** Asks which files to add, then copies them. */
-  addFiles(lesson: LessonRef, kind: FileKind): Promise<void>;
-  /** Adds a recording or summary that is online. */
-  addLink(lesson: LessonRef, kind: ClassUpload, address: string): Promise<void>;
+  addFiles(lesson: LessonRef, part: LessonPart): Promise<void>;
+  /** Adds something that is online. */
+  addLink(lesson: LessonRef, part: LessonPart, address: string): Promise<void>;
   /** Opens a file in its app, or a link in the browser. */
   openFile(id: number): Promise<void>;
   /** Asks first, then forgets a link, or moves the app's copy of a file to the Trash. */
