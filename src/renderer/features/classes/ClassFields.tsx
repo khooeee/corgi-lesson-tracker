@@ -41,16 +41,14 @@ export function ClassFields({ details, onChange }: Props) {
         <input type="checkbox" checked={details.upload} onChange={(event) => set({ upload: event.target.checked })} />
         Upload lesson content
       </label>
-      <div className="pair">
-        <label className="check">
-          <input type="checkbox" checked={details.journal} onChange={(event) => set({ journal: event.target.checked })} />
-          Journal
-        </label>
-        <label className="check">
-          <input type="checkbox" checked={details.revise} onChange={(event) => set({ revise: event.target.checked })} />
-          Revise
-        </label>
-      </div>
+      <label className="check">
+        <input type="checkbox" checked={details.journal} onChange={(event) => set({ journal: event.target.checked })} />
+        Journal
+      </label>
+      <label className="check">
+        <input type="checkbox" checked={details.revise} onChange={(event) => set({ revise: event.target.checked })} />
+        Revise
+      </label>
     </>
   );
 }
