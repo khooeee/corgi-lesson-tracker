@@ -23,7 +23,7 @@ export function EmailDialog({ week, onClose }: { week: Week; onClose: () => void
   };
 
   return (
-    <dialog ref={dialog} className="email-dialog" aria-label="Email" onClose={onClose}>
+    <dialog ref={dialog} className="email-dialog" aria-label="Email" closedby="any" onClose={onClose}>
       <div className="email-preview" ref={email}><WeekEmail week={week} /></div>
       <footer>
         <span className="muted" role="status">{result}</span>
