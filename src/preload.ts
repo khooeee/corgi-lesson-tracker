@@ -23,6 +23,9 @@ const api: TrackerApi = {
   getGmailSetup: () => ipcRenderer.invoke('email:setup'),
   saveEmailTo: (to) => ipcRenderer.invoke('email:save-to', to),
   composeEmail: (draft) => ipcRenderer.invoke('email:compose', draft),
+  getReminder: () => ipcRenderer.invoke('reminder:get'),
+  saveReminder: (setting) => ipcRenderer.invoke('reminder:save', setting),
+  showReminder: () => ipcRenderer.invoke('reminder:show'),
 };
 
 contextBridge.exposeInMainWorld('tracker', api);

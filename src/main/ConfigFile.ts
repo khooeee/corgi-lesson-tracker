@@ -1,8 +1,10 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import type { ReminderSetting } from '../shared/reminderSetting.ts';
 
 interface Config {
   /** Who the email about the week goes to. */
   emailTo?: string;
+  reminder?: ReminderSetting;
 }
 
 /** The app's settings, in a file that can also be edited by hand. */

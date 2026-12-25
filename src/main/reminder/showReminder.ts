@@ -4,7 +4,7 @@ import { showWindow } from '../showWindow.ts';
 /** The one on screen. A collected notification stops answering clicks. */
 let shown: Notification | null = null;
 
-/** Shows the evening notification. Where macOS refuses it, the Dock icon bounces until the app is opened. */
+/** Shows the reminder. Where macOS refuses it, the Dock icon bounces until the app is opened. */
 export function showReminder(body: string): void {
   const bounce = () => app.dock?.bounce('critical');
   if (!Notification.isSupported()) {

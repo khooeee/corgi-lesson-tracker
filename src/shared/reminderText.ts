@@ -4,7 +4,7 @@ import type { Lesson } from './lesson.ts';
 const names = new Intl.ListFormat('en-US');
 
 /**
- * What the evening reminder says, or null when nothing is waiting. `toEnter` names the practices with nothing entered today.
+ * What the daily reminder says, or null when nothing is waiting. `toEnter` names the practices with nothing entered today.
  * Revising is left out, since it has no deadline.
  */
 export function reminderText(lessons: Lesson[], toEnter: string[]): string | null {

@@ -12,6 +12,7 @@ import { dataRoot } from './main/paths.ts';
 import { registerRevisionIpc } from './main/lessons/registerRevisionIpc.ts';
 import { registerPracticeIpc } from './main/practices/registerPracticeIpc.ts';
 import { registerIpc } from './main/registerIpc.ts';
+import { registerReminderIpc } from './main/reminder/registerReminderIpc.ts';
 import { startReminders } from './main/reminder/startReminders.ts';
 import { showDevIcon } from './main/showDevIcon.ts';
 import { showWindow } from './main/showWindow.ts';
@@ -22,15 +23,17 @@ function start(): void {
   const root = dataRoot();
   mkdirSync(root, { recursive: true });
   const stores = new Stores(openDatabase(path.join(root, 'lessons.sqlite')));
+  const config = new ConfigFile(path.join(root, 'config.json'));
   registerIpc(stores);
   registerClassIpc(stores);
   registerPracticeIpc(stores);
   registerFileIpc(root, stores);
   registerRevisionIpc(root, stores);
-  registerEmailIpc(new ConfigFile(path.join(root, 'config.json')));
+  registerEmailIpc(config);
+  registerReminderIpc(stores, config);
   showDevIcon();
   createWindow();
-  startReminders(stores);
+  startReminders(stores, config);
   app.on('second-instance', showWindow);
   app.on('activate', showWindow);
 }
@@ -38,7 +41,7 @@ function start(): void {
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  // On a Mac the app stays open without its window, so the evening reminder still comes.
+  // On a Mac the app stays open without its window, so the reminder still comes.
   app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') app.quit();
   });
