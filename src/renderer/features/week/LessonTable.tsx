@@ -20,8 +20,8 @@ export function LessonTable({ title, lessons, today, selectedKey, onSelect }: Pr
       <table>
         <thead>
           <tr>
-            <th scope="col">{title}</th>
-            <th scope="col">Time</th>
+            {/* Covers the times too, which need no heading. */}
+            <th scope="col" colSpan={2}>{title}</th>
             <th scope="col">Journal</th>
             <th scope="col">Revised</th>
             <th scope="col">Upload</th>
