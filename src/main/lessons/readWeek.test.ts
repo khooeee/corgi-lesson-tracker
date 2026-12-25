@@ -38,15 +38,15 @@ test('last week’s lessons stay due until their next class, on the current week
   assert.equal(find(readWeek(stores, '2030-01-21', '2030-01-15').stillDue).length, 0);
 });
 
-test('missing uploads stay on the list from any week until uploaded or skipped', () => {
+test('a lesson that only misses its upload is still due, until it is uploaded', () => {
   const stores = newStores();
-  const missing = () => find(readWeek(stores, '2030-03-04', '2030-03-04').toUpload).length;
-  assert.equal(missing(), 1);
-  stores.lessons.setSkipped(drums, true);
-  assert.equal(missing(), 0);
-  stores.lessons.setSkipped(drums, false);
+  const stillDue = () => find(readWeek(stores, '2030-01-14', '2030-01-15').stillDue).length;
+  stores.lessons.saveJournal(drums, 'Paradiddles');
+  stores.lessons.addRevision(drums, '2030-01-10');
+  stores.lessons.addRevision(drums, '2030-01-11');
+  assert.equal(stillDue(), 1);
   stores.lessons.addFile(drums, 'summary', 'class.pdf', 'files/class.pdf');
-  assert.equal(missing(), 0);
+  assert.equal(stillDue(), 0);
 });
 
 test('a holiday skips classes but not piano', () => {
@@ -70,7 +70,7 @@ test('piano counts every day once tracking starts, and zero minutes is a miss', 
 
 test('an empty timetable still opens, and only real lessons can be saved to', () => {
   const week = readWeek(new Stores(openDatabase(':memory:')), '2030-01-07', '2030-01-07');
-  assert.deepEqual([week.lessons, week.toUpload, week.classesStart], [[], [], null]);
+  assert.deepEqual([week.lessons, week.classesStart], [[], null]);
   const classes = newStores().classes.all();
   checkLesson(classes, drums);
   assert.throws(() => checkLesson(classes, { ...drums, date: '2030-01-10' }));

@@ -21,6 +21,7 @@ export function LessonTable({ title, lessons, today, selectedKey, onSelect }: Pr
         <thead>
           <tr>
             <th scope="col">{title}</th>
+            <th scope="col">Time</th>
             <th scope="col">Journal</th>
             <th scope="col">Revised</th>
             <th scope="col">Upload</th>
@@ -31,7 +32,7 @@ export function LessonTable({ title, lessons, today, selectedKey, onSelect }: Pr
           {days.map(([date, onDay]) => (
             <Fragment key={date}>
               <tr className="day">
-                <th scope="rowgroup" colSpan={5}>{formatDay(date)}{date === today && ' · Today'}</th>
+                <th scope="rowgroup" colSpan={6}>{formatDay(date)}{date === today && ' · Today'}</th>
               </tr>
               {onDay.map((lesson) => (
                 <LessonRow

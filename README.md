@@ -17,9 +17,9 @@ For an app you can keep in Applications, run `npm run package` and copy it from 
 
 ## Use
 
-- **Piano**: enter the minutes for each day. An empty or zero past day shows as missed.
 - **Classes**: click one to type or attach his journal, mark a day he revised, and add files. Two different days are needed, after the class and before its next one. Later days still count, marked late.
-- **Still to upload**: every recording and AI summary that is out but not added yet, from any week.
+- **Still due from last week**: unfinished classes stay on the current week until their next class.
+- **Piano**: enter the minutes for each day. An empty or zero past day shows as missed.
 - **Skip this class** skips one class. **Add holiday** skips every class in a range of days, but not piano.
 - **Evening reminder**: at 7pm, if something is waiting. The app must be open, though its window can be closed.
 

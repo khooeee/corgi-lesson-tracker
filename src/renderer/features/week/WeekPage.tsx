@@ -7,7 +7,6 @@ import { HolidayList } from '../holidays/HolidayList';
 import { PianoWeek } from '../piano/PianoWeek';
 import { EmptyWeek } from './EmptyWeek';
 import { LessonTable } from './LessonTable';
-import { UploadList } from './UploadList';
 import { WeekHeader } from './WeekHeader';
 
 interface Props {
@@ -29,14 +28,13 @@ export function WeekPage({ week, selectedKey, onSelect, onShowWeek, save }: Prop
         <HolidayForm key={week.monday} week={week} save={save} onClose={() => setAddingHoliday(false)} />
       )}
       <HolidayList holidays={week.holidays} save={save} />
-      <PianoWeek week={week} save={save} />
-      <UploadList lessons={week.toUpload} onSelect={onSelect} save={save} />
       {week.stillDue.length > 0 && <LessonTable title="Still due from last week" lessons={week.stillDue} {...table} />}
       {week.lessons.length > 0 ? (
         <LessonTable title="Classes" lessons={week.lessons} {...table} />
       ) : (
         <EmptyWeek week={week} />
       )}
+      <PianoWeek week={week} save={save} />
     </div>
   );
 }
