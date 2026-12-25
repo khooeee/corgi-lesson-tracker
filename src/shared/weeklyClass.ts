@@ -4,7 +4,7 @@ export interface ClassUpload {
   readyAfterDays: number;
 }
 
-/** What you fill in for a class. */
+/** What you fill in for a class. One without a journal, revising or an upload is only shown on its day. */
 export interface ClassDetails {
   name: string;
   /** The program or teacher a class belongs to, when it has one. */
@@ -16,12 +16,16 @@ export interface ClassDetails {
   endsAt: string | null;
   /** The first day it can be held. Nothing before it is expected. */
   startsOn: string;
+  /** Whether he journals every lesson. */
+  journal: boolean;
+  /** Whether he revises every lesson. */
+  revise: boolean;
   upload?: ClassUpload;
 }
 
 /**
- * One line of the timetable, over the days it stays the same. A class that changed its day or upload has a line
- * for each stretch of days, all with its id. The timetable is only in the database, never in this repo.
+ * One line of the timetable, over the days it stays the same. A class that changed its day, or what it
+ * needs, has a line for each stretch of days, all with its id. The timetable is only in the database, never in this repo.
  */
 export interface WeeklyClass extends ClassDetails {
   /** Saved with every record and used as a folder name. Never change or reuse one. */

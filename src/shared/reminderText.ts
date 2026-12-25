@@ -7,11 +7,11 @@ const count = (total: number, one: string, many: string) => `${total} ${total ==
 /** What the evening reminder says, or null when nothing is waiting. */
 export function reminderText(lessons: Lesson[], pianoMinutes: number | null, today: string): string | null {
   const open = lessons.filter((lesson) => lesson.progress.state === 'open');
-  const toJournal = open.filter((lesson) => !lesson.progress.journaled);
+  const toJournal = open.filter(({ weeklyClass, progress }) => weeklyClass.journal && !progress.journaled);
   // Each revision needs its own day, so these run out of days unless he revises tonight.
   const toRevise = open.filter((lesson) => {
     const missing = revisionsNeeded - lesson.revisedOn.length;
-    if (missing <= 0 || today <= lesson.date || lesson.revisedOn.includes(today)) return false;
+    if (!lesson.weeklyClass.revise || missing <= 0 || today <= lesson.date || lesson.revisedOn.includes(today)) return false;
     return addDays(today, missing - 1) >= lesson.dueBy;
   });
   const toUpload = lessons.filter(

@@ -16,7 +16,7 @@ export interface TrackerApi {
   /** Asks first, then moves the app's copy to the Trash. */
   removeFile(id: number): Promise<void>;
   addClass(details: ClassDetails): Promise<void>;
-  /** Changes the class of a lesson. A new day or upload applies from the week of `from`, the rest to every week. */
+  /** Changes the class of a lesson. A new day, or what it needs, applies from the week of `from`, the rest to every week. */
   editClass(lesson: LessonRef, details: ClassDetails, from: string): Promise<void>;
   /** Takes a class off the timetable from the week of `from`. Earlier weeks keep it. */
   removeClass(classId: string, from: string): Promise<void>;

@@ -1,12 +1,14 @@
 import type { DatabaseSync } from 'node:sqlite';
 
-/** The days a class is held, and what it uploads. A change from some week on ends one row and starts another. */
+/** The days a class is held, and what it needs. A change from some week on ends one row and starts another. */
 export const SCHEDULES = `
   CREATE TABLE schedules (
     class_id TEXT NOT NULL,
     from_date TEXT NOT NULL,
     to_date TEXT,
     weekday INTEGER NOT NULL CHECK (weekday BETWEEN 1 AND 7),
+    journal INTEGER NOT NULL DEFAULT 1 CHECK (journal IN (0, 1)),
+    revise INTEGER NOT NULL DEFAULT 1 CHECK (revise IN (0, 1)),
     upload TEXT CHECK (upload IN ('recording', 'summary')),
     upload_after_days INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (class_id, from_date),

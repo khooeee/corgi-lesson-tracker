@@ -77,6 +77,22 @@ test('a version 3 class keeps its day, first day and upload, and goes on', (t) =
   assert.deepEqual(new ClassStore(db).all(), [{ ...exampleClasses.drums, program: undefined }]);
 });
 
+test('a version 4 class still needs its journal and revising, and can now go without', (t) => {
+  const db = reopen(
+    t,
+    4,
+    `CREATE TABLE classes (id TEXT PRIMARY KEY, name TEXT NOT NULL, program TEXT, starts_at TEXT, ends_at TEXT) STRICT;
+     CREATE TABLE schedules (class_id TEXT NOT NULL, from_date TEXT NOT NULL, to_date TEXT, weekday INTEGER NOT NULL,
+       upload TEXT, upload_after_days INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (class_id, from_date)) STRICT;
+     INSERT INTO classes VALUES ('drums', 'Drums', NULL, '16:00', NULL);
+     INSERT INTO schedules VALUES ('drums', '2030-01-07', NULL, 3, 'summary', 1);`,
+  );
+  const classes = new ClassStore(db);
+  assert.deepEqual(classes.all(), [{ ...exampleClasses.drums, program: undefined }]);
+  classes.add({ ...exampleClasses.chess, journal: false, revise: false });
+  assert.deepEqual(classes.all()[1], { ...exampleClasses.chess, journal: false, revise: false, upload: undefined });
+});
+
 test('a file from a newer version is left alone', (t) => {
   assert.throws(() => reopen(t, 99, ''), /newer version/);
 });

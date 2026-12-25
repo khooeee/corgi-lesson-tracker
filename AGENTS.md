@@ -12,10 +12,10 @@ Electron app for one family: weekly classes with journaling, revision and upload
 ## Code map
 
 - `~/corgi-lesson-tracker/` — everything the app saves, outside the repo: `lessons.sqlite`, including the timetable, and `files/`. `CORGI_DATA_ROOT` replaces it.
-- `src/main/db/ClassStore.ts`, `src/shared/weeklyClass.ts` — the timetable. `classes` holds names and times, the same in every week. `schedules` holds days and uploads, one row per stretch of days they stay the same.
+- `src/main/db/ClassStore.ts`, `src/shared/weeklyClass.ts` — the timetable. `classes` holds names and times, the same in every week. `schedules` holds days and what a class needs (journal, revising, an upload), one row per stretch of days they stay the same.
 - `src/main/classes/` — adding, editing and removing classes, and refusing a change that would hide saved work. `src/shared/classProblem.ts` checks a filled-in class.
 - `src/shared/exampleClasses.ts` — an invented timetable for tests.
-- `src/shared/buildLesson.ts` — the rules: what counts as journaled, revised, uploaded, late and done. `pianoDay.ts` and `reminderText.ts` hold the rules for piano and the evening reminder.
+- `src/shared/buildLesson.ts` — the rules: what counts as journaled, revised, uploaded, late and done. A class that needs nothing is only shown. `pianoDay.ts` and `reminderText.ts` hold the rules for piano and the evening reminder.
 - `src/shared/lesson.ts`, `src/shared/week.ts`, `src/shared/trackerApi.ts` — the types, and the typed `window.tracker` bridge that `src/preload.ts` provides.
 - `src/main.ts`, `src/main/createWindow.ts`, `src/main/showWindow.ts`, `src/main/registerIpc.ts` — Electron entry, window, and IPC handlers.
 - `src/main/db/` — opening the database and upgrading older files, and one store per kind of record.

@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { buildLesson } from './buildLesson.ts';
 import { exampleClasses } from './exampleClasses.ts';
 import type { LessonRecord } from './lesson.ts';
+import type { WeeklyClass } from './weeklyClass.ts';
 
 const nothing: LessonRecord = { journal: '', revisedOn: [], files: [], skip: null };
 const progress = (id: keyof typeof exampleClasses, date: string, record: Partial<LessonRecord>, today: string) =>
@@ -42,4 +43,24 @@ test('an upload is only missing once it is out', () => {
 
 test('a skipped lesson is never late', () => {
   assert.equal(progress('chess', '2030-01-11', { skip: { by: 'lesson' } }, '2030-03-01').state, 'skipped');
+});
+
+test('only what a class needs counts', () => {
+  const state = (needs: Partial<WeeklyClass>, record: Partial<LessonRecord>, today = '2030-01-12') =>
+    buildLesson({ ...exampleClasses.chess, ...needs }, '2030-01-11', { ...nothing, ...record }, today).progress.state;
+  assert.equal(state({ revise: false }, {}), 'open');
+  assert.equal(state({ revise: false }, { journal: 'Openings' }), 'done');
+  assert.equal(state({ journal: false }, { journal: 'Openings' }), 'open');
+  assert.equal(state({ journal: false }, { revisedOn: ['2030-01-12', '2030-01-13'] }), 'done');
+  assert.equal(state({ journal: false, revise: false, upload: { kind: 'recording', readyAfterDays: 0 } }, {}), 'open');
+});
+
+test('a class that needs nothing is never due, done or late, but can be skipped', () => {
+  const state = (record: Partial<LessonRecord>, today: string) =>
+    buildLesson({ ...exampleClasses.chess, journal: false, revise: false }, '2030-01-11', { ...nothing, ...record }, today)
+      .progress.state;
+  assert.equal(state({}, '2030-01-10'), 'none');
+  assert.equal(state({ journal: 'Openings' }, '2030-01-11'), 'none');
+  assert.equal(state({}, '2030-03-01'), 'none');
+  assert.equal(state({ skip: { by: 'lesson' } }, '2030-01-11'), 'skipped');
 });

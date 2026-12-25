@@ -18,7 +18,7 @@ interface Props {
 
 /** Everything about one lesson, beside the week. */
 export function LessonPanel({ lesson, today, save, onEditClass, onClose }: Props) {
-  const { weeklyClass, skip } = lesson;
+  const { weeklyClass, skip, progress, revisedOn } = lesson;
   const upload = weeklyClass.upload?.kind;
 
   return (
@@ -41,13 +41,16 @@ export function LessonPanel({ lesson, today, save, onEditClass, onClose }: Props
         <button onClick={onEditClass}>Edit class</button>
       </div>
 
-      <section>
-        <h3>Journal</h3>
-        <JournalField lesson={lesson} save={save} />
-        <FileSection lesson={lesson} kind="journal" addLabel="Add photo or PDF" save={save} />
-      </section>
+      {/* What was saved before a class stopped needing it still shows. */}
+      {(weeklyClass.journal || progress.journaled) && (
+        <section>
+          <h3>Journal</h3>
+          <JournalField lesson={lesson} save={save} />
+          <FileSection lesson={lesson} kind="journal" addLabel="Add photo or PDF" save={save} />
+        </section>
+      )}
 
-      <RevisionSection lesson={lesson} today={today} save={save} />
+      {(weeklyClass.revise || revisedOn.length > 0) && <RevisionSection lesson={lesson} today={today} save={save} />}
 
       {upload && (
         <section>

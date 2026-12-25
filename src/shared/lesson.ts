@@ -30,7 +30,8 @@ export interface LessonProgress {
   revised: boolean;
   /** `none` when this class has nothing to upload, `later` when it is not out yet. */
   upload: 'none' | 'later' | 'missing' | 'done';
-  state: 'skipped' | 'upcoming' | 'open' | 'late' | 'done';
+  /** `none` when this class needs nothing, so it is never due, done or late. */
+  state: 'none' | 'skipped' | 'upcoming' | 'open' | 'late' | 'done';
 }
 
 export interface Lesson extends LessonRef, LessonRecord {

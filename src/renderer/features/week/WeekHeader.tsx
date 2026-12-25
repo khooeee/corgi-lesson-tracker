@@ -11,7 +11,7 @@ interface Props {
 
 export function WeekHeader({ week, onShowWeek, onAddClass, onAddHoliday }: Props) {
   const isCurrent = week.monday <= week.today && week.today <= week.sunday;
-  const expected = week.lessons.filter(({ progress }) => progress.state !== 'skipped');
+  const expected = week.lessons.filter(({ progress }) => progress.state !== 'skipped' && progress.state !== 'none');
   const done = expected.filter(({ progress }) => progress.state === 'done');
 
   return (
