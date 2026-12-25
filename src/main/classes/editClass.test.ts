@@ -5,8 +5,8 @@ import { lessonsBetween } from '../../shared/lessonsBetween.ts';
 import type { ClassDetails } from '../../shared/weeklyClass.ts';
 import { openDatabase } from '../db/openDatabase.ts';
 import { Stores } from '../db/Stores.ts';
-import { changeClass } from './changeClass.ts';
 import { editClass } from './editClass.ts';
+import { removeClass } from './removeClass.ts';
 
 const { pottery } = exampleClasses;
 
@@ -69,7 +69,7 @@ test('the first day can move either way, also after the class changed its day', 
 
 test('a removed class keeps its earlier weeks', () => {
   const { stores, days, edit } = newStores();
-  const remove = () => changeClass(stores, 'pottery', () => stores.classes.remove('pottery', '2030-01-21'));
+  const remove = () => removeClass(stores, 'pottery', '2030-01-21');
   remove();
   assert.deepEqual(days(), ['01-07', '01-14']);
   assert.throws(remove, /already ended/);
@@ -82,7 +82,7 @@ test('a change that would hide saved work is refused and changes nothing', () =>
   stores.lessons.addRevision({ classId: 'pottery', date: '2030-01-14' }, '2030-01-15');
   assert.throws(() => edit('2030-01-14', { name: 'Ceramics', weekday: 4 }), /Mon, Jan 14/);
   assert.throws(() => edit('2030-01-14', { startsOn: '2030-01-15' }), /Mon, Jan 14/);
-  assert.throws(() => changeClass(stores, 'pottery', () => stores.classes.remove('pottery', '2030-01-14')), /Mon, Jan 14/);
+  assert.throws(() => removeClass(stores, 'pottery', '2030-01-14'), /Mon, Jan 14 class\. Open a week after it/);
   assert.equal(lessons()[0].weeklyClass.name, 'Pottery');
   edit('2030-01-14', { weekday: 4 }, '2030-01-21');
   assert.deepEqual(days(), ['01-07', '01-14', '01-24', '01-31']);
