@@ -27,7 +27,7 @@ For an app you can keep in Applications, run `npm run package` and copy it from 
 
 Everything is in `~/corgi-lesson-tracker`: `lessons.sqlite`, which also holds the timetable, and copies of the files you add in `files/<class>/<day>/`. Back up that folder, and copy it to move to a new Mac. Set `CORGI_DATA_ROOT` to use another one.
 
-The app can't edit the timetable yet. It is the `classes` table: one row per weekly class, with its weekday (1 is Monday), first day, and whether it needs a `recording` or `summary`.
+The app can't edit the timetable yet. It is the `classes` table: one row per weekly class, with its weekday (1 is Monday), start and end times (24-hour, such as `15:30`), first day, and whether it needs a `recording` or `summary`.
 
 ## Checks
 

@@ -7,7 +7,9 @@ export interface WeeklyClass {
   program?: string;
   /** 1 for Monday to 7 for Sunday. */
   weekday: number;
-  time: string;
+  /** 24-hour, such as `15:30`. Null when it isn't known. */
+  startsAt: string | null;
+  endsAt: string | null;
   /** The first day it can be held. Nothing before it is expected. */
   startsOn: string;
   /** What must be uploaded after every lesson, and how many days after it that is available. */

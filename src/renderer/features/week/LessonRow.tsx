@@ -1,3 +1,4 @@
+import { formatClassTime } from '../../../shared/formatClassTime';
 import type { Lesson } from '../../../shared/lesson';
 import { revisionsNeeded } from '../../../shared/revisionsNeeded';
 import { uploadLabel } from '../../../shared/uploadLabel';
@@ -20,7 +21,7 @@ export function LessonRow({ lesson, selected, onSelect }: Props) {
         <button className="link" aria-pressed={selected}>{weeklyClass.name}</button>
         {weeklyClass.program && <small>{weeklyClass.program}</small>}
       </td>
-      <td className="time">{weeklyClass.time || <span className="muted">–</span>}</td>
+      <td className="time">{formatClassTime(weeklyClass) || <span className="muted">–</span>}</td>
       <td>{!skipped && (progress.journaled ? <span className="ok">✓ Done</span> : <span className="muted">Not yet</span>)}</td>
       <td>
         {!skipped && (

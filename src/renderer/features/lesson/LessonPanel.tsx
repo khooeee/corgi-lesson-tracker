@@ -1,3 +1,4 @@
+import { formatClassTime } from '../../../shared/formatClassTime';
 import { formatDay } from '../../../shared/formatDay';
 import type { Lesson } from '../../../shared/lesson';
 import { uploadLabel } from '../../../shared/uploadLabel';
@@ -24,7 +25,7 @@ export function LessonPanel({ lesson, today, save, onClose }: Props) {
       <header>
         <div>
           <h2>{weeklyClass.name}</h2>
-          <span className="muted">{[formatDay(lesson.date), weeklyClass.time].filter(Boolean).join(' · ')}</span>
+          <span className="muted">{[formatDay(lesson.date), formatClassTime(weeklyClass)].filter(Boolean).join(' · ')}</span>
         </div>
         <StatusBadge lesson={lesson} />
         <button className="plain" aria-label="Close" onClick={onClose}>✕</button>

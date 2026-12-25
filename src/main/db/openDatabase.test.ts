@@ -3,26 +3,67 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { test } from 'node:test';
+import { test, type TestContext } from 'node:test';
 import { exampleClasses } from '../../shared/exampleClasses.ts';
 import { ClassStore } from './ClassStore.ts';
 import { openDatabase } from './openDatabase.ts';
 
-test('a version 1 file gains the timetable and keeps its records', (t) => {
+/** Saves a file as an older version of the app did, then opens it twice with this one. */
+function reopen(t: TestContext, version: number, tables: string): DatabaseSync {
   const dir = mkdtempSync(path.join(tmpdir(), 'corgi-'));
   t.after(() => rmSync(dir, { recursive: true }));
   const file = path.join(dir, 'lessons.sqlite');
   const old = new DatabaseSync(file);
   old.exec("CREATE TABLE piano (date TEXT PRIMARY KEY, minutes INTEGER); INSERT INTO piano VALUES ('2030-01-07', 30)");
-  old.exec('PRAGMA user_version = 1');
+  old.exec(`${tables} PRAGMA user_version = ${version}`);
   old.close();
 
   openDatabase(file).close();
   const db = openDatabase(file);
-  const classes = new ClassStore(db);
+  t.after(() => db.close());
+  assert.equal(db.prepare('SELECT minutes FROM piano').get()?.minutes, 30);
+  return db;
+}
+
+test('a version 1 file gains the timetable', (t) => {
+  const classes = new ClassStore(reopen(t, 1, ''));
   for (const weeklyClass of Object.values(exampleClasses)) classes.add(weeklyClass);
   assert.deepEqual(classes.all().map(({ id }) => id), ['pottery', 'drums', 'chess']);
   assert.deepEqual(classes.all()[1].upload, { kind: 'summary', readyAfterDays: 1 });
-  assert.equal(db.prepare('SELECT minutes FROM piano').get()?.minutes, 30);
-  db.close();
+});
+
+test('a version 2 timetable gets real times and keeps the rest', (t) => {
+  const db = reopen(
+    t,
+    2,
+    `CREATE TABLE classes (id TEXT PRIMARY KEY, name TEXT, program TEXT, weekday INTEGER, time TEXT,
+       starts_on TEXT, upload TEXT, upload_after_days INTEGER, position INTEGER);
+     INSERT INTO classes VALUES
+       ('range', 'Range', 'Club', 1, '10–11:30am', '2030-01-07', 'summary', 1, 1),
+       ('across', 'Across', NULL, 2, '11am–3:30pm', '2030-01-07', NULL, 0, 2),
+       ('noon', 'Noon', NULL, 3, '12pm', '2030-01-07', NULL, 0, 3),
+       ('after-noon', 'After noon', NULL, 4, '12:30–2pm', '2030-01-07', NULL, 0, 4),
+       ('words', 'Words', NULL, 5, 'Morning', '2030-01-07', NULL, 0, 5),
+       ('empty', 'Empty', NULL, 6, '', '2030-01-07', NULL, 0, 6);`,
+  );
+  const classes = new ClassStore(db).all();
+  assert.deepEqual(
+    classes.map(({ id, startsAt, endsAt }) => [id, startsAt, endsAt]),
+    [
+      ['range', '10:00', '11:30'],
+      ['across', '11:00', '15:30'],
+      ['noon', '12:00', null],
+      ['after-noon', '12:30', '14:00'],
+      ['words', null, null],
+      ['empty', null, null],
+    ],
+  );
+  const { name, program, startsOn, upload } = classes[0];
+  assert.deepEqual({ name, program, startsOn, upload }, {
+    name: 'Range', program: 'Club', startsOn: '2030-01-07', upload: { kind: 'summary', readyAfterDays: 1 },
+  });
+});
+
+test('a file from a newer version is left alone', (t) => {
+  assert.throws(() => reopen(t, 99, ''), /newer version/);
 });
