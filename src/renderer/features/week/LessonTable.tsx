@@ -28,9 +28,9 @@ export function LessonTable({ title, lessons, today, selectedKey, onSelect }: Pr
                 <th className="date">{formatDay(date)}{date === today && ' · Today'}</th>
                 {index === 0 ? (
                   <>
+                    <th scope="col">Recording / Summary</th>
                     <th scope="col">Journal</th>
                     <th scope="col">Revised</th>
-                    <th scope="col">Upload</th>
                     <th scope="col">Status</th>
                   </>
                 ) : (
