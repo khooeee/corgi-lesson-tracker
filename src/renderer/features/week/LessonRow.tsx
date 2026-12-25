@@ -15,7 +15,7 @@ export function LessonRow({ lesson, selected, onSelect }: Props) {
   const skipped = progress.state === 'skipped';
   // Nothing is owed before the class is held.
   const unmet = progress.state === 'upcoming' ? 'muted' : 'bad';
-  const uploadName = weeklyClass.upload ? uploadLabel[weeklyClass.upload.kind] : '';
+  const uploadName = weeklyClass.upload ? uploadLabel[weeklyClass.upload] : '';
 
   return (
     <tr className={`lesson ${progress.state} ${selected ? 'selected' : ''}`} onClick={onSelect}>

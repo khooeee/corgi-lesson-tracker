@@ -4,7 +4,7 @@ import { SCHEDULES, upgradeSchedules } from './upgradeSchedules.ts';
 import { upgradeClassTimes } from './upgradeClassTimes.ts';
 
 /** Raise this when the tables change, and upgrade older files in `openDatabase`. */
-const VERSION = 5;
+const VERSION = 6;
 
 /** `id` is also a folder name, so it only holds letters, digits and dashes. */
 const CLASSES = `
@@ -73,10 +73,13 @@ export function openDatabase(file: string): DatabaseSync {
     if (version === 0) db.exec(SCHEMA);
     // Version 1 had the timetable in the code.
     else if (version === 1) db.exec(CLASSES + SCHEDULES);
-    else if (version === 4) upgradeNeeds(db);
-    else {
+    else if (version <= 3) {
       if (version === 2) upgradeClassTimes(db);
       upgradeSchedules(db);
+    } else {
+      if (version === 4) upgradeNeeds(db);
+      // Until version 6 a class also had how many days later its upload was ready.
+      db.exec('ALTER TABLE schedules DROP COLUMN upload_after_days');
     }
     db.exec(`PRAGMA user_version = ${VERSION}; COMMIT;`);
     return db;

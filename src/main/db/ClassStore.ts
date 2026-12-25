@@ -14,8 +14,7 @@ interface Row {
   weekday: number;
   journal: number;
   revise: number;
-  upload: ClassUpload['kind'] | null;
-  upload_after_days: number;
+  upload: ClassUpload | null;
 }
 
 /** The weekly timetable. Its names and times are the same in every week. Its days, and what they need, can change from a week on. */
@@ -45,7 +44,7 @@ export class ClassStore {
       startsOn: row.first_date,
       journal: row.journal === 1,
       revise: row.revise === 1,
-      upload: row.upload ? { kind: row.upload, readyAfterDays: row.upload_after_days } : undefined,
+      upload: row.upload ?? undefined,
       from: row.from_date,
       to: row.to_date,
     }));
@@ -61,10 +60,10 @@ export class ClassStore {
       .run(id, name, program ?? null, startsAt, endsAt);
     this.#db
       .prepare(
-        `INSERT INTO schedules (class_id, from_date, weekday, journal, revise, upload, upload_after_days)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO schedules (class_id, from_date, weekday, journal, revise, upload)
+         VALUES (?, ?, ?, ?, ?, ?)`,
       )
-      .run(id, startsOn, weekday, Number(journal), Number(revise), upload?.kind ?? null, upload?.readyAfterDays ?? 0);
+      .run(id, startsOn, weekday, Number(journal), Number(revise), upload ?? null);
     return id;
   }
 
@@ -103,9 +102,7 @@ export class ClassStore {
 
   setUpload(id: string, upload: ClassUpload | undefined, from: string): void {
     this.#splitAt(id, from);
-    this.#db
-      .prepare('UPDATE schedules SET upload = ?, upload_after_days = ? WHERE class_id = ? AND from_date >= ?')
-      .run(upload?.kind ?? null, upload?.readyAfterDays ?? 0, id, from);
+    this.#db.prepare('UPDATE schedules SET upload = ? WHERE class_id = ? AND from_date >= ?').run(upload ?? null, id, from);
   }
 
   /** Ends a class the day before `from`. */
@@ -119,8 +116,8 @@ export class ClassStore {
     const across = 'class_id = :id AND from_date < :from AND (to_date IS NULL OR to_date >= :from)';
     this.#db
       .prepare(
-        `INSERT INTO schedules (class_id, from_date, to_date, weekday, journal, revise, upload, upload_after_days)
-         SELECT class_id, :from, to_date, weekday, journal, revise, upload, upload_after_days FROM schedules WHERE ${across}`,
+        `INSERT INTO schedules (class_id, from_date, to_date, weekday, journal, revise, upload)
+         SELECT class_id, :from, to_date, weekday, journal, revise, upload FROM schedules WHERE ${across}`,
       )
       .run({ id, from });
     this.#db.prepare(`UPDATE schedules SET to_date = date(:from, '-1 day') WHERE ${across}`).run({ id, from });

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { classProblem } from '../../../shared/classProblem';
 import type { Lesson } from '../../../shared/lesson';
-import { sameUpload } from '../../../shared/sameUpload';
 import type { ClassDetails } from '../../../shared/weeklyClass';
 import type { Save } from '../../save';
 import { ClassFields } from './ClassFields';
@@ -28,7 +27,7 @@ export function EditClassPanel({ lesson, monday, save, onClose }: Props) {
     details.weekday !== weeklyClass.weekday ||
     details.journal !== weeklyClass.journal ||
     details.revise !== weeklyClass.revise ||
-    !sameUpload(details.upload, weeklyClass.upload);
+    details.upload !== weeklyClass.upload;
 
   const submit = async () => {
     setSaving(true);
