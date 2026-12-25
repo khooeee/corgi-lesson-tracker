@@ -22,6 +22,7 @@ Electron app for a family's lessons: weekly classes with journaling, revision an
 - `src/main.ts`, `src/main/createWindow.ts`, `src/main/showWindow.ts`, `src/main/registerIpc.ts` — Electron entry, window, and IPC handlers.
 - `assets/` — the app icon: `icon.icns` for the packaged app, and `icon.png`, which `src/main/showDevIcon.ts` puts in the Dock under `npm start`. Make both from the same picture.
 - `.github/workflows/release.yml` — builds, signs, notarizes and publishes the `.dmg` when a `v*` tag is pushed. Run by hand, it only builds one to download. `forge.config.ts` signs with the Developer ID the workflow passes in, or ad hoc without one.
+- `.agents/skills/bump-patch/SKILL.md` — releases a patch on request by tagging `origin/main` with the next patch version after the latest GitHub release.
 - `src/main/db/` — the tables in `schema.ts`, opening the database, and one store per kind of record.
 - `src/main/lessons/` — joins the timetable with what was saved into a week, finds earlier weeks with classes to finish, and adds and removes revised days.
 - `src/main/files/` — copying, opening and removing a lesson's files and links. Both are rows in `files`. `src/shared/webAddress.ts` checks a link.
