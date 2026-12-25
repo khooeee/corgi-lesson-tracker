@@ -1,6 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import type { FileKind, LessonFile, LessonRecord, LessonRef } from '../../shared/lesson.ts';
 import { lessonKey } from '../../shared/lessonKey.ts';
+import type { ClassUpload } from '../../shared/weeklyClass.ts';
 
 type Row = { class_id: string; lesson_date: string };
 
@@ -21,7 +22,7 @@ export class LessonStore {
     };
     const journals = rows<{ text: string }>(', text', 'journals');
     const revisions = rows<{ revised_on: string }>(', revised_on', 'revisions', 'revised_on');
-    const files = rows<LessonFile>(', id, kind, name', 'files', 'id');
+    const files = rows<Omit<LessonFile, 'url'> & { url: string | null }>(', id, kind, name, url', 'files', 'id');
     const skips = rows('', 'skips');
 
     return (lesson) => {
@@ -29,7 +30,7 @@ export class LessonStore {
       return {
         journal: journals.get(key)?.[0]?.text ?? '',
         revisedOn: (revisions.get(key) ?? []).map((row) => row.revised_on),
-        files: (files.get(key) ?? []).map(({ id, kind, name }) => ({ id, kind, name })),
+        files: (files.get(key) ?? []).map(({ id, kind, name, url }) => ({ id, kind, name, url: url ?? undefined })),
         skipped: skips.has(key),
       };
     };
@@ -86,10 +87,19 @@ export class LessonStore {
       .run(classId, date, kind, name, path);
   }
 
-  getFile(id: number): { name: string; path: string } {
-    const file = this.#db.prepare('SELECT name, path FROM files WHERE id = ?').get(id);
-    if (!file) throw new Error('That file is no longer in the app.');
-    return { name: String(file.name), path: String(file.path) };
+  /** `url` is a full web address. The link shows as that address, without its `https://`. */
+  addLink({ classId, date }: LessonRef, kind: ClassUpload, url: string): void {
+    this.#db
+      .prepare('INSERT INTO files (class_id, lesson_date, kind, name, url) VALUES (?, ?, ?, ?, ?)')
+      .run(classId, date, kind, url.replace(/^https?:\/\//, ''), url);
+  }
+
+  /** A file has a `path`, and a link has a `url`. */
+  getFile(id: number): { name: string; path: string } | { name: string; url: string } {
+    const file = this.#db.prepare('SELECT name, path, url FROM files WHERE id = ?').get(id);
+    if (!file) throw new Error('That is no longer in the app.');
+    const name = String(file.name);
+    return file.url === null ? { name, path: String(file.path) } : { name, url: String(file.url) };
   }
 
   removeFile(id: number): void {

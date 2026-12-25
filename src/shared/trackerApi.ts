@@ -1,6 +1,6 @@
 import type { FileKind, LessonRef } from './lesson.ts';
 import type { Holiday, Week } from './week.ts';
-import type { ClassDetails } from './weeklyClass.ts';
+import type { ClassDetails, ClassUpload } from './weeklyClass.ts';
 
 /** What the window can ask the main process to do, as `window.tracker`. */
 export interface TrackerApi {
@@ -12,8 +12,11 @@ export interface TrackerApi {
   setSkipped(lesson: LessonRef, skipped: boolean): Promise<void>;
   /** Asks which files to add, then copies them. */
   addFiles(lesson: LessonRef, kind: FileKind): Promise<void>;
+  /** Adds a recording or summary that is online. */
+  addLink(lesson: LessonRef, kind: ClassUpload, address: string): Promise<void>;
+  /** Opens a file in its app, or a link in the browser. */
   openFile(id: number): Promise<void>;
-  /** Asks first, then moves the app's copy to the Trash. */
+  /** Asks first, then forgets a link, or moves the app's copy of a file to the Trash. */
   removeFile(id: number): Promise<void>;
   addClass(details: ClassDetails): Promise<void>;
   /** Changes the class of a lesson. A new day, or what it needs, applies from the week of `from`, the rest to every week. */

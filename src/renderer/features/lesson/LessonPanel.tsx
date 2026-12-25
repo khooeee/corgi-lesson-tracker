@@ -5,6 +5,7 @@ import { uploadLabel } from '../../../shared/uploadLabel';
 import type { Save } from '../../save';
 import { FileSection } from './FileSection';
 import { JournalField } from './JournalField';
+import { LinkForm } from './LinkForm';
 import { RevisionSection } from './RevisionSection';
 import { StatusBadge } from './StatusBadge';
 
@@ -55,7 +56,8 @@ export function LessonPanel({ lesson, today, save, onEditClass, onClose }: Props
       {upload && (
         <section>
           <h3>{uploadLabel[upload]}</h3>
-          <FileSection lesson={lesson} kind={upload} addLabel={`Add ${upload}`} save={save} />
+          <FileSection lesson={lesson} kind={upload} addLabel="Add file" save={save} />
+          <LinkForm lesson={lesson} kind={upload} save={save} />
         </section>
       )}
 

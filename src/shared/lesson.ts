@@ -8,10 +8,13 @@ export interface LessonRef {
 
 export type FileKind = 'journal' | 'recording' | 'summary' | 'other';
 
+/** A file or a link that was added to a lesson. */
 export interface LessonFile {
   id: number;
   kind: FileKind;
   name: string;
+  /** Where a link goes. A file has none. */
+  url?: string;
 }
 
 export type Skip = { by: 'lesson' } | { by: 'holiday'; name: string };
