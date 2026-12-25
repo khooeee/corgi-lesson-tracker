@@ -1,12 +1,11 @@
 import { ipcMain } from 'electron';
 import { isDate } from '../../shared/isDate.ts';
 import type { LessonRef } from '../../shared/lesson.ts';
-import { mondayOf } from '../../shared/mondayOf.ts';
 import type { ClassDetails } from '../../shared/weeklyClass.ts';
 import type { Stores } from '../db/Stores.ts';
-import { changeClass } from './changeClass.ts';
 import { cleanDetails } from './cleanDetails.ts';
 import { editClass } from './editClass.ts';
+import { removeClass } from './removeClass.ts';
 
 /** Adding, editing and removing classes. */
 export function registerClassIpc(stores: Stores): void {
@@ -25,6 +24,6 @@ export function registerClassIpc(stores: Stores): void {
 
   ipcMain.handle('class:remove', (_event, classId: string, from: string) => {
     checkWeek(from);
-    changeClass(stores, classId, () => stores.classes.remove(classId, mondayOf(from)));
+    removeClass(stores, classId, from);
   });
 }

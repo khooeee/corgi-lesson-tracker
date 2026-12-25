@@ -24,5 +24,5 @@ export function editClass(stores: Stores, { classId, date }: LessonRef, edited: 
     if (details.journal !== journal) stores.classes.setJournal(classId, details.journal, monday);
     if (details.revise !== revise) stores.classes.setRevise(classId, details.revise, monday);
     if (details.upload !== upload) stores.classes.setUpload(classId, details.upload, monday);
-  });
+  }, 'Pick a week after it, or a first day no later than it.');
 }
