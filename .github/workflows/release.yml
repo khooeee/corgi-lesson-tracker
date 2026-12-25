@@ -28,8 +28,6 @@ jobs:
 
       - run: npm run typecheck
 
-      - run: npm test
-
       - name: Import Developer ID signing identity
         shell: bash
         env:

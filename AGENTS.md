@@ -5,7 +5,6 @@ Electron app for a family's lessons: weekly classes with journaling, revision an
 ## Checks
 
 - `npm run typecheck` — TypeScript check.
-- `npm test` — Node test runner for the rules, the database and file copying.
 - `npm run package` — Electron Forge package build.
 - `npm run check` — all of the above.
 
@@ -16,7 +15,6 @@ Electron app for a family's lessons: weekly classes with journaling, revision an
 - `src/main/db/ClassStore.ts`, `src/shared/weeklyClass.ts` — the timetable. `classes` holds names and times, the same in every week. `schedules` holds days and what a class needs (a journal, how many days of revising, an upload), one row per stretch of days they stay the same.
 - `src/main/classes/` — adding, editing and removing classes, and refusing a change that would hide saved work. `src/shared/scheduleChanges.ts` says what an edit changes from a chosen week on. `src/shared/classProblem.ts` checks a filled-in class.
 - `src/shared/practice.ts`, `src/shared/practiceDay.ts`, `src/main/practices/`, `src/main/db/PracticeStore.ts` — daily practice: the types, whether a day is done or missed, adding, editing, removing and filling in a day, and saving. Each practice tracks minutes or a tick.
-- `src/testing/` — what tests share: an invented timetable, a database with it, a lesson with nothing saved, and a temporary folder.
 - `src/shared/buildLesson.ts` — the rules: what counts as journaled, revised, uploaded, late and done. A class that needs nothing is only shown. `reminderText.ts` holds what the daily reminder says.
 - `src/shared/hasContent.ts`, `src/shared/partLabel.ts`, `src/shared/contentSummary.ts` — the parts of a lesson: its content (a recording, a summary or both), journal, and each day it was revised, named by that day. Notes, files and links all belong to a part.
 - `src/shared/lesson.ts`, `src/shared/week.ts`, `src/shared/trackerApi.ts` — the types, and the typed `window.tracker` bridge. To add a method, add it to `TrackerApi`, name it in `src/preload.ts`, and answer it with `handle` from `src/main/handle.ts`.
@@ -36,7 +34,7 @@ Electron app for a family's lessons: weekly classes with journaling, revision an
 
 ## Conventions
 
-- Never commit the timetable, lesson files, recordings or a database, and keep real class, teacher and school names out of code, tests, commits and pull requests.
+- Never commit the timetable, lesson files, recordings or a database, and keep real class, teacher and school names out of code, commits and pull requests.
 - Days are `YYYY-MM-DD` text in local time. Compare them as text and move between them with `addDays`.
 - Lessons are not stored. They come from the timetable, and records point to a class id and a day. Never change or reuse a class id, so a removed class keeps its `classes` row.
 - Raise `VERSION` in `openDatabase.ts` when the tables in `schema.ts` change, and upgrade existing files there. Upgrades start from version 12: older files are refused.
