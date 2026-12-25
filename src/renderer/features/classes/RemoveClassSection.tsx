@@ -26,7 +26,7 @@ export function RemoveClassSection({ classId, monday, save, onRemoved }: Props) 
     >
       <h3>Remove class</h3>
       <p className="muted">
-        Removes it from the week of {formatDay(monday)} on. Earlier weeks keep the class and his work.
+        Remove it from the week of {formatDay(monday)} on. Earlier weeks keep the class and his work.
       </p>
       <div className="actions">
         <button className="primary">Remove</button>
