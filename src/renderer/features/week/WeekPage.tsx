@@ -34,7 +34,7 @@ export function WeekPage({ week, selectedKey, onSelect, onShowWeek, onOpenForm, 
       {week.lessons.length > 0 ? (
         <LessonTable lessons={week.lessons} {...table} />
       ) : (
-        <EmptyWeek week={week} />
+        <EmptyWeek week={week} onOpenForm={onOpenForm} />
       )}
       <PracticeTable week={week} save={save} onEdit={({ id }) => onOpenForm({ editPractice: id })} />
     </div>

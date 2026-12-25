@@ -24,9 +24,7 @@ export function LessonTable({ title, lessons, today, selectedKey, onSelect }: Pr
           {days.map(([date, onDay], index) => (
             <Fragment key={date}>
               <tr className={`day ${date === today ? 'today' : ''}`}>
-                {/* Keeps the day above the class names, not the times. */}
-                <td />
-                <th className="date">{formatDay(date)}{date === today && ' · Today'}</th>
+                <th className="date" colSpan={2}>{formatDay(date)}{date === today && ' · Today'}</th>
                 {index === 0 ? (
                   <>
                     <th scope="col">{partLabel('content')}</th>

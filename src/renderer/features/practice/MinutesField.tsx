@@ -22,7 +22,7 @@ export function MinutesField({ practice, day, save }: { practice: Practice; day:
         onChange={(event) => setDraft(event.target.value)}
         onBlur={flush}
       />
-      min
+      <span>min</span>
     </label>
   );
 }

@@ -1,0 +1,114 @@
+.practice {
+  position: relative;
+  margin: 6px 4cqi 12px;
+}
+.practice::before, .practice::after {
+  content: '';
+  position: absolute;
+  bottom: -32px;
+  width: 5.5cqi;
+  height: 8cqi;
+  background: url(../../storybook/art/flowers.webp) center bottom/contain no-repeat;
+  pointer-events: none;
+}
+.practice::before { left: -5.5cqi; }
+.practice::after { right: -5.5cqi; transform: scaleX(-1); }
+.practice table {
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 0;
+  line-height: 1.2;
+}
+.practice th, .practice td {
+  text-align: center;
+  padding: 7px .6cqi;
+  background: var(--panel) var(--paper);
+  border: solid var(--rule);
+  border-width: 0 1px 1px 0;
+}
+.practice th:first-child { width: 24%; padding-left: 1.3cqi; text-align: left; }
+.practice th[scope="row"] { border-left-width: 1px; }
+.practice thead th {
+  background-color: var(--panel-2);
+  border-top-width: 1px;
+  font: bold clamp(14px, 1.55cqi, 20px)/1.2 Georgia, serif;
+}
+.practice th.today, .practice [aria-current] { background-color: var(--today); }
+.practice #daily-practice {
+  background: none;
+  padding-left: 0;
+  border-top: 0;
+  font: 625 clamp(17px, 2.1cqi, 28px)/1.2 var(--display);
+}
+#daily-practice::before { color: #ed8f1c; transform: rotate(-18deg); }
+.practice thead th:nth-child(2), .practice tbody tr:first-child th { border-top-left-radius: 13px; }
+.practice thead th:last-child { border-top-right-radius: 13px; }
+.practice tbody tr:last-child th { border-bottom-left-radius: 13px; }
+.practice tbody tr:last-child td:last-child { border-bottom-right-radius: 13px; }
+.practice td small { display: block; min-height: 1.2em; margin-top: 2px; }
+.practice .minutes, .practice .tick {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 34px;
+}
+.practice .minutes {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  max-width: 108px;
+  margin: auto;
+  font-size: clamp(14px, 1.4cqi, 18px);
+}
+.practice .minutes input {
+  appearance: textfield;
+  background: none;
+  border: none;
+  width: 2.85em;
+  min-width: 0;
+  padding: 0 .25em 0 0;
+  font-weight: 750;
+  text-align: right;
+}
+.practice .minutes input::-webkit-inner-spin-button { display: none; }
+.practice .minutes span { margin-right: .65em; }
+.practice .tick input {
+  appearance: none;
+  cursor: pointer;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  padding: 0;
+  width: 25px;
+  height: 25px;
+  border-radius: 6px;
+  border-width: 2px;
+}
+.practice .tick input:checked { background: transparent; border-color: transparent; }
+.practice .tick input::before {
+  content: '';
+  width: 27px;
+  height: 27px;
+  mask: var(--paw) center/contain no-repeat;
+  background: var(--ok);
+  transform: rotate(-9deg) scale(0);
+}
+.practice .tick input:checked::before { transform: rotate(-9deg) scale(1); }
+.practice .tick input:disabled { cursor: default; }
+.practice .done small { color: var(--ok); }
+.practice .missed small { color: var(--bad); }
+.practice .upcoming label { opacity: .55; }
+@media (prefers-reduced-motion: no-preference) {
+  .practice .tick input::before { transition: transform .22s cubic-bezier(.2, 1.7, .4, 1); }
+}
+@container (width < 850px) {
+  .practice { margin-inline: 0; }
+  .practice::before, .practice::after, .practice .sticker { display: none; }
+  .practice th:first-child { padding-left: .8cqi; }
+  .practice th, .practice td { padding-inline: 3px; }
+}
+@container (width < 720px) {
+  .practice .minutes span, #daily-practice::before { display: none; }
+  .practice .minutes input { width: 100%; min-width: 0; padding: 0; text-align: center; }
+  .practice small { font-size: 11px; }
+}
