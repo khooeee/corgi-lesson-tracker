@@ -13,9 +13,10 @@ interface Props {
 
 /** The days he revised this lesson. Each day counts once, and the lesson's own day doesn't count. */
 export function RevisionSection({ lesson, today, save }: Props) {
-  const [otherDay, setOtherDay] = useState('');
+  /** Null until a day is picked, so the field follows today. */
+  const [pickedDay, setPickedDay] = useState<string | null>(null);
+  const day = pickedDay ?? today;
   const firstDay = addDays(lesson.date, 1);
-  const add = (date: string) => save(window.tracker.addRevision(lesson, date));
 
   return (
     <section>
@@ -41,16 +42,20 @@ export function RevisionSection({ lesson, today, save }: Props) {
         <p className="muted">Revising counts from {formatDay(firstDay)}.</p>
       ) : (
         <div className="actions">
-          <button disabled={lesson.revisedOn.includes(today)} onClick={() => void add(today)}>Revised today</button>
           <input
             type="date"
-            aria-label="Another day he revised"
+            aria-label="Day he revised"
             min={firstDay}
             max={today}
-            value={otherDay}
-            onChange={(event) => setOtherDay(event.target.value)}
+            value={day}
+            onChange={(event) => setPickedDay(event.target.value)}
           />
-          <button disabled={!otherDay} onClick={() => void add(otherDay).then(() => setOtherDay(''))}>Add day</button>
+          <button
+            disabled={!day || lesson.revisedOn.includes(day)}
+            onClick={() => void save(window.tracker.addRevision(lesson, day)).then(() => setPickedDay(null))}
+          >
+            Add day
+          </button>
         </div>
       )}
     </section>
