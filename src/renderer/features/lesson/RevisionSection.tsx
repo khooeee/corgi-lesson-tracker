@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { count } from '../../../shared/count';
 import { formatDay } from '../../../shared/formatDay';
 import type { Lesson, RevisedDay } from '../../../shared/lesson';
@@ -16,12 +15,10 @@ interface Props {
 
 /** The days he revised this lesson. Each day counts once, and the lesson's own day doesn't count. */
 export function RevisionSection({ lesson, today, save }: Props) {
-  // One at a time, so the panel stays short.
-  const [openDay, setOpenDay] = useState<RevisedDay | null>(null);
   const { revisions } = lesson.weeklyClass;
 
   const add = async (added: RevisedDay) => {
-    if (await save(window.tracker.addRevision(lesson, added))) setOpenDay(added);
+    await save(window.tracker.addRevision(lesson, added));
   };
 
   return (
@@ -30,14 +27,7 @@ export function RevisionSection({ lesson, today, save }: Props) {
       {lesson.revisedOn.length > 0 && (
         <ul className="revision-days">
           {lesson.revisedOn.map((revised) => (
-            <RevisionDay
-              key={revised}
-              lesson={lesson}
-              day={revised}
-              open={revised === openDay}
-              onToggle={() => setOpenDay(revised === openDay ? null : revised)}
-              save={save}
-            />
+            <RevisionDay key={revised} lesson={lesson} day={revised} save={save} />
           ))}
         </ul>
       )}
