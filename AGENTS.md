@@ -21,7 +21,7 @@ Electron app for a family's lessons: weekly classes with journaling, revision an
 - `src/shared/lesson.ts`, `src/shared/week.ts`, `src/shared/trackerApi.ts` — the types, and the typed `window.tracker` bridge that `src/preload.ts` provides.
 - `src/main.ts`, `src/main/createWindow.ts`, `src/main/showWindow.ts`, `src/main/registerIpc.ts` — Electron entry, window, and IPC handlers.
 - `assets/` — the app icon: `icon.icns` for the packaged app, and `icon.png`, which `src/main/showDevIcon.ts` puts in the Dock under `npm start`. Make both from the same picture.
-- `src/main/db/` — opening the database and upgrading older files, and one store per kind of record.
+- `src/main/db/` — the tables in `schema.ts`, opening the database, and one store per kind of record.
 - `src/main/lessons/` — joins the timetable with what was saved into a week, finds earlier weeks with classes to finish, and adds and removes revised days.
 - `src/main/files/` — copying, opening and removing a lesson's files and links. Both are rows in `files`. `src/shared/webAddress.ts` checks a link.
 - `src/main/reminder/` — the 7pm notification.
@@ -35,7 +35,7 @@ Electron app for a family's lessons: weekly classes with journaling, revision an
 - Never commit the timetable, lesson files, recordings or a database, and keep real class, teacher and school names out of code, tests, commits and pull requests.
 - Days are `YYYY-MM-DD` text in local time. Compare them as text and move between them with `addDays`.
 - Lessons are not stored. They come from the timetable, and records point to a class id and a day. Never change or reuse a class id, so a removed class keeps its `classes` row.
-- Raise `VERSION` in `openDatabase.ts` when the tables change, and upgrade existing files there.
+- Raise `VERSION` in `openDatabase.ts` when the tables in `schema.ts` change, and upgrade existing files there. Upgrades start from version 12: older files are refused.
 - A practice is expected every day from its first day until it is removed. Holidays and skips never apply to it. Removing one keeps its earlier days.
 - Exams, papers and grades are left out on purpose.
 - Keep files focused and under ~300 lines; prefer one export per file.
