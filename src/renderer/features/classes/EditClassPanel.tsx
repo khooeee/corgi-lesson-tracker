@@ -26,7 +26,7 @@ export function EditClassPanel({ lesson, monday, save, onClose }: Props) {
   const asksWeek =
     details.weekday !== weeklyClass.weekday ||
     details.journal !== weeklyClass.journal ||
-    details.revise !== weeklyClass.revise ||
+    details.revisions !== weeklyClass.revisions ||
     details.upload !== weeklyClass.upload;
 
   const submit = async () => {

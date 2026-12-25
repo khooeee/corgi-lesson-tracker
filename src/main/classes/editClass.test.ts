@@ -49,11 +49,11 @@ test('a new upload keeps a day that changes in a later week', () => {
 
 test('what a class needs changes from the chosen week, one choice at a time', () => {
   const { edit, lessons } = newStores();
-  edit('2030-01-28', { revise: false });
+  edit('2030-01-28', { revisions: 0 });
   edit('2030-01-14', { journal: false }, '2030-01-21');
   assert.deepEqual(
-    lessons().map(({ weeklyClass: { journal, revise, upload } }) => [journal, revise, upload]),
-    [[true, true, true], [true, true, true], [false, true, true], [false, false, true]],
+    lessons().map(({ weeklyClass: { journal, revisions, upload } }) => [journal, revisions, upload]),
+    [[true, 2, true], [true, 2, true], [false, 2, true], [false, 0, true]],
   );
 });
 

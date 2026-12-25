@@ -57,16 +57,18 @@ test('a skipped lesson is never late', () => {
 test('only what a class needs counts', () => {
   const state = (needs: Partial<WeeklyClass>, record: Partial<LessonRecord>, today = '2030-01-12') =>
     buildLesson({ ...exampleClasses.chess, ...needs }, '2030-01-11', { ...nothing, ...record }, today).progress.state;
-  assert.equal(state({ revise: false }, {}), 'open');
-  assert.equal(state({ revise: false }, { notes: { journal: 'Openings' } }), 'done');
+  assert.equal(state({ revisions: 0 }, {}), 'open');
+  assert.equal(state({ revisions: 0 }, { notes: { journal: 'Openings' } }), 'done');
   assert.equal(state({ journal: false }, { notes: { journal: 'Openings' } }), 'open');
   assert.equal(state({ journal: false }, { revisedOn: ['2030-01-12', '2030-01-13'] }), 'done');
-  assert.equal(state({ journal: false, revise: false, upload: true }, {}), 'open');
+  assert.equal(state({ journal: false, revisions: 0, upload: true }, {}), 'open');
+  assert.equal(state({ journal: false, revisions: 1 }, { revisedOn: ['2030-01-12'] }), 'done');
+  assert.equal(state({ journal: false, revisions: 3 }, { revisedOn: ['2030-01-12', '2030-01-13'] }), 'open');
 });
 
 test('a class that needs nothing is never due, done or late, but can be skipped', () => {
   const state = (record: Partial<LessonRecord>, today: string) =>
-    buildLesson({ ...exampleClasses.chess, journal: false, revise: false }, '2030-01-11', { ...nothing, ...record }, today)
+    buildLesson({ ...exampleClasses.chess, journal: false, revisions: 0 }, '2030-01-11', { ...nothing, ...record }, today)
       .progress.state;
   assert.equal(state({}, '2030-01-10'), 'none');
   assert.equal(state({ notes: { journal: 'Openings' } }, '2030-01-11'), 'none');

@@ -55,7 +55,7 @@ export function LessonPanel({ lesson, today, save, onEditClass, onClose }: Props
         </SectionCard>
       )}
 
-      {(weeklyClass.revise || revisedOn.length > 0) && <RevisionSection lesson={lesson} today={today} save={save} />}
+      {(weeklyClass.revisions > 0 || revisedOn.length > 0) && <RevisionSection lesson={lesson} today={today} save={save} />}
     </aside>
   );
 }

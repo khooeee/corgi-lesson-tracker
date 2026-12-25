@@ -28,6 +28,13 @@ test('asks for revising only once waiting another day would be too late', () => 
   assert.match(about({ revisedOn: ['2030-01-16'] }, '2030-01-17') ?? '', /revising tonight/);
 });
 
+test('asks for revising earlier for a class that needs more days of it', () => {
+  assert.equal(about({}, '2030-01-14', { revisions: 3 }), null);
+  assert.match(about({}, '2030-01-15', { revisions: 3 }) ?? '', /revising tonight/);
+  assert.match(about({}, '2030-01-12', { revisions: 6 }) ?? '', /revising tonight/);
+  assert.equal(about({ revisedOn: ['2030-01-12'] }, '2030-01-17', { revisions: 1 }), null);
+});
+
 test('ignores skipped lessons', () => {
   assert.equal(about({ notes: {}, skip: { by: 'lesson' } }, '2030-01-16'), null);
 });
@@ -35,6 +42,6 @@ test('ignores skipped lessons', () => {
 test('asks only for what a class needs', () => {
   const lastDay = '2030-01-17';
   assert.doesNotMatch(about({ notes: {} }, lastDay, { journal: false }) ?? '', /journaled/);
-  assert.doesNotMatch(about({ notes: {} }, lastDay, { revise: false }) ?? '', /revising/);
-  assert.equal(about({ notes: {} }, lastDay, { journal: false, revise: false }), null);
+  assert.doesNotMatch(about({ notes: {} }, lastDay, { revisions: 0 }) ?? '', /revising/);
+  assert.equal(about({ notes: {} }, lastDay, { journal: false, revisions: 0 }), null);
 });

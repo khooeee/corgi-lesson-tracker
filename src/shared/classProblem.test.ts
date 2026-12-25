@@ -19,3 +19,8 @@ test('a class needs a name and a real first day', () => {
   assert.match(problem({ name: ' ' }) ?? '', /name/);
   assert.match(problem({ startsOn: '' }) ?? '', /first day/);
 });
+
+test('a class can need no revising, or up to six days of it', () => {
+  for (const revisions of [0, 1, 6]) assert.equal(problem({ revisions }), null);
+  for (const revisions of [-1, 1.5, 7]) assert.match(problem({ revisions }) ?? '', /revising/);
+});

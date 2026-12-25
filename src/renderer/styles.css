@@ -75,6 +75,9 @@ main { flex: 1; min-width: 0; overflow: auto; }
 /* A box beside its label, not above it like the other fields. */
 .fields .check { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: inherit; }
 .fields .check input { width: auto; margin: 0; }
+/* As tall with its number of days as without, so ticking it moves nothing. */
+.fields .revise { display: flex; align-items: center; gap: 12px; min-height: 34px; }
+.fields .revise select { width: auto; }
 
 .piano { display: grid; gap: 10px; }
 .piano-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
