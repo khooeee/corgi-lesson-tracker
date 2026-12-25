@@ -1,5 +1,6 @@
 import type { FileKind, LessonRef } from './lesson.ts';
 import type { Holiday, Week } from './week.ts';
+import type { ClassDetails } from './weeklyClass.ts';
 
 /** What the window can ask the main process to do, as `window.tracker`. */
 export interface TrackerApi {
@@ -14,6 +15,11 @@ export interface TrackerApi {
   openFile(id: number): Promise<void>;
   /** Asks first, then moves the app's copy to the Trash. */
   removeFile(id: number): Promise<void>;
+  addClass(details: ClassDetails): Promise<void>;
+  /** Changes the class of a lesson. A new day or upload applies from the week of `from`, the rest to every week. */
+  editClass(lesson: LessonRef, details: ClassDetails, from: string): Promise<void>;
+  /** Takes a class off the timetable from the week of `from`. Earlier weeks keep it. */
+  removeClass(classId: string, from: string): Promise<void>;
   addHoliday(holiday: Omit<Holiday, 'id'>): Promise<void>;
   removeHoliday(id: number): Promise<void>;
   /** Null clears the day. */

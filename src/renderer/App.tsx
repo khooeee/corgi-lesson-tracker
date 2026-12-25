@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { lessonKey } from '../shared/lessonKey';
+import { AddClassPanel } from './features/classes/AddClassPanel';
+import { EditClassPanel } from './features/classes/EditClassPanel';
 import { LessonPanel } from './features/lesson/LessonPanel';
 import { WeekPage } from './features/week/WeekPage';
 import { useWeek } from './useWeek';
@@ -7,6 +9,7 @@ import { useWeek } from './useWeek';
 export function App() {
   const [monday, setMonday] = useState<string | null>(null);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [form, setForm] = useState<'add' | 'edit' | null>(null);
   const { week, error, save, clearError } = useWeek(monday);
 
   if (!week) return <p className="loading">{error ?? 'Loading…'}</p>;
@@ -25,17 +28,26 @@ export function App() {
         <WeekPage
           week={week}
           selectedKey={selectedKey}
-          onSelect={(lesson) => setSelectedKey(lessonKey(lesson))}
+          onSelect={(lesson) => {
+            setSelectedKey(lessonKey(lesson));
+            setForm(null);
+          }}
           onShowWeek={setMonday}
+          onAddClass={() => setForm('add')}
           save={save}
         />
       </main>
-      {selected && (
+      {form === 'add' && <AddClassPanel week={week} save={save} onClose={() => setForm(null)} />}
+      {form === 'edit' && selected && (
+        <EditClassPanel key={selectedKey} lesson={selected} monday={week.monday} save={save} onClose={() => setForm(null)} />
+      )}
+      {!form && selected && (
         <LessonPanel
           key={selectedKey}
           lesson={selected}
           today={week.today}
           save={save}
+          onEditClass={() => setForm('edit')}
           onClose={() => setSelectedKey(null)}
         />
       )}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Week } from '../shared/week';
 import { errorText } from './errorText';
+import type { Save } from './save';
 
 /** Loads a week (null is the current one) and keeps it current after every change. */
 export function useWeek(monday: string | null) {
@@ -26,16 +27,18 @@ export function useWeek(monday: string | null) {
     return () => window.removeEventListener('focus', refresh);
   }, [refresh]);
 
-  /** Waits for a change to be saved, then reloads. */
-  const save = useCallback(
-    async (change: Promise<void>) => {
+  const save: Save = useCallback(
+    async (change) => {
+      let saved = false;
       try {
         await change;
+        saved = true;
         setError(null);
       } catch (problem) {
         setError(errorText(problem));
       }
       await refresh();
+      return saved;
     },
     [refresh],
   );

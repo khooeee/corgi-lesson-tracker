@@ -5,10 +5,11 @@ import type { Week } from '../../../shared/week';
 interface Props {
   week: Week;
   onShowWeek: (monday: string | null) => void;
+  onAddClass: () => void;
   onAddHoliday: () => void;
 }
 
-export function WeekHeader({ week, onShowWeek, onAddHoliday }: Props) {
+export function WeekHeader({ week, onShowWeek, onAddClass, onAddHoliday }: Props) {
   const isCurrent = week.monday <= week.today && week.today <= week.sunday;
   const expected = week.lessons.filter(({ progress }) => progress.state !== 'skipped');
   const done = expected.filter(({ progress }) => progress.state === 'done');
@@ -21,6 +22,7 @@ export function WeekHeader({ week, onShowWeek, onAddHoliday }: Props) {
       {!isCurrent && <button onClick={() => onShowWeek(null)}>This week</button>}
       <span className="spacer" />
       {expected.length > 0 && <span className="muted">{done.length} of {expected.length} classes done</span>}
+      <button onClick={onAddClass}>Add class</button>
       <button onClick={onAddHoliday}>Add holiday</button>
     </header>
   );

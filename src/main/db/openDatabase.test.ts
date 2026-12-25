@@ -64,6 +64,19 @@ test('a version 2 timetable gets real times and keeps the rest', (t) => {
   });
 });
 
+test('a version 3 class keeps its day, first day and upload, and goes on', (t) => {
+  const db = reopen(
+    t,
+    3,
+    `CREATE TABLE classes (id TEXT PRIMARY KEY CHECK (id <> ''), name TEXT NOT NULL, program TEXT,
+       weekday INTEGER NOT NULL CHECK (weekday BETWEEN 1 AND 7), starts_at TEXT,
+       ends_at TEXT CHECK (ends_at > starts_at), starts_on TEXT NOT NULL,
+       upload TEXT CHECK (upload IN ('recording', 'summary')), upload_after_days INTEGER NOT NULL DEFAULT 0) STRICT;
+     INSERT INTO classes VALUES ('drums', 'Drums', NULL, 3, '16:00', NULL, '2030-01-07', 'summary', 1);`,
+  );
+  assert.deepEqual(new ClassStore(db).all(), [{ ...exampleClasses.drums, program: undefined }]);
+});
+
 test('a file from a newer version is left alone', (t) => {
   assert.throws(() => reopen(t, 99, ''), /newer version/);
 });

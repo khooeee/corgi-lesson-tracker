@@ -8,7 +8,7 @@ import type { Stores } from './db/Stores.ts';
 import { checkLesson } from './lessons/checkLesson.ts';
 import { readWeek } from './lessons/readWeek.ts';
 
-/** Answers the window's requests, except the ones about files. */
+/** Answers the window's requests, except the ones about files and the timetable. */
 export function registerIpc(stores: Stores): void {
   const today = () => localDate(new Date());
 

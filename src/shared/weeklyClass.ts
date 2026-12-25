@@ -1,9 +1,13 @@
-/** One line of the timetable. The timetable is only in the database, never in this repo. */
-export interface WeeklyClass {
-  /** Saved with every record and used as a folder name. Never change or reuse one. */
-  id: string;
+/** What must be uploaded after every lesson, and how many days after it that is available. */
+export interface ClassUpload {
+  kind: 'recording' | 'summary';
+  readyAfterDays: number;
+}
+
+/** What you fill in for a class. */
+export interface ClassDetails {
   name: string;
-  /** The program a class belongs to, when it is one of several. */
+  /** The program or teacher a class belongs to, when it has one. */
   program?: string;
   /** 1 for Monday to 7 for Sunday. */
   weekday: number;
@@ -12,6 +16,17 @@ export interface WeeklyClass {
   endsAt: string | null;
   /** The first day it can be held. Nothing before it is expected. */
   startsOn: string;
-  /** What must be uploaded after every lesson, and how many days after it that is available. */
-  upload?: { kind: 'recording' | 'summary'; readyAfterDays: number };
+  upload?: ClassUpload;
+}
+
+/**
+ * One line of the timetable, over the days it stays the same. A class that changed its day or upload has a line
+ * for each stretch of days, all with its id. The timetable is only in the database, never in this repo.
+ */
+export interface WeeklyClass extends ClassDetails {
+  /** Saved with every record and used as a folder name. Never change or reuse one. */
+  id: string;
+  from: string;
+  /** The last day of the stretch, or null when it goes on. */
+  to: string | null;
 }

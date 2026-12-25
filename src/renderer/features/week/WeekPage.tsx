@@ -14,16 +14,22 @@ interface Props {
   selectedKey: string | null;
   onSelect: (lesson: Lesson) => void;
   onShowWeek: (monday: string | null) => void;
+  onAddClass: () => void;
   save: Save;
 }
 
-export function WeekPage({ week, selectedKey, onSelect, onShowWeek, save }: Props) {
+export function WeekPage({ week, selectedKey, onSelect, onShowWeek, onAddClass, save }: Props) {
   const [addingHoliday, setAddingHoliday] = useState(false);
   const table = { today: week.today, selectedKey, onSelect };
 
   return (
     <div className="week">
-      <WeekHeader week={week} onShowWeek={onShowWeek} onAddHoliday={() => setAddingHoliday(true)} />
+      <WeekHeader
+        week={week}
+        onShowWeek={onShowWeek}
+        onAddClass={onAddClass}
+        onAddHoliday={() => setAddingHoliday(true)}
+      />
       {addingHoliday && (
         <HolidayForm key={week.monday} week={week} save={save} onClose={() => setAddingHoliday(false)} />
       )}
