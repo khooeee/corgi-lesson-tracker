@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { addDays } from '../../../shared/addDays';
+import { count } from '../../../shared/count';
 import { formatDay } from '../../../shared/formatDay';
 import type { Lesson, RevisedDay } from '../../../shared/lesson';
-import { revisionsNeeded } from '../../../shared/revisionsNeeded';
 import type { Save } from '../../save';
 import { RevisionDay } from './RevisionDay';
 import { SectionCard } from './SectionCard';
@@ -21,6 +21,7 @@ export function RevisionSection({ lesson, today, save }: Props) {
   const day = pickedDay ?? today;
   // One at a time, so the panel stays short.
   const [openDay, setOpenDay] = useState<RevisedDay | null>(null);
+  const { revisions } = lesson.weeklyClass;
   const firstDay = addDays(lesson.date, 1);
 
   const add = async (added: RevisedDay) => {
@@ -30,7 +31,7 @@ export function RevisionSection({ lesson, today, save }: Props) {
 
   return (
     <SectionCard title="Revised" status={<SectionStatus lesson={lesson} section="revised" />}>
-      <p className="muted">{revisionsNeeded} different days, by {formatDay(lesson.dueBy)}.</p>
+      {revisions > 0 && <p className="muted">{count(revisions, 'day', 'different days')}, by {formatDay(lesson.dueBy)}.</p>}
       {lesson.revisedOn.length > 0 && (
         <ul>
           {lesson.revisedOn.map((revised) => (

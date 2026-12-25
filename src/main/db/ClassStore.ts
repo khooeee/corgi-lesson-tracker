@@ -13,7 +13,7 @@ interface Row {
   first_date: string;
   weekday: number;
   journal: number;
-  revise: number;
+  revisions: number;
   upload: number;
 }
 
@@ -43,7 +43,7 @@ export class ClassStore {
       endsAt: row.ends_at,
       startsOn: row.first_date,
       journal: row.journal === 1,
-      revise: row.revise === 1,
+      revisions: row.revisions,
       upload: row.upload === 1,
       from: row.from_date,
       to: row.to_date,
@@ -51,7 +51,7 @@ export class ClassStore {
   }
 
   /** Returns the new class's id. */
-  add({ name, program, weekday, startsAt, endsAt, startsOn, journal, revise, upload }: ClassDetails): string {
+  add({ name, program, weekday, startsAt, endsAt, startsOn, journal, revisions, upload }: ClassDetails): string {
     // Removed classes keep their row here, so their ids are never used again.
     const taken = new Set(this.#db.prepare('SELECT id FROM classes').all().map((row) => String(row.id)));
     const id = newClassId(name, taken);
@@ -60,10 +60,10 @@ export class ClassStore {
       .run(id, name, program ?? null, startsAt, endsAt);
     this.#db
       .prepare(
-        `INSERT INTO schedules (class_id, from_date, weekday, journal, revise, upload)
+        `INSERT INTO schedules (class_id, from_date, weekday, journal, revisions, upload)
          VALUES (?, ?, ?, ?, ?, ?)`,
       )
-      .run(id, startsOn, weekday, Number(journal), Number(revise), Number(upload));
+      .run(id, startsOn, weekday, Number(journal), revisions, Number(upload));
     return id;
   }
 
@@ -95,9 +95,9 @@ export class ClassStore {
     this.#db.prepare('UPDATE schedules SET journal = ? WHERE class_id = ? AND from_date >= ?').run(Number(journal), id, from);
   }
 
-  setRevise(id: string, revise: boolean, from: string): void {
+  setRevisions(id: string, revisions: number, from: string): void {
     this.#splitAt(id, from);
-    this.#db.prepare('UPDATE schedules SET revise = ? WHERE class_id = ? AND from_date >= ?').run(Number(revise), id, from);
+    this.#db.prepare('UPDATE schedules SET revisions = ? WHERE class_id = ? AND from_date >= ?').run(revisions, id, from);
   }
 
   setUpload(id: string, upload: boolean, from: string): void {
@@ -116,8 +116,8 @@ export class ClassStore {
     const across = 'class_id = :id AND from_date < :from AND (to_date IS NULL OR to_date >= :from)';
     this.#db
       .prepare(
-        `INSERT INTO schedules (class_id, from_date, to_date, weekday, journal, revise, upload)
-         SELECT class_id, :from, to_date, weekday, journal, revise, upload FROM schedules WHERE ${across}`,
+        `INSERT INTO schedules (class_id, from_date, to_date, weekday, journal, revisions, upload)
+         SELECT class_id, :from, to_date, weekday, journal, revisions, upload FROM schedules WHERE ${across}`,
       )
       .run({ id, from });
     this.#db.prepare(`UPDATE schedules SET to_date = date(:from, '-1 day') WHERE ${across}`).run({ id, from });

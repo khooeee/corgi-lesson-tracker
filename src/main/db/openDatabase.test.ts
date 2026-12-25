@@ -120,8 +120,8 @@ test('a version 4 class still needs its journal and revising, and can now go wit
   );
   const classes = new ClassStore(db);
   assert.deepEqual(classes.all(), [{ ...exampleClasses.drums, program: undefined }]);
-  classes.add({ ...exampleClasses.chess, journal: false, revise: false });
-  assert.deepEqual(classes.all()[1], { ...exampleClasses.chess, journal: false, revise: false });
+  classes.add({ ...exampleClasses.chess, journal: false, revisions: 0 });
+  assert.deepEqual(classes.all()[1], { ...exampleClasses.chess, journal: false, revisions: 0 });
 });
 
 test('a version 5 class keeps its upload, but not when that was ready', (t) => {
@@ -235,6 +235,38 @@ test('a version 9 recording and summary become one part, for a class that needs 
     new ClassStore(db).all().map(({ from, to, upload }) => [from, to, upload]),
     [['2030-01-07', '2030-01-13', true], ['2030-01-14', '2030-01-20', true], ['2030-01-21', null, false]],
   );
+});
+
+test('a version 10 class needs two days of revising or none, and can now need another number', (t) => {
+  const part = `part TEXT NOT NULL CHECK (part IN ('content', 'journal')
+    OR part GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]')`;
+  const db = reopen(
+    t,
+    10,
+    `DROP TABLE files;
+     CREATE TABLE files (id INTEGER PRIMARY KEY AUTOINCREMENT, class_id TEXT NOT NULL, lesson_date TEXT NOT NULL,
+       ${part}, name TEXT NOT NULL, path TEXT, url TEXT, CHECK ((path IS NULL) <> (url IS NULL))) STRICT;
+     INSERT INTO files VALUES (4, 'drums', '2030-01-09', 'content', 'class.pdf', 'files/class.pdf', NULL);
+     DROP TABLE journals;
+     CREATE TABLE notes (class_id TEXT NOT NULL, lesson_date TEXT NOT NULL, ${part}, text TEXT NOT NULL,
+       PRIMARY KEY (class_id, lesson_date, part)) STRICT;
+     INSERT INTO notes VALUES ('drums', '2030-01-09', 'journal', 'Paradiddles');
+     CREATE TABLE classes (id TEXT PRIMARY KEY, name TEXT NOT NULL, program TEXT, starts_at TEXT, ends_at TEXT) STRICT;
+     CREATE TABLE schedules (class_id TEXT NOT NULL, from_date TEXT NOT NULL, to_date TEXT, weekday INTEGER NOT NULL,
+       journal INTEGER NOT NULL DEFAULT 1 CHECK (journal IN (0, 1)), revise INTEGER NOT NULL DEFAULT 1 CHECK (revise IN (0, 1)),
+       upload INTEGER NOT NULL DEFAULT 0 CHECK (upload IN (0, 1)), PRIMARY KEY (class_id, from_date),
+       CHECK (to_date >= from_date)) STRICT;
+     INSERT INTO classes VALUES ('drums', 'Drums', NULL, '16:00', NULL);
+     INSERT INTO schedules VALUES
+       ('drums', '2030-01-07', '2030-01-13', 3, 1, 1, 1),
+       ('drums', '2030-01-14', NULL, 3, 1, 0, 1);`,
+  );
+  const classes = new ClassStore(db);
+  const needs = () => classes.all().map(({ from, revisions, upload }) => [from, revisions, upload]);
+  assert.deepEqual(needs(), [['2030-01-07', 2, true], ['2030-01-14', 0, true]]);
+  classes.setRevisions('drums', 4, '2030-01-21');
+  assert.deepEqual(needs(), [['2030-01-07', 2, true], ['2030-01-14', 0, true], ['2030-01-21', 4, true]]);
+  assert.throws(() => classes.setRevisions('drums', 7, '2030-01-21'), /CHECK constraint/);
 });
 
 test('a file from a newer version is left alone', (t) => {

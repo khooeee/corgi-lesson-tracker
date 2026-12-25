@@ -12,8 +12,8 @@ export interface ClassDetails {
   startsOn: string;
   /** Whether he journals every lesson. */
   journal: boolean;
-  /** Whether he revises every lesson. */
-  revise: boolean;
+  /** How many different days every lesson must be revised, all after the lesson's own day. 0 when it needn't be. */
+  revisions: number;
   /** Whether every lesson needs its content uploaded, such as a recording or a summary. */
   upload: boolean;
 }

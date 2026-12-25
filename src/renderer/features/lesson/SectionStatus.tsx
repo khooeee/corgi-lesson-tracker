@@ -1,5 +1,4 @@
 import type { Lesson } from '../../../shared/lesson';
-import { revisionsNeeded } from '../../../shared/revisionsNeeded';
 
 interface Props {
   lesson: Lesson;
@@ -24,10 +23,10 @@ export function SectionStatus({ lesson: { weeklyClass, progress, revisedOn }, se
     return <span className={progress.journaled ? 'ok' : unmet}>{progress.journaled ? '✓ Done' : 'Not yet'}</span>;
   }
 
-  if (!weeklyClass.revise) return null;
+  if (!weeklyClass.revisions) return null;
   return (
     <span className={progress.revised ? 'ok' : unmet}>
-      {progress.revised && '✓ '}{revisedOn.length} of {revisionsNeeded}
+      {progress.revised && '✓ '}{revisedOn.length} of {weeklyClass.revisions}
     </span>
   );
 }

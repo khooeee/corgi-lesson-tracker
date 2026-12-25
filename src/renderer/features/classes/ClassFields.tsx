@@ -1,5 +1,6 @@
 import type { ClassDetails } from '../../../shared/weeklyClass';
 import { weekdayNames } from '../../../shared/weekdayNames';
+import { ReviseField } from './ReviseField';
 
 interface Props {
   details: ClassDetails;
@@ -45,10 +46,7 @@ export function ClassFields({ details, onChange }: Props) {
         <input type="checkbox" checked={details.journal} onChange={(event) => set({ journal: event.target.checked })} />
         Journal
       </label>
-      <label className="check">
-        <input type="checkbox" checked={details.revise} onChange={(event) => set({ revise: event.target.checked })} />
-        Revise
-      </label>
+      <ReviseField revisions={details.revisions} onChange={(revisions) => set({ revisions })} />
     </>
   );
 }
