@@ -23,9 +23,9 @@ export function AddPracticePanel({ today, save, onClose }: Props) {
   };
 
   return (
-    <aside aria-label="Add practice">
+    <aside aria-label="Add daily practice">
       <header>
-        <div><h2>Add practice</h2></div>
+        <div><h2>Add daily practice</h2></div>
         <button className="plain" aria-label="Close" onClick={onClose}>✕</button>
       </header>
       <form
@@ -50,7 +50,7 @@ export function AddPracticePanel({ today, save, onClose }: Props) {
         <p className="muted">It is expected every day, holidays included.</p>
         {details.name !== '' && problem && <p className="bad">{problem}</p>}
         <div className="actions">
-          <button className="primary" disabled={saving || problem !== null}>Add practice</button>
+          <button className="primary" disabled={saving || problem !== null}>Add daily practice</button>
           <button type="button" className="plain" onClick={onClose}>Cancel</button>
         </div>
       </form>
