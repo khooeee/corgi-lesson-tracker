@@ -19,6 +19,7 @@ For an app you can keep in Applications, run `npm run package` and copy it from 
 
 - **Classes**: click one to type or attach his journal, mark a day he revised, and add files. Two different days are needed, after the class and before its next one. Later days still count, marked late.
 - **Still due from last week**: unfinished classes stay on the current week until their next class.
+- **Edit class**, in a class's side panel, changes or removes it. A new day or upload starts in the week you choose, and earlier weeks stay as they were. Other changes show in every week. **Add class** is above the week.
 - **Piano**: enter the minutes for each day. An empty or zero past day shows as missed.
 - **Skip this class** skips one class. **Add holiday** skips every class in a range of days, but not piano.
 - **Evening reminder**: at 7pm, if something is waiting. The app must be open, though its window can be closed.
@@ -27,7 +28,7 @@ For an app you can keep in Applications, run `npm run package` and copy it from 
 
 Everything is in `~/corgi-lesson-tracker`: `lessons.sqlite`, which also holds the timetable, and copies of the files you add in `files/<class>/<day>/`. Back up that folder, and copy it to move to a new Mac. Set `CORGI_DATA_ROOT` to use another one.
 
-The app can't edit the timetable yet. It is the `classes` table: one row per weekly class, with its weekday (1 is Monday), start and end times (24-hour, such as `15:30`), first day, and whether it needs a `recording` or `summary`.
+Updating the app can upgrade the database, and older versions of the app can't open it after that.
 
 ## Checks
 

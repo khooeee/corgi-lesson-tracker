@@ -1,0 +1,44 @@
+import type { ClassDetails } from '../../../shared/weeklyClass';
+import { weekdayNames } from '../../../shared/weekdayNames';
+import { UploadFields } from './UploadFields';
+
+interface Props {
+  details: ClassDetails;
+  onChange: (details: ClassDetails) => void;
+}
+
+/** Everything you can fill in for a class. */
+export function ClassFields({ details, onChange }: Props) {
+  const set = (change: Partial<ClassDetails>) => onChange({ ...details, ...change });
+
+  return (
+    <>
+      <label>Name<input autoFocus value={details.name} onChange={(event) => set({ name: event.target.value })} /></label>
+      <label>
+        Program or teacher
+        <input value={details.program ?? ''} onChange={(event) => set({ program: event.target.value })} />
+      </label>
+      <label>
+        Day
+        <select value={details.weekday} onChange={(event) => set({ weekday: Number(event.target.value) })}>
+          {weekdayNames.map((name, index) => <option key={name} value={index + 1}>{name}</option>)}
+        </select>
+      </label>
+      <div className="pair">
+        <label>
+          Starts at
+          <input type="time" value={details.startsAt ?? ''} onChange={(event) => set({ startsAt: event.target.value || null })} />
+        </label>
+        <label>
+          Ends at
+          <input type="time" value={details.endsAt ?? ''} onChange={(event) => set({ endsAt: event.target.value || null })} />
+        </label>
+      </div>
+      <label>
+        First day
+        <input type="date" value={details.startsOn} onChange={(event) => set({ startsOn: event.target.value })} />
+      </label>
+      <UploadFields upload={details.upload} onChange={(upload) => set({ upload })} />
+    </>
+  );
+}

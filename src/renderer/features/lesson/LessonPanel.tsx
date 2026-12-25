@@ -12,11 +12,12 @@ interface Props {
   lesson: Lesson;
   today: string;
   save: Save;
+  onEditClass: () => void;
   onClose: () => void;
 }
 
 /** Everything about one lesson, beside the week. */
-export function LessonPanel({ lesson, today, save, onClose }: Props) {
+export function LessonPanel({ lesson, today, save, onEditClass, onClose }: Props) {
   const { weeklyClass, skip } = lesson;
   const upload = weeklyClass.upload?.kind;
 
@@ -31,11 +32,14 @@ export function LessonPanel({ lesson, today, save, onClose }: Props) {
         <button className="plain" aria-label="Close" onClick={onClose}>✕</button>
       </header>
 
-      {skip?.by !== 'holiday' && (
-        <button onClick={() => void save(window.tracker.setSkipped(lesson, !skip))}>
-          {skip ? 'Don’t skip this class' : 'Skip this class'}
-        </button>
-      )}
+      <div className="actions">
+        {skip?.by !== 'holiday' && (
+          <button onClick={() => void save(window.tracker.setSkipped(lesson, !skip))}>
+            {skip ? 'Don’t skip this class' : 'Skip this class'}
+          </button>
+        )}
+        <button onClick={onEditClass}>Edit class</button>
+      </div>
 
       <section>
         <h3>Journal</h3>

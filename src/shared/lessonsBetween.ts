@@ -12,7 +12,10 @@ export function lessonsBetween(
   for (let date = from; date <= to; date = addDays(date, 1)) {
     const weekday = weekdayOf(date);
     for (const weeklyClass of classes) {
-      if (weeklyClass.weekday === weekday && weeklyClass.startsOn <= date) lessons.push({ weeklyClass, date });
+      const { from: first, to: last } = weeklyClass;
+      if (weeklyClass.weekday === weekday && first <= date && (last === null || date <= last)) {
+        lessons.push({ weeklyClass, date });
+      }
     }
   }
   return lessons;

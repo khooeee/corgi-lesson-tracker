@@ -1,8 +1,9 @@
 import { DatabaseSync } from 'node:sqlite';
+import { SCHEDULES, upgradeSchedules } from './upgradeSchedules.ts';
 import { upgradeClassTimes } from './upgradeClassTimes.ts';
 
 /** Raise this when the tables change, and upgrade older files in `openDatabase`. */
-const VERSION = 3;
+const VERSION = 4;
 
 /** `id` is also a folder name, so it only holds letters, digits and dashes. */
 const CLASSES = `
@@ -10,17 +11,14 @@ const CLASSES = `
     id TEXT PRIMARY KEY CHECK (id <> '' AND id NOT GLOB '*[^a-z0-9-]*'),
     name TEXT NOT NULL,
     program TEXT,
-    weekday INTEGER NOT NULL CHECK (weekday BETWEEN 1 AND 7),
     starts_at TEXT CHECK (starts_at GLOB '[0-2][0-9]:[0-5][0-9]'),
-    ends_at TEXT CHECK (ends_at GLOB '[0-2][0-9]:[0-5][0-9]' AND ends_at > starts_at),
-    starts_on TEXT NOT NULL,
-    upload TEXT CHECK (upload IN ('recording', 'summary')),
-    upload_after_days INTEGER NOT NULL DEFAULT 0
+    ends_at TEXT CHECK (ends_at GLOB '[0-2][0-9]:[0-5][0-9]' AND ends_at > starts_at)
   ) STRICT;
 `;
 
 const SCHEMA = `
   ${CLASSES}
+  ${SCHEDULES}
   CREATE TABLE journals (
     class_id TEXT NOT NULL,
     lesson_date TEXT NOT NULL,
@@ -73,8 +71,11 @@ export function openDatabase(file: string): DatabaseSync {
     db.exec('BEGIN');
     if (version === 0) db.exec(SCHEMA);
     // Version 1 had the timetable in the code.
-    else if (version === 1) db.exec(CLASSES);
-    else upgradeClassTimes(db, CLASSES);
+    else if (version === 1) db.exec(CLASSES + SCHEDULES);
+    else {
+      if (version === 2) upgradeClassTimes(db);
+      upgradeSchedules(db);
+    }
     db.exec(`PRAGMA user_version = ${VERSION}; COMMIT;`);
     return db;
   } catch (error) {

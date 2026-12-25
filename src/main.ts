@@ -1,6 +1,7 @@
 import { app, dialog } from 'electron';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
+import { registerClassIpc } from './main/classes/registerClassIpc.ts';
 import { createWindow } from './main/createWindow.ts';
 import { openDatabase } from './main/db/openDatabase.ts';
 import { Stores } from './main/db/Stores.ts';
@@ -17,6 +18,7 @@ function start(): void {
   mkdirSync(root, { recursive: true });
   const stores = new Stores(openDatabase(path.join(root, 'lessons.sqlite')));
   registerIpc(stores);
+  registerClassIpc(stores);
   registerFileIpc(root, stores);
   createWindow();
   startReminders(stores);

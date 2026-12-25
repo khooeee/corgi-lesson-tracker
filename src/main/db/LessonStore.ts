@@ -35,6 +35,18 @@ export class LessonStore {
     };
   }
 
+  /** The days of a class with anything saved, earliest first. Skipping one saves no work. */
+  daysWithWork(classId: string): string[] {
+    return this.#db
+      .prepare(
+        `SELECT lesson_date FROM journals WHERE class_id = :id
+         UNION SELECT lesson_date FROM revisions WHERE class_id = :id
+         UNION SELECT lesson_date FROM files WHERE class_id = :id ORDER BY lesson_date`,
+      )
+      .all({ id: classId })
+      .map((row) => String(row.lesson_date));
+  }
+
   saveJournal({ classId, date }: LessonRef, text: string): void {
     if (text.trim() === '') {
       this.#db.prepare('DELETE FROM journals WHERE class_id = ? AND lesson_date = ?').run(classId, date);

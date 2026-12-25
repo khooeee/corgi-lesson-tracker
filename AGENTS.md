@@ -12,7 +12,8 @@ Electron app for one family: weekly classes with journaling, revision and upload
 ## Code map
 
 - `~/corgi-lesson-tracker/` — everything the app saves, outside the repo: `lessons.sqlite`, including the timetable, and `files/`. `CORGI_DATA_ROOT` replaces it.
-- `src/main/db/ClassStore.ts`, `src/shared/weeklyClass.ts` — the timetable, kept in the `classes` table. Nothing in the app edits it yet.
+- `src/main/db/ClassStore.ts`, `src/shared/weeklyClass.ts` — the timetable. `classes` holds names and times, the same in every week. `schedules` holds days and uploads, one row per stretch of days they stay the same.
+- `src/main/classes/` — adding, editing and removing classes, and refusing a change that would hide saved work. `src/shared/classProblem.ts` checks a filled-in class.
 - `src/shared/exampleClasses.ts` — an invented timetable for tests.
 - `src/shared/buildLesson.ts` — the rules: what counts as journaled, revised, uploaded, late and done. `pianoDay.ts` and `reminderText.ts` hold the rules for piano and the evening reminder.
 - `src/shared/lesson.ts`, `src/shared/week.ts`, `src/shared/trackerApi.ts` — the types, and the typed `window.tracker` bridge that `src/preload.ts` provides.
@@ -22,13 +23,13 @@ Electron app for one family: weekly classes with journaling, revision and upload
 - `src/main/files/` — copying, opening and removing a lesson's files.
 - `src/main/reminder/` — the 7pm notification.
 - `src/renderer/App.tsx`, `useWeek.ts`, `useAutosave.ts` — layout, loading and saving, and fields that save themselves.
-- `src/renderer/features/` — `week/` (page and class table), `lesson/` (side panel), `piano/`, `holidays/`.
+- `src/renderer/features/` — `week/` (page and class table), `lesson/` (side panel), `classes/` (add and edit forms, in the same place), `piano/`, `holidays/`.
 
 ## Conventions
 
 - Keep the repo private. Never commit the timetable, lesson files, recordings or a database, and keep real class, teacher and school names out of code, tests, commits and pull requests.
 - Days are `YYYY-MM-DD` text in local time. Compare them as text and move between them with `addDays`.
-- Lessons are not stored. They come from the timetable, and records point to a class id and a day. Never change or reuse a class id.
+- Lessons are not stored. They come from the timetable, and records point to a class id and a day. Never change or reuse a class id, so a removed class keeps its `classes` row.
 - Raise `VERSION` in `openDatabase.ts` when the tables change, and upgrade existing files there.
 - Piano is expected every day. Holidays and skips never apply to it.
 - Exams, papers and grades are left out on purpose.
