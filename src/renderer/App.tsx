@@ -11,9 +11,7 @@ export function App() {
 
   if (!week) return <p className="loading">{error ?? 'Loading…'}</p>;
 
-  const selected = [...week.lessons, ...week.stillDue, ...week.toUpload].find(
-    (lesson) => lessonKey(lesson) === selectedKey,
-  );
+  const selected = [...week.lessons, ...week.stillDue].find((lesson) => lessonKey(lesson) === selectedKey);
 
   return (
     <div className="app">

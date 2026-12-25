@@ -23,10 +23,8 @@ export interface Week {
   /** The first day of any class, or null with an empty timetable. */
   classesStart: string | null;
   lessons: Lesson[];
-  /** Lessons from before this week that still need journaling or revising, and are not late yet. Only on the current week. */
+  /** Unfinished lessons from last week that are not late yet. Only on the current week. */
   stillDue: Lesson[];
-  /** Lessons from any week whose recording or summary is out and not uploaded. */
-  toUpload: Lesson[];
   piano: PianoDay[];
   holidays: Holiday[];
 }

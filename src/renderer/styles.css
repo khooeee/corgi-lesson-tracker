@@ -74,13 +74,11 @@ main { flex: 1; min-width: 0; overflow: auto; }
 .piano-day input::-webkit-inner-spin-button { display: none; }
 .piano-day small { min-height: 1.45em; }
 .piano-day.today { border-color: var(--accent); }
+/* Only an empty box shows its placeholder. */
+.piano-day.today input:placeholder-shown { border-color: var(--bad); }
 .piano-day.practiced small { color: var(--ok); }
 .piano-day.missed small { color: var(--bad); }
 .piano-day.upcoming, .piano-day.before { opacity: 0.6; }
-
-.uploads { display: grid; gap: 8px; border-color: var(--accent); }
-.uploads li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--border); }
-.count { display: inline-block; min-width: 22px; padding: 0 6px; border-radius: 11px; background: var(--accent); color: var(--on-accent); font-size: 12px; line-height: 22px; text-align: center; }
 
 table { width: 100%; border-collapse: collapse; }
 th { text-align: left; }
@@ -89,8 +87,9 @@ thead th:first-child { color: var(--text); font-size: 15px; font-weight: 700; }
 .day th { padding: 12px 0 4px; color: var(--muted); font-size: 12px; }
 .lesson { cursor: pointer; }
 .lesson td { padding: 8px 8px 8px 0; border-top: 1px solid var(--border); }
-.lesson td:first-child { width: 36%; }
+.lesson td:first-child { width: 30%; }
 .lesson td:first-child small { margin-left: 8px; }
+.lesson .time { white-space: nowrap; }
 .lesson:hover td, .lesson.selected td { background: var(--panel-2); }
 .lesson.skipped button.link { color: var(--muted); }
 

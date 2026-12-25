@@ -12,15 +12,15 @@ interface Props {
 export function LessonRow({ lesson, selected, onSelect }: Props) {
   const { weeklyClass, progress, revisedOn } = lesson;
   const skipped = progress.state === 'skipped';
-  const details = [weeklyClass.program, weeklyClass.time].filter(Boolean).join(' · ');
   const uploadName = weeklyClass.upload ? uploadLabel[weeklyClass.upload.kind] : '';
 
   return (
     <tr className={`lesson ${progress.state} ${selected ? 'selected' : ''}`} onClick={onSelect}>
       <td>
         <button className="link" aria-pressed={selected}>{weeklyClass.name}</button>
-        {details && <small>{details}</small>}
+        {weeklyClass.program && <small>{weeklyClass.program}</small>}
       </td>
+      <td className="time">{weeklyClass.time || <span className="muted">–</span>}</td>
       <td>{!skipped && (progress.journaled ? <span className="ok">✓ Done</span> : <span className="muted">Not yet</span>)}</td>
       <td>
         {!skipped && (

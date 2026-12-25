@@ -22,7 +22,7 @@ Electron app for one family: weekly classes with journaling, revision and upload
 - `src/main/files/` — copying, opening and removing a lesson's files.
 - `src/main/reminder/` — the 7pm notification.
 - `src/renderer/App.tsx`, `useWeek.ts`, `useAutosave.ts` — layout, loading and saving, and fields that save themselves.
-- `src/renderer/features/` — `week/` (page, class table, upload list), `lesson/` (side panel), `piano/`, `holidays/`.
+- `src/renderer/features/` — `week/` (page and class table), `lesson/` (side panel), `piano/`, `holidays/`.
 
 ## Conventions
 
