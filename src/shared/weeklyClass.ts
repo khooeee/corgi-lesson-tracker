@@ -1,6 +1,3 @@
-/** What can be asked for after every lesson. */
-export type ClassUpload = 'recording' | 'summary';
-
 /** What you fill in for a class. One without a journal, revising or an upload is only shown on its day. */
 export interface ClassDetails {
   name: string;
@@ -17,8 +14,8 @@ export interface ClassDetails {
   journal: boolean;
   /** Whether he revises every lesson. */
   revise: boolean;
-  /** What must be uploaded after every lesson, if anything. */
-  upload?: ClassUpload;
+  /** Whether every lesson needs its content uploaded, such as a recording or a summary. */
+  upload: boolean;
 }
 
 /**

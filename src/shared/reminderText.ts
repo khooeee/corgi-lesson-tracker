@@ -19,7 +19,7 @@ export function reminderText(lessons: Lesson[], pianoMinutes: number | null, tod
 
   const parts = [];
   if (pianoMinutes === null) parts.push('Enter today’s piano time.');
-  if (toUpload.length) parts.push(`${count(toUpload.length, 'class needs its recording or summary', 'classes need their recording or summary')}.`);
+  if (toUpload.length) parts.push(`${count(toUpload.length, 'class needs its lesson content', 'classes need their lesson content')}.`);
   if (toJournal.length) parts.push(`${count(toJournal.length, 'class is', 'classes are')} not journaled.`);
   if (toRevise.length) parts.push(`${count(toRevise.length, 'class needs', 'classes need')} revising tonight.`);
   return parts.length ? parts.join(' ') : null;

@@ -24,7 +24,7 @@ test('what is saved for a lesson comes back with its week', () => {
   stores.lessons.addRevision(drums, '2030-01-11');
   stores.lessons.addRevision(drums, '2030-01-10');
   stores.lessons.addRevision(drums, '2030-01-10');
-  stores.lessons.addFile(drums, 'summary', 'class.pdf', 'files/class.pdf');
+  stores.lessons.addFile(drums, 'content', 'class.pdf', 'files/class.pdf');
   const [lesson] = find(readWeek(stores, '2030-01-07', '2030-01-11').lessons);
   assert.equal(lesson.notes.journal, 'Paradiddles');
   assert.deepEqual(lesson.revisedOn, ['2030-01-10', '2030-01-11']);
@@ -45,7 +45,7 @@ test('a lesson that only misses its upload is still due, until it is uploaded', 
   stores.lessons.addRevision(drums, '2030-01-10');
   stores.lessons.addRevision(drums, '2030-01-11');
   assert.equal(stillDue(), 1);
-  stores.lessons.addFile(drums, 'summary', 'class.pdf', 'files/class.pdf');
+  stores.lessons.addFile(drums, 'content', 'class.pdf', 'files/class.pdf');
   assert.equal(stillDue(), 0);
 });
 
@@ -53,7 +53,7 @@ test('a link counts as the upload, like a file', () => {
   const stores = newStores();
   const lesson = () => find(readWeek(stores, '2030-01-07', '2030-01-11').lessons)[0];
   assert.equal(lesson().progress.upload, 'missing');
-  stores.lessons.addLink(drums, 'summary', 'https://example.com/class?id=1');
+  stores.lessons.addLink(drums, 'content', 'https://example.com/class?id=1');
   assert.equal(lesson().progress.upload, 'done');
   const [{ id, name, url }] = lesson().files;
   assert.deepEqual([name, url], ['example.com/class?id=1', 'https://example.com/class?id=1']);

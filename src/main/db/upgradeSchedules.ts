@@ -9,7 +9,7 @@ export const SCHEDULES = `
     weekday INTEGER NOT NULL CHECK (weekday BETWEEN 1 AND 7),
     journal INTEGER NOT NULL DEFAULT 1 CHECK (journal IN (0, 1)),
     revise INTEGER NOT NULL DEFAULT 1 CHECK (revise IN (0, 1)),
-    upload TEXT CHECK (upload IN ('recording', 'summary')),
+    upload INTEGER NOT NULL DEFAULT 0 CHECK (upload IN (0, 1)),
     PRIMARY KEY (class_id, from_date),
     CHECK (to_date >= from_date)
   ) STRICT;
@@ -20,7 +20,7 @@ export function upgradeSchedules(db: DatabaseSync): void {
   db.exec(`
     ${SCHEDULES}
     INSERT INTO schedules (class_id, from_date, weekday, upload)
-      SELECT id, starts_on, weekday, upload FROM classes;
+      SELECT id, starts_on, weekday, upload IS NOT NULL FROM classes;
     ALTER TABLE classes DROP COLUMN weekday;
     ALTER TABLE classes DROP COLUMN starts_on;
     ALTER TABLE classes DROP COLUMN upload;

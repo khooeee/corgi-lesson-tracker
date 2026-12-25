@@ -1,5 +1,6 @@
 import { formatClassTime } from '../../../shared/formatClassTime';
 import { formatDay } from '../../../shared/formatDay';
+import { hasContent } from '../../../shared/hasContent';
 import type { Lesson } from '../../../shared/lesson';
 import { partLabel } from '../../../shared/partLabel';
 import type { Save } from '../../save';
@@ -18,7 +19,6 @@ interface Props {
 /** Everything about one lesson, beside the week. */
 export function LessonPanel({ lesson, today, save, onEditClass, onClose }: Props) {
   const { weeklyClass, skip, progress, revisedOn } = lesson;
-  const upload = weeklyClass.upload;
 
   return (
     <aside aria-label={weeklyClass.name}>
@@ -40,14 +40,14 @@ export function LessonPanel({ lesson, today, save, onEditClass, onClose }: Props
         <button className="at-end" onClick={onEditClass}>Edit class</button>
       </div>
 
-      {upload && (
+      {/* What was saved before a class stopped needing it still shows. */}
+      {(weeklyClass.upload || hasContent(lesson, 'content')) && (
         <section>
-          <h3>{partLabel(upload)}</h3>
-          <PartFields lesson={lesson} part={upload} save={save} />
+          <h3>{partLabel('content')}</h3>
+          <PartFields lesson={lesson} part="content" save={save} />
         </section>
       )}
 
-      {/* What was saved before a class stopped needing it still shows. */}
       {(weeklyClass.journal || progress.journaled) && (
         <section>
           <h3>{partLabel('journal')}</h3>

@@ -14,7 +14,7 @@ export function buildLesson(weeklyClass: WeeklyClass, date: string, record: Less
 
   let upload: LessonProgress['upload'] = 'none';
   if (needed) {
-    if (hasContent(record, needed)) upload = 'done';
+    if (hasContent(record, 'content')) upload = 'done';
     else upload = today < date ? 'later' : 'missing';
   }
 

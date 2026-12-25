@@ -1,5 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { PART } from './partColumn.ts';
+import { UPGRADED_PART } from './upgradedPart.ts';
 
 /** What was typed for each part of a lesson. */
 export const NOTES = `
@@ -12,14 +13,15 @@ export const NOTES = `
   ) STRICT;
 `;
 
-/** Brings notes up to the parts a lesson has now. Other files, a part until version 9, never had any. */
+/** Brings notes up to the parts a lesson has now. Notes that end up in the same part are joined. */
 export function upgradeNotes(db: DatabaseSync, version: number): void {
-  if (version === 8) {
+  if (version >= 8) {
     db.exec(`
       ALTER TABLE notes RENAME TO old_notes;
       ${NOTES}
       INSERT INTO notes (class_id, lesson_date, part, text)
-        SELECT class_id, lesson_date, part, text FROM old_notes;
+        SELECT class_id, lesson_date, ${UPGRADED_PART} AS new_part, group_concat(text, char(10, 10) ORDER BY part)
+        FROM old_notes GROUP BY class_id, lesson_date, new_part;
       DROP TABLE old_notes;
     `);
     return;

@@ -12,7 +12,7 @@ const read = (store: LessonStore) => store.read(drums.date, drums.date)(drums);
 test('every part of a lesson keeps its own notes, files and links', () => {
   const store = newStore();
   store.addRevision(drums, '2030-01-10');
-  const parts: LessonPart[] = ['summary', 'journal', '2030-01-10'];
+  const parts: LessonPart[] = ['content', 'journal', '2030-01-10'];
   for (const part of parts) {
     store.saveNotes(drums, part, `About ${part}`);
     store.addFile(drums, part, `${part}.pdf`, `files/${part}.pdf`);
@@ -29,8 +29,8 @@ test('every part of a lesson keeps its own notes, files and links', () => {
 
 test('clearing notes forgets them', () => {
   const store = newStore();
-  store.saveNotes(drums, 'summary', 'Rolls');
-  store.saveNotes(drums, 'summary', ' ');
+  store.saveNotes(drums, 'content', 'Rolls');
+  store.saveNotes(drums, 'content', ' ');
   assert.deepEqual(read(store).notes, {});
   assert.deepEqual(store.daysWithWork('drums'), []);
 });

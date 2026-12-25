@@ -26,6 +26,7 @@ export function AddClassPanel({ week, save, onClose }: Props) {
     startsOn: week.monday > week.today ? week.monday : week.today,
     journal: true,
     revise: true,
+    upload: false,
   }));
   const [saving, setSaving] = useState(false);
   const { startsOn, weekday } = details;
