@@ -1,0 +1,43 @@
+import { app, dialog } from 'electron';
+import { mkdirSync } from 'node:fs';
+import path from 'node:path';
+import { createWindow } from './main/createWindow.ts';
+import { openDatabase } from './main/db/openDatabase.ts';
+import { Stores } from './main/db/Stores.ts';
+import { registerFileIpc } from './main/files/registerFileIpc.ts';
+import { dataRoot } from './main/paths.ts';
+import { registerIpc } from './main/registerIpc.ts';
+import { startReminders } from './main/reminder/startReminders.ts';
+import { showWindow } from './main/showWindow.ts';
+
+app.setName('Corgi Lesson Tracker');
+
+function start(): void {
+  const root = dataRoot();
+  mkdirSync(root, { recursive: true });
+  const stores = new Stores(openDatabase(path.join(root, 'lessons.sqlite')));
+  registerIpc(stores);
+  registerFileIpc(root, stores);
+  createWindow();
+  startReminders(stores);
+  app.on('second-instance', showWindow);
+  app.on('activate', showWindow);
+}
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  // On a Mac the app stays open without its window, so the evening reminder still comes.
+  app.on('window-all-closed', () => {
+    if (process.platform !== 'darwin') app.quit();
+  });
+
+  void app.whenReady().then(() => {
+    try {
+      start();
+    } catch (error) {
+      dialog.showErrorBox('Can’t open your lessons', error instanceof Error ? error.message : String(error));
+      app.quit();
+    }
+  });
+}

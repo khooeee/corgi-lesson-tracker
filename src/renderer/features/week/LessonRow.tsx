@@ -1,0 +1,40 @@
+import type { Lesson } from '../../../shared/lesson';
+import { revisionsNeeded } from '../../../shared/revisionsNeeded';
+import { uploadLabel } from '../../../shared/uploadLabel';
+import { StatusBadge } from '../lesson/StatusBadge';
+
+interface Props {
+  lesson: Lesson;
+  selected: boolean;
+  onSelect: () => void;
+}
+
+export function LessonRow({ lesson, selected, onSelect }: Props) {
+  const { weeklyClass, progress, revisedOn } = lesson;
+  const skipped = progress.state === 'skipped';
+  const details = [weeklyClass.program, weeklyClass.time].filter(Boolean).join(' · ');
+  const uploadName = weeklyClass.upload ? uploadLabel[weeklyClass.upload.kind] : '';
+
+  return (
+    <tr className={`lesson ${progress.state} ${selected ? 'selected' : ''}`} onClick={onSelect}>
+      <td>
+        <button className="link" aria-pressed={selected}>{weeklyClass.name}</button>
+        {details && <small>{details}</small>}
+      </td>
+      <td>{!skipped && (progress.journaled ? <span className="ok">✓ Done</span> : <span className="muted">Not yet</span>)}</td>
+      <td>
+        {!skipped && (
+          <span className={progress.revised ? 'ok' : 'muted'}>
+            {progress.revised && '✓ '}{revisedOn.length} of {revisionsNeeded}
+          </span>
+        )}
+      </td>
+      <td>
+        {!skipped && progress.upload === 'done' && <span className="ok">✓ {uploadName}</span>}
+        {!skipped && progress.upload === 'missing' && <span className="bad">{uploadName} missing</span>}
+        {!skipped && progress.upload === 'later' && <span className="muted">{uploadName} later</span>}
+      </td>
+      <td><StatusBadge lesson={lesson} /></td>
+    </tr>
+  );
+}

@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { buildLesson } from './buildLesson.ts';
+import { exampleClasses } from './exampleClasses.ts';
+import type { LessonRecord } from './lesson.ts';
+import { reminderText } from './reminderText.ts';
+
+/** What the reminder says about one chess lesson from January 11, due by January 17. */
+const about = (record: Partial<LessonRecord>, today: string) => {
+  const saved = { journal: 'Openings', revisedOn: [], files: [], skip: null, ...record };
+  return reminderText([buildLesson(exampleClasses.chess, '2030-01-11', saved, today)], 30, today);
+};
+
+test('says nothing when nothing is waiting', () => {
+  assert.equal(reminderText([], 30, '2030-01-11'), null);
+  assert.equal(reminderText([], 0, '2030-01-11'), null);
+});
+
+test('asks for piano time every day', () => {
+  assert.match(reminderText([], null, '2030-12-25') ?? '', /piano/);
+});
+
+test('asks for revising only once waiting another day would be too late', () => {
+  assert.equal(about({}, '2030-01-15'), null);
+  assert.match(about({}, '2030-01-16') ?? '', /revising tonight/);
+  assert.equal(about({ revisedOn: ['2030-01-16'] }, '2030-01-16'), null);
+  assert.match(about({ revisedOn: ['2030-01-16'] }, '2030-01-17') ?? '', /revising tonight/);
+});
+
+test('ignores skipped lessons', () => {
+  assert.equal(about({ journal: '', skip: { by: 'lesson' } }, '2030-01-16'), null);
+});
