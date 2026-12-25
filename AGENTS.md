@@ -28,7 +28,7 @@ Electron app for a family's lessons: weekly classes with journaling, revision an
 - `src/main/reminder/` — the daily notification: its setting, when it is due, and showing it.
 - `src/main/email/` — making a Gmail draft with `gog`, a command the user installs and signs in with, and opening it. It never sends.
 - `src/renderer/App.tsx`, `useWeek.ts`, `useAutosave.ts` — layout, loading and saving, and fields that save themselves.
-- `src/renderer/MenuButton.tsx` — a ⋯ button and its menu, such as the one above the week with the Add items and Reminder.
+- `src/renderer/MenuButton.tsx` — a ⋯ button and its menu, such as the one above the week with the Add items and Set Daily Reminder.
 - `src/renderer/features/` — `week/` (page, class table, and the buttons to unfinished weeks), `lesson/` (side panel, where `SectionCard.tsx` frames each section, `SectionStatus.tsx` is its status, also used in the class table, and `PartFields.tsx` is the notes, files and links of one part), `classes/` (add and edit forms, in the same place), `practice/` (the daily practice table, and its add and edit forms in the side panel's place), `holidays/` (the list, and the add form in the side panel's place), `reminder/` (the reminder's setting, in the same place), `email/` (the progress of each class, to copy or compose in Gmail, styled inline because a stylesheet doesn't go along). `src/shared/progressItems.ts` says what is done and not done for a lesson.
 
 ## Conventions
