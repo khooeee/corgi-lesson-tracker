@@ -11,7 +11,7 @@ Electron app for one family: weekly classes with journaling, revision and upload
 
 ## Code map
 
-- `~/corgi-lesson-tracker/` — everything the app saves, outside the repo: `lessons.sqlite`, including the timetable, and `files/`. `CORGI_DATA_ROOT` replaces it.
+- `~/corgi-lesson-tracker/` — everything the app saves, outside the repo: `lessons.sqlite`, including the timetable, `files/`, and the settings in `config.json`, which `src/main/ConfigFile.ts` reads and changes. `CORGI_DATA_ROOT` replaces it.
 - `src/main/db/ClassStore.ts`, `src/shared/weeklyClass.ts` — the timetable. `classes` holds names and times, the same in every week. `schedules` holds days and what a class needs (a journal, how many days of revising, an upload), one row per stretch of days they stay the same.
 - `src/main/classes/` — adding, editing and removing classes, and refusing a change that would hide saved work. `src/shared/classProblem.ts` checks a filled-in class.
 - `src/shared/exampleClasses.ts` — an invented timetable for tests.
@@ -24,8 +24,9 @@ Electron app for one family: weekly classes with journaling, revision and upload
 - `src/main/lessons/` — joins the timetable with what was saved into a week, and adds and removes revised days.
 - `src/main/files/` — copying, opening and removing a lesson's files and links. Both are rows in `files`. `src/shared/webAddress.ts` checks a link.
 - `src/main/reminder/` — the 7pm notification.
+- `src/main/email/` — making a Gmail draft with `gog`, a command the user installs and signs in with, and opening it. It never sends.
 - `src/renderer/App.tsx`, `useWeek.ts`, `useAutosave.ts` — layout, loading and saving, and fields that save themselves.
-- `src/renderer/features/` — `week/` (page and class table), `lesson/` (side panel, where `SectionCard.tsx` frames each section, `SectionStatus.tsx` is its status, also used in the class table, and `PartFields.tsx` is the notes, files and links of one part), `classes/` (add and edit forms, in the same place), `piano/`, `holidays/` (the list, and the add form in the side panel's place), `email/` (the progress of each class, to copy into an email, styled inline because a stylesheet isn't copied). `src/shared/progressItems.ts` says what is done and not done for a lesson.
+- `src/renderer/features/` — `week/` (page and class table), `lesson/` (side panel, where `SectionCard.tsx` frames each section, `SectionStatus.tsx` is its status, also used in the class table, and `PartFields.tsx` is the notes, files and links of one part), `classes/` (add and edit forms, in the same place), `piano/`, `holidays/` (the list, and the add form in the side panel's place), `email/` (the progress of each class, to copy or compose in Gmail, styled inline because a stylesheet doesn't go along). `src/shared/progressItems.ts` says what is done and not done for a lesson.
 
 ## Conventions
 

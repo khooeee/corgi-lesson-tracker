@@ -17,6 +17,9 @@ const api: TrackerApi = {
   addHoliday: (holiday) => ipcRenderer.invoke('holiday:add', holiday),
   removeHoliday: (id) => ipcRenderer.invoke('holiday:remove', id),
   setPiano: (date, minutes) => ipcRenderer.invoke('piano:set', date, minutes),
+  getGmailSetup: () => ipcRenderer.invoke('email:setup'),
+  saveEmailTo: (to) => ipcRenderer.invoke('email:save-to', to),
+  composeEmail: (draft) => ipcRenderer.invoke('email:compose', draft),
 };
 
 contextBridge.exposeInMainWorld('tracker', api);

@@ -1,3 +1,5 @@
+import type { EmailDraft } from './emailDraft.ts';
+import type { GmailSetup } from './gmailSetup.ts';
 import type { LessonPart, LessonRef, RevisedDay } from './lesson.ts';
 import type { Holiday, Week } from './week.ts';
 import type { ClassDetails } from './weeklyClass.ts';
@@ -28,4 +30,9 @@ export interface TrackerApi {
   removeHoliday(id: number): Promise<void>;
   /** Null clears the day. */
   setPiano(date: string, minutes: number | null): Promise<void>;
+  getGmailSetup(): Promise<GmailSetup>;
+  /** Remembers who the email goes to. */
+  saveEmailTo(to: string): Promise<void>;
+  /** Saves a draft in Gmail and opens it in the browser. It is never sent from here. */
+  composeEmail(draft: EmailDraft): Promise<void>;
 }

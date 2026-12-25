@@ -1,8 +1,8 @@
-import { formatDay } from '../../../shared/formatDay';
 import type { Lesson } from '../../../shared/lesson';
 import { progressItems } from '../../../shared/progressItems';
 import type { Week } from '../../../shared/week';
 import { EmailTable } from './EmailTable';
+import { emailTitle } from './emailTitle';
 
 const withProgress = (lessons: Lesson[]) => lessons.filter((lesson) => progressItems(lesson).length > 0);
 
@@ -14,7 +14,7 @@ export function WeekEmail({ week }: { week: Week }) {
   return (
     <>
       <p style={{ margin: 0 }}>
-        <b>Progress for {formatDay(week.monday)} – {formatDay(week.sunday)}</b>
+        <b>{emailTitle(week)}</b>
       </p>
       {lastWeek.length > 0 && <EmailTable title="Still due from last week" lessons={lastWeek} />}
       {thisWeek.length > 0 && <EmailTable title="This week" lessons={thisWeek} />}
