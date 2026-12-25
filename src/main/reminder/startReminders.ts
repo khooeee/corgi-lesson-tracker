@@ -15,7 +15,7 @@ export function startReminders(stores: Stores): void {
     if (now.getHours() < REMINDER_HOUR || stores.reminders.wasChecked(today)) return;
     stores.reminders.markChecked(today);
     const lessons = readLessonsSoFar(stores, today);
-    const text = reminderText(lessons, practicesToEnter(stores, today), today);
+    const text = reminderText(lessons, practicesToEnter(stores, today));
     if (text) showReminder(text);
   };
   check();

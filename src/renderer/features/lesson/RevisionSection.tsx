@@ -1,5 +1,4 @@
 import { count } from '../../../shared/count';
-import { formatDay } from '../../../shared/formatDay';
 import type { Lesson, RevisedDay } from '../../../shared/lesson';
 import type { Save } from '../../save';
 import { AddRevisionDay } from './AddRevisionDay';
@@ -23,7 +22,7 @@ export function RevisionSection({ lesson, today, save }: Props) {
 
   return (
     <SectionCard title="Revised" status={<SectionStatus lesson={lesson} section="revised" />}>
-      {revisions > 0 && <p className="muted">{count(revisions, 'day', 'different days')}, by {formatDay(lesson.dueBy)}.</p>}
+      {revisions > 0 && <p className="muted">{count(revisions, 'day', 'different days')}.</p>}
       {lesson.revisedOn.length > 0 && (
         <ul className="revision-days">
           {lesson.revisedOn.map((revised) => (

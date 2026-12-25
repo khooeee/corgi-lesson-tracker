@@ -22,7 +22,7 @@ export interface Week {
   /** The first day of any class, or null with an empty timetable. */
   classesStart: string | null;
   lessons: Lesson[];
-  /** Unfinished lessons from last week that are not late yet. Only on the current week. */
+  /** Unfinished lessons from last week whose next class hasn't come round yet. Only on the current week. */
   stillDue: Lesson[];
   /** Every week before the current one with classes to finish, earliest first. On a later week, the current one too. */
   unfinishedWeeks: UnfinishedWeek[];

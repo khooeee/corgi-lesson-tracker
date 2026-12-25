@@ -21,7 +21,6 @@ export function RevisionDay({ lesson, day, save }: Props) {
         <button className="link" aria-expanded={open} onClick={() => setOpen(!open)}>
           <span aria-hidden="true">{open ? '▾' : '▸'}</span> {formatDay(day)}
         </button>
-        {day > lesson.dueBy && <span className="bad">Late</span>}
         {!open && <small>{contentSummary(lesson, day)}</small>}
         <span className="spacer" />
         <button

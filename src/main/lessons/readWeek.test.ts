@@ -34,6 +34,11 @@ test('last week’s lessons stay due until their next class, on the current week
   assert.equal(find(readWeek(stores, '2030-01-14', '2030-01-15').stillDue).length, 1);
   assert.equal(find(readWeek(stores, '2030-01-14', '2030-01-16').stillDue).length, 0);
   assert.equal(find(readWeek(stores, '2030-01-21', '2030-01-15').stillDue).length, 0);
+  stores.lessons.saveNotes(drums, 'journal', 'Paradiddles');
+  stores.lessons.saveNotes(drums, 'content', 'Rolls');
+  const onlyRevising = readWeek(stores, '2030-01-14', '2030-01-16');
+  assert.equal(find(onlyRevising.stillDue).length, 0);
+  assert.equal(onlyRevising.unfinishedWeeks[0].unfinished, 3);
 });
 
 test('a lesson that only misses its upload is still due, until it is uploaded', () => {
