@@ -8,7 +8,12 @@ import { adHocSignApp } from './scripts/ad-hoc-sign-app.mjs';
 const name = 'Corgi Lesson Tracker';
 
 const config: ForgeConfig = {
-  packagerConfig: { asar: true, name, appBundleId: 'com.khooeee.corgi-lesson-tracker' },
+  packagerConfig: {
+    asar: true,
+    name,
+    appBundleId: 'com.khooeee.corgi-lesson-tracker',
+    icon: './assets/icon',
+  },
   plugins: [
     new VitePlugin({
       build: [
