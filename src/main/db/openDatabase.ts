@@ -1,7 +1,8 @@
 import { DatabaseSync } from 'node:sqlite';
+import { upgradeClassTimes } from './upgradeClassTimes.ts';
 
 /** Raise this when the tables change, and upgrade older files in `openDatabase`. */
-const VERSION = 2;
+const VERSION = 3;
 
 /** `id` is also a folder name, so it only holds letters, digits and dashes. */
 const CLASSES = `
@@ -10,11 +11,11 @@ const CLASSES = `
     name TEXT NOT NULL,
     program TEXT,
     weekday INTEGER NOT NULL CHECK (weekday BETWEEN 1 AND 7),
-    time TEXT NOT NULL,
+    starts_at TEXT CHECK (starts_at GLOB '[0-2][0-9]:[0-5][0-9]'),
+    ends_at TEXT CHECK (ends_at GLOB '[0-2][0-9]:[0-5][0-9]' AND ends_at > starts_at),
     starts_on TEXT NOT NULL,
     upload TEXT CHECK (upload IN ('recording', 'summary')),
-    upload_after_days INTEGER NOT NULL DEFAULT 0,
-    position INTEGER NOT NULL
+    upload_after_days INTEGER NOT NULL DEFAULT 0
   ) STRICT;
 `;
 
@@ -67,11 +68,14 @@ export function openDatabase(file: string): DatabaseSync {
   const db = new DatabaseSync(file);
   try {
     const version = Number(db.prepare('PRAGMA user_version').get()?.user_version);
-    const save = (tables: string) => db.exec(`BEGIN; ${tables} PRAGMA user_version = ${VERSION}; COMMIT;`);
-    if (version === 0) save(SCHEMA);
+    if (version > VERSION) throw new Error(`This data was saved by a newer version of the app (${version}).`);
+    if (version === VERSION) return db;
+    db.exec('BEGIN');
+    if (version === 0) db.exec(SCHEMA);
     // Version 1 had the timetable in the code.
-    else if (version === 1) save(CLASSES);
-    else if (version !== VERSION) throw new Error(`This data was saved by a newer version of the app (${version}).`);
+    else if (version === 1) db.exec(CLASSES);
+    else upgradeClassTimes(db, CLASSES);
+    db.exec(`PRAGMA user_version = ${VERSION}; COMMIT;`);
     return db;
   } catch (error) {
     db.close();

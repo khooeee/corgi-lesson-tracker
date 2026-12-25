@@ -6,7 +6,8 @@ interface Row {
   name: string;
   program: string | null;
   weekday: number;
-  time: string;
+  starts_at: string | null;
+  ends_at: string | null;
   starts_on: string;
   upload: 'recording' | 'summary' | null;
   upload_after_days: number;
@@ -20,27 +21,29 @@ export class ClassStore {
     this.#db = db;
   }
 
-  /** In the order the week shows them. */
+  /** Each day's classes by start time, with unknown times last. */
   all(): WeeklyClass[] {
-    const rows = this.#db.prepare('SELECT * FROM classes ORDER BY position').all() as unknown as Row[];
+    const rows = this.#db
+      .prepare('SELECT * FROM classes ORDER BY weekday, starts_at NULLS LAST, ends_at, name')
+      .all() as unknown as Row[];
     return rows.map((row) => ({
       id: row.id,
       name: row.name,
       program: row.program ?? undefined,
       weekday: row.weekday,
-      time: row.time,
+      startsAt: row.starts_at,
+      endsAt: row.ends_at,
       startsOn: row.starts_on,
       upload: row.upload ? { kind: row.upload, readyAfterDays: row.upload_after_days } : undefined,
     }));
   }
 
-  /** Adds a class after the others. */
-  add({ id, name, program, weekday, time, startsOn, upload }: WeeklyClass): void {
+  add({ id, name, program, weekday, startsAt, endsAt, startsOn, upload }: WeeklyClass): void {
     this.#db
       .prepare(
-        `INSERT INTO classes (id, name, program, weekday, time, starts_on, upload, upload_after_days, position)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, (SELECT COALESCE(MAX(position), 0) + 1 FROM classes))`,
+        `INSERT INTO classes (id, name, program, weekday, starts_at, ends_at, starts_on, upload, upload_after_days)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
-      .run(id, name, program ?? null, weekday, time, startsOn, upload?.kind ?? null, upload?.readyAfterDays ?? 0);
+      .run(id, name, program ?? null, weekday, startsAt, endsAt, startsOn, upload?.kind ?? null, upload?.readyAfterDays ?? 0);
   }
 }
