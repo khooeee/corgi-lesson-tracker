@@ -2,6 +2,7 @@ import type { Lesson, LessonPart } from '../../../shared/lesson';
 import { partLabel } from '../../../shared/partLabel';
 import type { Save } from '../../save';
 import { useAutosave } from '../../useAutosave';
+import { notesHint } from './notesHint';
 
 interface Props {
   lesson: Lesson;
@@ -17,7 +18,7 @@ export function NotesField({ lesson, part, save }: Props) {
   return (
     <textarea
       aria-label={`${partLabel(part)} notes`}
-      placeholder="Notes"
+      placeholder={notesHint(part)}
       rows={3}
       value={draft}
       onChange={(event) => setDraft(event.target.value)}

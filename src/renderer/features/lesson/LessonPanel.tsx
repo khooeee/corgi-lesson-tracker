@@ -6,6 +6,8 @@ import { partLabel } from '../../../shared/partLabel';
 import type { Save } from '../../save';
 import { PartFields } from './PartFields';
 import { RevisionSection } from './RevisionSection';
+import { SectionCard } from './SectionCard';
+import { SectionStatus } from './SectionStatus';
 import { StatusBadge } from './StatusBadge';
 
 interface Props {
@@ -42,17 +44,15 @@ export function LessonPanel({ lesson, today, save, onEditClass, onClose }: Props
 
       {/* What was saved before a class stopped needing it still shows. */}
       {(weeklyClass.upload || hasContent(lesson, 'content')) && (
-        <section>
-          <h3>{partLabel('content')}</h3>
+        <SectionCard title={partLabel('content')} status={<SectionStatus lesson={lesson} section="content" />}>
           <PartFields lesson={lesson} part="content" save={save} />
-        </section>
+        </SectionCard>
       )}
 
       {(weeklyClass.journal || progress.journaled) && (
-        <section>
-          <h3>{partLabel('journal')}</h3>
+        <SectionCard title={partLabel('journal')} status={<SectionStatus lesson={lesson} section="journal" />}>
           <PartFields lesson={lesson} part="journal" save={save} />
-        </section>
+        </SectionCard>
       )}
 
       {(weeklyClass.revise || revisedOn.length > 0) && <RevisionSection lesson={lesson} today={today} save={save} />}
