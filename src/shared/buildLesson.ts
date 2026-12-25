@@ -13,8 +13,8 @@ export function buildLesson(weeklyClass: WeeklyClass, date: string, record: Less
 
   let upload: LessonProgress['upload'] = 'none';
   if (needed) {
-    if (record.files.some((file) => file.kind === needed.kind)) upload = 'done';
-    else upload = today >= addDays(date, needed.readyAfterDays) ? 'missing' : 'later';
+    if (record.files.some((file) => file.kind === needed)) upload = 'done';
+    else upload = today < date ? 'later' : 'missing';
   }
 
   let state: LessonProgress['state'] = 'open';

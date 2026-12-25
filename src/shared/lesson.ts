@@ -28,7 +28,7 @@ export interface LessonRecord {
 export interface LessonProgress {
   journaled: boolean;
   revised: boolean;
-  /** `none` when this class has nothing to upload, `later` when it is not out yet. */
+  /** `none` when this class has nothing to upload, `later` before the class is held. */
   upload: 'none' | 'later' | 'missing' | 'done';
   /** `none` when this class needs nothing, so it is never due, done or late. */
   state: 'none' | 'skipped' | 'upcoming' | 'open' | 'late' | 'done';

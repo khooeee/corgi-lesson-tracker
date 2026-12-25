@@ -1,6 +1,6 @@
 import type { ClassDetails } from '../../../shared/weeklyClass';
 import { weekdayNames } from '../../../shared/weekdayNames';
-import { UploadFields } from './UploadFields';
+import { UploadField } from './UploadField';
 
 interface Props {
   details: ClassDetails;
@@ -48,7 +48,7 @@ export function ClassFields({ details, onChange }: Props) {
           Revise
         </label>
       </div>
-      <UploadFields upload={details.upload} onChange={(upload) => set({ upload })} />
+      <UploadField upload={details.upload} onChange={(upload) => set({ upload })} />
     </>
   );
 }

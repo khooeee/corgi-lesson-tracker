@@ -29,7 +29,7 @@ test('a version 1 file gains the timetable', (t) => {
   const classes = new ClassStore(reopen(t, 1, ''));
   for (const weeklyClass of Object.values(exampleClasses)) classes.add(weeklyClass);
   assert.deepEqual(classes.all().map(({ id }) => id), ['pottery', 'drums', 'chess']);
-  assert.deepEqual(classes.all()[1].upload, { kind: 'summary', readyAfterDays: 1 });
+  assert.deepEqual(classes.all()[1].upload, 'summary');
 });
 
 test('a version 2 timetable gets real times and keeps the rest', (t) => {
@@ -60,7 +60,7 @@ test('a version 2 timetable gets real times and keeps the rest', (t) => {
   );
   const { name, program, startsOn, upload } = classes[0];
   assert.deepEqual({ name, program, startsOn, upload }, {
-    name: 'Range', program: 'Club', startsOn: '2030-01-07', upload: { kind: 'summary', readyAfterDays: 1 },
+    name: 'Range', program: 'Club', startsOn: '2030-01-07', upload: 'summary',
   });
 });
 
@@ -91,6 +91,21 @@ test('a version 4 class still needs its journal and revising, and can now go wit
   assert.deepEqual(classes.all(), [{ ...exampleClasses.drums, program: undefined }]);
   classes.add({ ...exampleClasses.chess, journal: false, revise: false });
   assert.deepEqual(classes.all()[1], { ...exampleClasses.chess, journal: false, revise: false, upload: undefined });
+});
+
+test('a version 5 class keeps its upload, but not when that was ready', (t) => {
+  const db = reopen(
+    t,
+    5,
+    `CREATE TABLE classes (id TEXT PRIMARY KEY, name TEXT NOT NULL, program TEXT, starts_at TEXT, ends_at TEXT) STRICT;
+     CREATE TABLE schedules (class_id TEXT NOT NULL, from_date TEXT NOT NULL, to_date TEXT, weekday INTEGER NOT NULL,
+       journal INTEGER NOT NULL DEFAULT 1, revise INTEGER NOT NULL DEFAULT 1, upload TEXT CHECK (upload IN ('recording', 'summary')),
+       upload_after_days INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (class_id, from_date), CHECK (to_date >= from_date)) STRICT;
+     INSERT INTO classes VALUES ('drums', 'Drums', NULL, '16:00', NULL);
+     INSERT INTO schedules VALUES ('drums', '2030-01-07', NULL, 3, 1, 1, 'summary', 1);`,
+  );
+  assert.deepEqual(new ClassStore(db).all(), [{ ...exampleClasses.drums, program: undefined }]);
+  assert.ok(!db.prepare('PRAGMA table_info(schedules)').all().some(({ name }) => name === 'upload_after_days'));
 });
 
 test('a file from a newer version is left alone', (t) => {

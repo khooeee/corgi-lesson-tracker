@@ -19,7 +19,7 @@ interface Props {
 /** Everything about one lesson, beside the week. */
 export function LessonPanel({ lesson, today, save, onEditClass, onClose }: Props) {
   const { weeklyClass, skip, progress, revisedOn } = lesson;
-  const upload = weeklyClass.upload?.kind;
+  const upload = weeklyClass.upload;
 
   return (
     <aside aria-label={weeklyClass.name}>

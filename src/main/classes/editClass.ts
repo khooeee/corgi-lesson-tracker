@@ -1,7 +1,6 @@
 import { mondayOf } from '../../shared/mondayOf.ts';
 import type { LessonRef } from '../../shared/lesson.ts';
 import { lessonsBetween } from '../../shared/lessonsBetween.ts';
-import { sameUpload } from '../../shared/sameUpload.ts';
 import type { ClassDetails } from '../../shared/weeklyClass.ts';
 import type { Stores } from '../db/Stores.ts';
 import { changeClass } from './changeClass.ts';
@@ -24,6 +23,6 @@ export function editClass(stores: Stores, { classId, date }: LessonRef, edited: 
     if (details.weekday !== weekday) stores.classes.setWeekday(classId, details.weekday, monday);
     if (details.journal !== journal) stores.classes.setJournal(classId, details.journal, monday);
     if (details.revise !== revise) stores.classes.setRevise(classId, details.revise, monday);
-    if (!sameUpload(details.upload, upload)) stores.classes.setUpload(classId, details.upload, monday);
+    if (details.upload !== upload) stores.classes.setUpload(classId, details.upload, monday);
   });
 }

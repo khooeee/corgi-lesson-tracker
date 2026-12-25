@@ -34,10 +34,9 @@ test('a lesson turns late once its next class comes round', () => {
   assert.equal(progress('chess', '2030-01-11', {}, '2030-01-18').state, 'late');
 });
 
-test('an upload is only missing once it is out', () => {
-  assert.equal(progress('pottery', '2030-01-07', {}, '2030-01-07').upload, 'missing');
-  assert.equal(progress('drums', '2030-01-09', {}, '2030-01-09').upload, 'later');
-  assert.equal(progress('drums', '2030-01-09', {}, '2030-01-10').upload, 'missing');
+test('an upload is missing from the day of the class', () => {
+  assert.equal(progress('drums', '2030-01-09', {}, '2030-01-08').upload, 'later');
+  assert.equal(progress('drums', '2030-01-09', {}, '2030-01-09').upload, 'missing');
   assert.equal(progress('chess', '2030-01-11', {}, '2030-01-11').upload, 'none');
 });
 
@@ -52,7 +51,7 @@ test('only what a class needs counts', () => {
   assert.equal(state({ revise: false }, { journal: 'Openings' }), 'done');
   assert.equal(state({ journal: false }, { journal: 'Openings' }), 'open');
   assert.equal(state({ journal: false }, { revisedOn: ['2030-01-12', '2030-01-13'] }), 'done');
-  assert.equal(state({ journal: false, revise: false, upload: { kind: 'recording', readyAfterDays: 0 } }, {}), 'open');
+  assert.equal(state({ journal: false, revise: false, upload: 'recording' }, {}), 'open');
 });
 
 test('a class that needs nothing is never due, done or late, but can be skipped', () => {
