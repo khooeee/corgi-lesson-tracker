@@ -2,8 +2,6 @@
 
 Mac app that tracks a week of lessons: whether each class was journaled, revised on enough later days, and has its content saved, such as a recording or a summary. Each of these can have notes, files and links. It also logs minutes of piano for every day, holidays included.
 
-Keep this repository private. The timetable, lesson files, recordings and the database never belong in it.
-
 ## Start
 
 You need [Node.js](https://nodejs.org) 22.18 or later.
@@ -42,3 +40,7 @@ Updating the app can upgrade the database, and older versions of the app can't o
 ```sh
 npm run check
 ```
+
+## License
+
+[MIT](LICENSE)

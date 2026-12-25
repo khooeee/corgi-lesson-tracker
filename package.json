@@ -17,6 +17,7 @@
     "check": "npm run typecheck && npm test && npm run package"
   },
   "author": "Chris Khoo",
+  "license": "MIT",
   "devDependencies": {
     "@electron-forge/cli": "^8.0.1",
     "@electron-forge/plugin-fuses": "^8.0.1",
