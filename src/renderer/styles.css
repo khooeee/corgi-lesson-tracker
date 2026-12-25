@@ -79,6 +79,14 @@ main { flex: 1; min-width: 0; overflow: auto; }
 .fields .revise { display: flex; align-items: center; gap: 12px; min-height: 34px; }
 .fields .revise select { width: auto; }
 
+/* Sized only while open, so a closed one stays hidden. */
+.email-dialog[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 16px; }
+.email-dialog { width: 680px; max-height: 85vh; padding: 20px; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 12px; }
+.email-dialog::backdrop { background: rgb(0 0 0 / 45%); }
+.email-dialog footer { display: flex; align-items: center; gap: 8px; }
+/* Looks like a Gmail message, so it stays light in dark mode. */
+.email-preview { overflow: auto; padding: 16px; border: 1px solid var(--border); border-radius: 8px; background: #ffffff; color: #222222; color-scheme: light; font: 13px/1.5 Arial, sans-serif; }
+
 .piano { display: grid; gap: 10px; }
 .piano-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
 .piano-day { display: grid; gap: 4px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; align-content: start; }
