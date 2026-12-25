@@ -2,7 +2,7 @@
   "name": "corgi-lesson-tracker",
   "productName": "Corgi Lesson Tracker",
   "version": "0.1.0",
-  "description": "Desktop app for tracking weekly lessons, revision, recordings and daily piano practice",
+  "description": "Desktop app for tracking weekly lessons, revision, recordings and daily practice",
   "main": ".vite/build/main.cjs",
   "private": true,
   "type": "module",

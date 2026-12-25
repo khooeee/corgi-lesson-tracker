@@ -8,6 +8,7 @@ import { exampleClasses } from '../../shared/exampleClasses.ts';
 import { ClassStore } from './ClassStore.ts';
 import { LessonStore } from './LessonStore.ts';
 import { openDatabase } from './openDatabase.ts';
+import { PracticeStore } from './PracticeStore.ts';
 
 /** Saves a file as an older version of the app did, then opens it twice with this one. */
 function reopen(t: TestContext, version: number, tables: string): DatabaseSync {
@@ -34,7 +35,9 @@ function reopen(t: TestContext, version: number, tables: string): DatabaseSync {
   openDatabase(file).close();
   const db = openDatabase(file);
   t.after(() => db.close());
-  assert.equal(db.prepare('SELECT minutes FROM piano').get()?.minutes, 30);
+  const practices = new PracticeStore(db);
+  assert.equal(practices.get(1).name, 'Piano');
+  assert.equal(practices.amountOn(1, '2030-01-07'), 30);
   const lessons = new LessonStore(db);
   const { notes, files } = lessons.read(lesson.date, lesson.date)(lesson);
   assert.deepEqual(notes, { journal: 'Paradiddles' });
@@ -54,6 +57,19 @@ const timetable = `
     ('drums', '2030-01-07', '2030-01-13', 3, 1, 1, 'summary'),
     ('drums', '2030-01-14', '2030-01-20', 3, 1, 1, 'recording'),
     ('drums', '2030-01-21', NULL, 3, 1, 1, NULL);`;
+
+/** Notes and files, as they are from version 10. */
+const lessonPart = `part TEXT NOT NULL CHECK (part IN ('content', 'journal')
+  OR part GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]')`;
+const lessonTables = `
+  DROP TABLE files;
+  CREATE TABLE files (id INTEGER PRIMARY KEY AUTOINCREMENT, class_id TEXT NOT NULL, lesson_date TEXT NOT NULL,
+    ${lessonPart}, name TEXT NOT NULL, path TEXT, url TEXT, CHECK ((path IS NULL) <> (url IS NULL))) STRICT;
+  INSERT INTO files VALUES (4, 'drums', '2030-01-09', 'content', 'class.pdf', 'files/class.pdf', NULL);
+  DROP TABLE journals;
+  CREATE TABLE notes (class_id TEXT NOT NULL, lesson_date TEXT NOT NULL, ${lessonPart}, text TEXT NOT NULL,
+    PRIMARY KEY (class_id, lesson_date, part)) STRICT;
+  INSERT INTO notes VALUES ('drums', '2030-01-09', 'journal', 'Paradiddles');`;
 
 test('a version 1 file gains the timetable', (t) => {
   const classes = new ClassStore(reopen(t, 1, ''));
@@ -238,19 +254,10 @@ test('a version 9 recording and summary become one part, for a class that needs 
 });
 
 test('a version 10 class needs two days of revising or none, and can now need another number', (t) => {
-  const part = `part TEXT NOT NULL CHECK (part IN ('content', 'journal')
-    OR part GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]')`;
   const db = reopen(
     t,
     10,
-    `DROP TABLE files;
-     CREATE TABLE files (id INTEGER PRIMARY KEY AUTOINCREMENT, class_id TEXT NOT NULL, lesson_date TEXT NOT NULL,
-       ${part}, name TEXT NOT NULL, path TEXT, url TEXT, CHECK ((path IS NULL) <> (url IS NULL))) STRICT;
-     INSERT INTO files VALUES (4, 'drums', '2030-01-09', 'content', 'class.pdf', 'files/class.pdf', NULL);
-     DROP TABLE journals;
-     CREATE TABLE notes (class_id TEXT NOT NULL, lesson_date TEXT NOT NULL, ${part}, text TEXT NOT NULL,
-       PRIMARY KEY (class_id, lesson_date, part)) STRICT;
-     INSERT INTO notes VALUES ('drums', '2030-01-09', 'journal', 'Paradiddles');
+    `${lessonTables}
      CREATE TABLE classes (id TEXT PRIMARY KEY, name TEXT NOT NULL, program TEXT, starts_at TEXT, ends_at TEXT) STRICT;
      CREATE TABLE schedules (class_id TEXT NOT NULL, from_date TEXT NOT NULL, to_date TEXT, weekday INTEGER NOT NULL,
        journal INTEGER NOT NULL DEFAULT 1 CHECK (journal IN (0, 1)), revise INTEGER NOT NULL DEFAULT 1 CHECK (revise IN (0, 1)),
@@ -267,6 +274,17 @@ test('a version 10 class needs two days of revising or none, and can now need an
   classes.setRevisions('drums', 4, '2030-01-21');
   assert.deepEqual(needs(), [['2030-01-07', 2, true], ['2030-01-14', 0, true], ['2030-01-21', 4, true]]);
   assert.throws(() => classes.setRevisions('drums', 7, '2030-01-21'), /CHECK constraint/);
+});
+
+test('version 11 piano becomes a practice that goes on, from its first entry when that is earlier', (t) => {
+  const start = (tables: string) => new PracticeStore(reopen(t, 11, `${lessonTables} ${tables}`)).all();
+  const piano = { id: 1, name: 'Piano', tracks: 'minutes', startsOn: '2026-12-24', endsOn: null };
+  assert.deepEqual(start(''), [piano]);
+  assert.deepEqual(start("INSERT INTO piano VALUES ('2026-12-22', 20);"), [{ ...piano, startsOn: '2026-12-22' }]);
+});
+
+test('a new file starts without any practice', () => {
+  assert.deepEqual(new PracticeStore(openDatabase(':memory:')).all(), []);
 });
 
 test('a file from a newer version is left alone', (t) => {

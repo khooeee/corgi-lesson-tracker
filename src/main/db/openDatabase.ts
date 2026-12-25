@@ -2,13 +2,14 @@ import { DatabaseSync } from 'node:sqlite';
 import { FILES, upgradeFiles } from './upgradeFiles.ts';
 import { upgradeNeeds } from './upgradeNeeds.ts';
 import { NOTES, upgradeNotes } from './upgradeNotes.ts';
+import { PRACTICES, upgradePractices } from './upgradePractices.ts';
 import { upgradeRevisions } from './upgradeRevisions.ts';
 import { SCHEDULES, upgradeSchedules } from './upgradeSchedules.ts';
 import { upgradeClassTimes } from './upgradeClassTimes.ts';
 import { upgradeUploads } from './upgradeUploads.ts';
 
 /** Raise this when the tables change, and upgrade older files in `openDatabase`. */
-const VERSION = 11;
+const VERSION = 12;
 
 /** `id` is also a folder name, so it only holds letters, digits and dashes. */
 const CLASSES = `
@@ -45,10 +46,7 @@ const SCHEMA = `
     to_date TEXT NOT NULL,
     CHECK (to_date >= from_date)
   ) STRICT;
-  CREATE TABLE piano (
-    date TEXT PRIMARY KEY,
-    minutes INTEGER NOT NULL CHECK (minutes BETWEEN 0 AND 1440)
-  ) STRICT;
+  ${PRACTICES}
   CREATE TABLE reminders (
     date TEXT PRIMARY KEY
   ) STRICT;
@@ -73,12 +71,13 @@ export function openDatabase(file: string): DatabaseSync {
       // Until version 6 a class also had how many days later its upload was ready.
       if (version <= 5) db.exec('ALTER TABLE schedules DROP COLUMN upload_after_days');
       if (version <= 9) upgradeUploads(db);
-      upgradeRevisions(db);
+      if (version <= 10) upgradeRevisions(db);
     }
     if (version > 0 && version <= 9) {
       upgradeFiles(db, version);
       upgradeNotes(db, version);
     }
+    if (version > 0) upgradePractices(db);
     db.exec(`PRAGMA user_version = ${VERSION}; COMMIT;`);
     return db;
   } catch (error) {

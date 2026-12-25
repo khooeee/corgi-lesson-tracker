@@ -1,6 +1,6 @@
 # Corgi Lesson Tracker
 
-Mac app that tracks a week of lessons: whether each class was journaled, revised on enough later days, and has its content saved, such as a recording or a summary. Each of these can have notes, files and links. It also logs minutes of piano for every day, holidays included.
+Mac app that tracks a week of lessons: whether each class was journaled, revised on enough later days, and has its content saved, such as a recording or a summary. Each of these can have notes, files and links. It also tracks daily practice, such as piano or reading, holidays included.
 
 ## Start
 
@@ -25,8 +25,9 @@ For an app you can keep in Applications, run `npm run package` and copy it from 
 - **Lesson content**, **Journal** and each day under **Revised**, in a class's side panel, take notes and any number of files and links. Any one of these marks the content or journal as done. A revised day counts even with nothing added.
 - **Revised**: every day starts open. Click its date to fold it away. Removing a day also removes what was added to it, after asking.
 - **Links** open in your browser, and the app doesn't keep a copy of what they lead to.
-- **Piano**: enter the minutes for each day. An empty or zero past day shows as missed.
-- **Skip this class** skips one class. **Add holiday** skips every class in a range of days, but not piano.
+- **Daily practice**: enter the minutes for each day, or tick it. An empty or zero past day shows as missed.
+- **Add practice**, above the week, adds something to do every day from its first day on, tracked in minutes or with a tick. That choice can't change later. Click a practice's name to change its name or first day, or to remove it. Removing stops it from today, and earlier days keep it.
+- **Skip this class** skips one class. **Add holiday** skips every class in a range of days, but not daily practice.
 - **Evening reminder**: at 7pm, if something is waiting. The app must be open, though its window can be closed.
 
 ## Your data

@@ -1,9 +1,9 @@
 import { addDays } from '../../shared/addDays.ts';
 import { firstClassDay } from '../../shared/firstClassDay.ts';
 import { mondayOf } from '../../shared/mondayOf.ts';
-import { pianoDay } from '../../shared/pianoDay.ts';
 import type { Week } from '../../shared/week.ts';
 import type { Stores } from '../db/Stores.ts';
+import { readPracticeWeek } from '../practices/readPracticeWeek.ts';
 import { readLessons } from './readLessons.ts';
 
 /** Everything the week page shows for the week starting on `monday`. */
@@ -22,10 +22,7 @@ export function readWeek(stores: Stores, monday: string, today: string): Week {
             ({ progress }) => progress.state === 'open',
           )
         : [],
-    piano: Array.from({ length: 7 }, (_, index) => {
-      const date = addDays(monday, index);
-      return pianoDay(date, stores.piano.minutesOn(date), today);
-    }),
+    practices: readPracticeWeek(stores, monday, today),
     holidays: stores.holidays.between(monday, sunday),
   };
 }

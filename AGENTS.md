@@ -1,6 +1,6 @@
 # Corgi Lesson Tracker
 
-Electron app for a family's lessons: weekly classes with journaling, revision and uploads, plus daily piano minutes.
+Electron app for a family's lessons: weekly classes with journaling, revision and uploads, plus daily practice, such as piano.
 
 ## Checks
 
@@ -14,8 +14,9 @@ Electron app for a family's lessons: weekly classes with journaling, revision an
 - `~/corgi-lesson-tracker/` — everything the app saves, outside the repo: `lessons.sqlite`, including the timetable, `files/`, and the settings in `config.json`, which `src/main/ConfigFile.ts` reads and changes. `CORGI_DATA_ROOT` replaces it.
 - `src/main/db/ClassStore.ts`, `src/shared/weeklyClass.ts` — the timetable. `classes` holds names and times, the same in every week. `schedules` holds days and what a class needs (a journal, how many days of revising, an upload), one row per stretch of days they stay the same.
 - `src/main/classes/` — adding, editing and removing classes, and refusing a change that would hide saved work. `src/shared/classProblem.ts` checks a filled-in class.
+- `src/shared/practice.ts`, `src/shared/practiceDay.ts`, `src/main/practices/`, `src/main/db/PracticeStore.ts` — daily practice: the types, whether a day is done or missed, adding, editing, removing and filling in a day, and saving. Each practice tracks minutes or a tick.
 - `src/shared/exampleClasses.ts` — an invented timetable for tests.
-- `src/shared/buildLesson.ts` — the rules: what counts as journaled, revised, uploaded, late and done. A class that needs nothing is only shown. `pianoDay.ts` and `reminderText.ts` hold the rules for piano and the evening reminder.
+- `src/shared/buildLesson.ts` — the rules: what counts as journaled, revised, uploaded, late and done. A class that needs nothing is only shown. `reminderText.ts` holds the rules for the evening reminder.
 - `src/shared/hasContent.ts`, `src/shared/partLabel.ts`, `src/shared/contentSummary.ts` — the parts of a lesson: its content (a recording, a summary or both), journal, and each day it was revised, named by that day. Notes, files and links all belong to a part.
 - `src/shared/lesson.ts`, `src/shared/week.ts`, `src/shared/trackerApi.ts` — the types, and the typed `window.tracker` bridge that `src/preload.ts` provides.
 - `src/main.ts`, `src/main/createWindow.ts`, `src/main/showWindow.ts`, `src/main/registerIpc.ts` — Electron entry, window, and IPC handlers.
@@ -26,7 +27,7 @@ Electron app for a family's lessons: weekly classes with journaling, revision an
 - `src/main/reminder/` — the 7pm notification.
 - `src/main/email/` — making a Gmail draft with `gog`, a command the user installs and signs in with, and opening it. It never sends.
 - `src/renderer/App.tsx`, `useWeek.ts`, `useAutosave.ts` — layout, loading and saving, and fields that save themselves.
-- `src/renderer/features/` — `week/` (page and class table), `lesson/` (side panel, where `SectionCard.tsx` frames each section, `SectionStatus.tsx` is its status, also used in the class table, and `PartFields.tsx` is the notes, files and links of one part), `classes/` (add and edit forms, in the same place), `piano/`, `holidays/` (the list, and the add form in the side panel's place), `email/` (the progress of each class, to copy or compose in Gmail, styled inline because a stylesheet doesn't go along). `src/shared/progressItems.ts` says what is done and not done for a lesson.
+- `src/renderer/features/` — `week/` (page and class table), `lesson/` (side panel, where `SectionCard.tsx` frames each section, `SectionStatus.tsx` is its status, also used in the class table, and `PartFields.tsx` is the notes, files and links of one part), `classes/` (add and edit forms, in the same place), `practice/` (the daily practice table, and its add and edit forms in the side panel's place), `holidays/` (the list, and the add form in the side panel's place), `email/` (the progress of each class, to copy or compose in Gmail, styled inline because a stylesheet doesn't go along). `src/shared/progressItems.ts` says what is done and not done for a lesson.
 
 ## Conventions
 
@@ -34,6 +35,6 @@ Electron app for a family's lessons: weekly classes with journaling, revision an
 - Days are `YYYY-MM-DD` text in local time. Compare them as text and move between them with `addDays`.
 - Lessons are not stored. They come from the timetable, and records point to a class id and a day. Never change or reuse a class id, so a removed class keeps its `classes` row.
 - Raise `VERSION` in `openDatabase.ts` when the tables change, and upgrade existing files there.
-- Piano is expected every day. Holidays and skips never apply to it.
+- A practice is expected every day from its first day until it is removed. Holidays and skips never apply to it. Removing one keeps its earlier days.
 - Exams, papers and grades are left out on purpose.
 - Keep files focused and under ~300 lines; prefer one export per file.

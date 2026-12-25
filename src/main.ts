@@ -10,6 +10,7 @@ import { registerEmailIpc } from './main/email/registerEmailIpc.ts';
 import { registerFileIpc } from './main/files/registerFileIpc.ts';
 import { dataRoot } from './main/paths.ts';
 import { registerRevisionIpc } from './main/lessons/registerRevisionIpc.ts';
+import { registerPracticeIpc } from './main/practices/registerPracticeIpc.ts';
 import { registerIpc } from './main/registerIpc.ts';
 import { startReminders } from './main/reminder/startReminders.ts';
 import { showDevIcon } from './main/showDevIcon.ts';
@@ -23,6 +24,7 @@ function start(): void {
   const stores = new Stores(openDatabase(path.join(root, 'lessons.sqlite')));
   registerIpc(stores);
   registerClassIpc(stores);
+  registerPracticeIpc(stores);
   registerFileIpc(root, stores);
   registerRevisionIpc(root, stores);
   registerEmailIpc(new ConfigFile(path.join(root, 'config.json')));

@@ -1,6 +1,7 @@
 import type { EmailDraft } from './emailDraft.ts';
 import type { GmailSetup } from './gmailSetup.ts';
 import type { LessonPart, LessonRef, RevisedDay } from './lesson.ts';
+import type { PracticeDetails } from './practice.ts';
 import type { Holiday, Week } from './week.ts';
 import type { ClassDetails } from './weeklyClass.ts';
 
@@ -28,8 +29,13 @@ export interface TrackerApi {
   removeClass(classId: string, from: string): Promise<void>;
   addHoliday(holiday: Omit<Holiday, 'id'>): Promise<void>;
   removeHoliday(id: number): Promise<void>;
-  /** Null clears the day. */
-  setPiano(date: string, minutes: number | null): Promise<void>;
+  addPractice(details: PracticeDetails): Promise<void>;
+  /** Changes the name and first day. What it tracks stays the same. */
+  editPractice(id: number, details: Pick<PracticeDetails, 'name' | 'startsOn'>): Promise<void>;
+  /** Stops a practice from today on. Earlier days keep it. */
+  removePractice(id: number): Promise<void>;
+  /** Saves the minutes of a day, or 1 for a tick. Null clears the day. */
+  setPracticeDay(id: number, date: string, amount: number | null): Promise<void>;
   getGmailSetup(): Promise<GmailSetup>;
   /** Remembers who the email goes to. */
   saveEmailTo(to: string): Promise<void>;
