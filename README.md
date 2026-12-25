@@ -19,7 +19,7 @@ For an app you can keep in Applications, run `npm run package` and copy it from 
 
 - **Classes**: click one to add its lesson content, his journal, and the days he revised. Each class needs its own number of different days, after the class and before its next one. Later days still count, marked late.
 - **Still due from last week**: unfinished classes stay on the current week until their next class.
-- **Email**, above the current week, shows what is outstanding. **Copy** it and paste it into Gmail, with its tables. It has what is still due from last week, this week's classes so far, and days without piano.
+- **Email**, above the current week, shows the progress of each class. **Copy** it and paste it into Gmail, with its tables. It has classes still due from last week and this week's classes so far, with what is done in green and what isn't in red.
 - **Edit class**, in a class's side panel, changes or removes it. A new day, or a new journal, revise or upload choice, starts in the week you choose, and earlier weeks stay as they were. Other changes show in every week. **Add class** is above the week.
 - **Upload lesson content**, **Journal** and **Revise**, in the class form, set what a class needs. Beside **Revise**, pick how many days, from 1 to 5. With all three off, it only shows on its day: it is never due and isn't counted.
 - **Lesson content**, **Journal** and each day under **Revised**, in a class's side panel, take notes and any number of files and links. Any one of these marks the content or journal as done. A revised day counts even with nothing added.
