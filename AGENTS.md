@@ -12,6 +12,7 @@ Electron app for a family's lessons: weekly classes with journaling, revision an
 ## Code map
 
 - `~/corgi-lesson-tracker/` — everything the app saves, outside the repo: `lessons.sqlite`, including the timetable, `files/`, and the settings in `config.json`, which `src/main/ConfigFile.ts` reads and changes. `CORGI_DATA_ROOT` replaces it.
+- `src/main/lock/` — `open.lock` in the data folder, which says which Mac has the lessons open, and the question when it is another one. It is for a folder synced between Macs. On one Mac, Electron's own lock in `src/main.ts` brings the open window forward instead.
 - `src/main/db/ClassStore.ts`, `src/shared/weeklyClass.ts` — the timetable. `classes` holds names and times, the same in every week. `schedules` holds days and what a class needs (a journal, how many days of revising, an upload), one row per stretch of days they stay the same.
 - `src/main/classes/` — adding, editing and removing classes, and refusing a change that would hide saved work. `src/shared/scheduleChanges.ts` says what an edit changes from a chosen week on. `src/shared/classProblem.ts` checks a filled-in class.
 - `src/shared/practice.ts`, `src/shared/practiceDay.ts`, `src/main/practices/`, `src/main/db/PracticeStore.ts` — daily practice: the types, whether a day is done or missed, adding, editing, removing and filling in a day, and saving. Each practice tracks minutes or a tick.

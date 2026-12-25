@@ -5,6 +5,9 @@ import { ConfigFile } from './main/ConfigFile.ts';
 import { createWindow } from './main/createWindow.ts';
 import { openDatabase } from './main/db/openDatabase.ts';
 import { Stores } from './main/db/Stores.ts';
+import { askToOpenAnyway } from './main/lock/askToOpenAnyway.ts';
+import { LockFile } from './main/lock/LockFile.ts';
+import { thisMac } from './main/lock/thisMac.ts';
 import { dataRoot } from './main/paths.ts';
 import { registerIpc } from './main/registerIpc.ts';
 import { startReminders } from './main/reminder/startReminders.ts';
@@ -16,10 +19,17 @@ app.setName('Corgi Lesson Tracker');
 function start(): void {
   const root = dataRoot();
   mkdirSync(root, { recursive: true });
+  showDevIcon();
+  const lock = new LockFile(path.join(root, 'open.lock'), thisMac());
+  if (!askToOpenAnyway(lock)) {
+    app.quit();
+    return;
+  }
+  lock.take();
+  app.on('quit', () => lock.release());
   const stores = new Stores(openDatabase(path.join(root, 'lessons.sqlite')));
   const config = new ConfigFile(path.join(root, 'config.json'));
   registerIpc(root, stores, config);
-  showDevIcon();
   createWindow();
   startReminders(stores, config);
   app.on('second-instance', showWindow);
