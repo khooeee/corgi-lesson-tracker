@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addDays } from '../../shared/addDays.ts';
 import { exampleClasses } from '../../shared/exampleClasses.ts';
 import type { Lesson } from '../../shared/lesson.ts';
-import { pianoStart } from '../../shared/pianoStart.ts';
 import { openDatabase } from '../db/openDatabase.ts';
 import { Stores } from '../db/Stores.ts';
 import { checkLesson } from './checkLesson.ts';
@@ -60,23 +58,14 @@ test('a link counts as the upload, like a file', () => {
   assert.deepEqual(stores.lessons.getFile(id), { name, url });
 });
 
-test('a holiday skips classes but not piano', () => {
+test('a holiday skips classes but not daily practice', () => {
   const stores = newStores();
+  stores.practices.add({ name: 'Piano', tracks: 'minutes', startsOn: '2030-01-07' });
   stores.holidays.add({ name: 'Ski week', from: '2030-02-18', to: '2030-02-21' });
   const week = readWeek(stores, '2030-02-18', '2030-02-25');
   const held = week.lessons.filter(({ progress }) => progress.state !== 'skipped');
   assert.deepEqual(held.map(({ classId }) => classId), ['chess']);
-  assert.equal(week.piano.every(({ state }) => state === 'missed'), true);
-});
-
-test('piano counts every day once tracking starts, and zero minutes is a miss', () => {
-  const stores = newStores();
-  stores.piano.set(pianoStart, 30);
-  stores.piano.set(pianoStart, 45);
-  stores.piano.set(addDays(pianoStart, 1), 0);
-  const { piano } = readWeek(stores, addDays(pianoStart, -1), addDays(pianoStart, 2));
-  assert.deepEqual(piano.slice(0, 5).map(({ state }) => state), ['before', 'practiced', 'missed', 'today', 'upcoming']);
-  assert.equal(piano[1].minutes, 45);
+  assert.equal(week.practices[0].days.every(({ state }) => state === 'missed'), true);
 });
 
 test('an empty timetable still opens, and only real lessons can be saved to', () => {

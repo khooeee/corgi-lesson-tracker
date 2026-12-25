@@ -1,18 +1,11 @@
 import type { Lesson } from './lesson.ts';
+import type { PracticeWeek } from './practice.ts';
 
 export interface Holiday {
   id: number;
   name: string;
   from: string;
   to: string;
-}
-
-export interface PianoDay {
-  date: string;
-  /** Null when nothing was entered. */
-  minutes: number | null;
-  /** `before` is a day before piano was tracked. */
-  state: 'before' | 'practiced' | 'missed' | 'today' | 'upcoming';
 }
 
 /** Everything the week page shows. */
@@ -25,6 +18,7 @@ export interface Week {
   lessons: Lesson[];
   /** Unfinished lessons from last week that are not late yet. Only on the current week. */
   stillDue: Lesson[];
-  piano: PianoDay[];
+  /** What is practiced every day. */
+  practices: PracticeWeek[];
   holidays: Holiday[];
 }

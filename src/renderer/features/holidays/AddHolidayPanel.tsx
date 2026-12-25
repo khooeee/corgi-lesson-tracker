@@ -40,7 +40,7 @@ export function AddHolidayPanel({ week, save, onClose }: Props) {
           <label>First day<input type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></label>
           <label>Last day<input type="date" min={from} value={to} onChange={(event) => setTo(event.target.value)} /></label>
         </div>
-        <p className="muted">No classes on these days. Piano still counts.</p>
+        <p className="muted">No classes on these days. Daily practice still counts.</p>
         <div className="actions">
           <button className="primary" disabled={saving || !valid}>Add holiday</button>
           <button type="button" className="plain" onClick={onClose}>Cancel</button>

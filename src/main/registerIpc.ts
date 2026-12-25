@@ -9,7 +9,7 @@ import { checkLesson } from './lessons/checkLesson.ts';
 import { checkPart } from './lessons/checkPart.ts';
 import { readWeek } from './lessons/readWeek.ts';
 
-/** Answers the window's requests, except the ones about files, revising, the timetable and email. */
+/** Answers the window's requests, except the ones about files, revising, the timetable, daily practice and email. */
 export function registerIpc(stores: Stores): void {
   const today = () => localDate(new Date());
 
@@ -33,12 +33,4 @@ export function registerIpc(stores: Stores): void {
   });
 
   ipcMain.handle('holiday:remove', (_event, id: number) => stores.holidays.remove(id));
-
-  ipcMain.handle('piano:set', (_event, date: string, minutes: number | null) => {
-    if (!isDate(date) || date > today()) throw new Error('That day hasn’t happened yet.');
-    if (minutes !== null && !(Number.isInteger(minutes) && minutes >= 0 && minutes <= 1440)) {
-      throw new Error('Enter whole minutes, up to 1440 for a day.');
-    }
-    stores.piano.set(date, minutes);
-  });
 }

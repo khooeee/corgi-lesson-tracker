@@ -7,7 +7,7 @@ export function HolidayList({ holidays, save }: { holidays: Holiday[]; save: Sav
     <p className="holiday" key={holiday.id}>
       <strong>{holiday.name}</strong>
       <span>
-        {formatDay(holiday.from)}{holiday.to !== holiday.from && ` – ${formatDay(holiday.to)}`} · No classes. Piano still counts.
+        {formatDay(holiday.from)}{holiday.to !== holiday.from && ` – ${formatDay(holiday.to)}`} · No classes. Daily practice still counts.
       </span>
       <span className="spacer" />
       <button className="plain" onClick={() => void save(window.tracker.removeHoliday(holiday.id))}>Remove</button>

@@ -2,8 +2,10 @@ import { addDays } from './addDays.ts';
 import { count } from './count.ts';
 import type { Lesson } from './lesson.ts';
 
-/** What the evening reminder says, or null when nothing is waiting. */
-export function reminderText(lessons: Lesson[], pianoMinutes: number | null, today: string): string | null {
+const names = new Intl.ListFormat('en-US');
+
+/** What the evening reminder says, or null when nothing is waiting. `toEnter` names the practices with nothing entered today. */
+export function reminderText(lessons: Lesson[], toEnter: string[], today: string): string | null {
   const open = lessons.filter((lesson) => lesson.progress.state === 'open');
   const toJournal = open.filter(({ weeklyClass, progress }) => weeklyClass.journal && !progress.journaled);
   // Each revision needs its own day, so these run out of days unless one is done tonight.
@@ -17,7 +19,7 @@ export function reminderText(lessons: Lesson[], pianoMinutes: number | null, tod
   );
 
   const parts = [];
-  if (pianoMinutes === null) parts.push('Enter today’s piano time.');
+  if (toEnter.length) parts.push(`Enter today’s ${names.format(toEnter)}.`);
   if (toUpload.length) parts.push(`${count(toUpload.length, 'class needs its lesson content', 'classes need their lesson content')}.`);
   if (toJournal.length) parts.push(`${count(toJournal.length, 'class is', 'classes are')} not journaled.`);
   if (toRevise.length) parts.push(`${count(toRevise.length, 'class needs', 'classes need')} revising tonight.`);

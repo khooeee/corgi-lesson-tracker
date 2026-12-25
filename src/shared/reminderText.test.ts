@@ -9,16 +9,16 @@ import type { WeeklyClass } from './weeklyClass.ts';
 /** What the reminder says about one chess lesson from January 11, due by January 17. */
 const about = (record: Partial<LessonRecord>, today: string, needs: Partial<WeeklyClass> = {}) => {
   const saved = { notes: { journal: 'Openings' }, revisedOn: [], files: [], skip: null, ...record };
-  return reminderText([buildLesson({ ...exampleClasses.chess, ...needs }, '2030-01-11', saved, today)], 30, today);
+  return reminderText([buildLesson({ ...exampleClasses.chess, ...needs }, '2030-01-11', saved, today)], [], today);
 };
 
 test('says nothing when nothing is waiting', () => {
-  assert.equal(reminderText([], 30, '2030-01-11'), null);
-  assert.equal(reminderText([], 0, '2030-01-11'), null);
+  assert.equal(reminderText([], [], '2030-01-11'), null);
 });
 
-test('asks for piano time every day', () => {
-  assert.match(reminderText([], null, '2030-12-25') ?? '', /piano/);
+test('names each practice that is still empty', () => {
+  assert.equal(reminderText([], ['Piano'], '2030-12-25'), 'Enter today’s Piano.');
+  assert.equal(reminderText([], ['Piano', 'Reading'], '2030-12-25'), 'Enter today’s Piano and Reading.');
 });
 
 test('asks for revising only once waiting another day would be too late', () => {

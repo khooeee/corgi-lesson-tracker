@@ -2,6 +2,7 @@ import { localDate } from '../../shared/localDate.ts';
 import { reminderText } from '../../shared/reminderText.ts';
 import type { Stores } from '../db/Stores.ts';
 import { readLessonsSoFar } from '../lessons/readLessonsSoFar.ts';
+import { practicesToEnter } from '../practices/practicesToEnter.ts';
 import { showReminder } from './showReminder.ts';
 
 const REMINDER_HOUR = 19;
@@ -14,7 +15,7 @@ export function startReminders(stores: Stores): void {
     if (now.getHours() < REMINDER_HOUR || stores.reminders.wasChecked(today)) return;
     stores.reminders.markChecked(today);
     const lessons = readLessonsSoFar(stores, today);
-    const text = reminderText(lessons, stores.piano.minutesOn(today), today);
+    const text = reminderText(lessons, practicesToEnter(stores, today), today);
     if (text) showReminder(text);
   };
   check();
