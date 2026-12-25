@@ -9,7 +9,7 @@ import type { Stores } from '../db/Stores.ts';
 import { trashCopy } from '../files/trashCopy.ts';
 import { checkLesson } from './checkLesson.ts';
 
-/** Adding and removing the days he revised a lesson. */
+/** Adding and removing the days a lesson was revised. */
 export function registerRevisionIpc(root: string, stores: Stores): void {
   const store = stores.lessons;
 

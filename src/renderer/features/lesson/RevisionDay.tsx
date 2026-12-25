@@ -11,7 +11,7 @@ interface Props {
   save: Save;
 }
 
-/** One day he revised. Its notes, files and links show until it is clicked to fold them away. */
+/** One revised day. Its notes, files and links show until it is clicked to fold them away. */
 export function RevisionDay({ lesson, day, save }: Props) {
   const [open, setOpen] = useState(true);
 

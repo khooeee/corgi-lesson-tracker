@@ -51,7 +51,7 @@ test('removing a revised day removes what was added to it, and nothing else', ()
   assert.deepEqual(files.map(({ part }) => part), ['2030-01-11']);
 });
 
-test('only a day he revised can be added to', () => {
+test('only a revised day can be added to', () => {
   const store = newStore();
   checkPart(store, drums, 'journal');
   assert.throws(() => checkPart(store, drums, '2030-01-10'), /isn’t marked as revised/);

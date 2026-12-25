@@ -10,7 +10,7 @@ export interface ClassDetails {
   endsAt: string | null;
   /** The first day it can be held. Nothing before it is expected. */
   startsOn: string;
-  /** Whether he journals every lesson. */
+  /** Whether every lesson needs a journal entry. */
   journal: boolean;
   /** How many different days every lesson must be revised, all after the lesson's own day. 0 when it needn't be. */
   revisions: number;
