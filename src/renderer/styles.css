@@ -85,17 +85,24 @@ main { flex: 1; min-width: 0; overflow: auto; }
 
 table { width: 100%; border-collapse: collapse; }
 th { text-align: left; }
-h2 + table { margin-top: 8px; }
-.day th { padding: 12px 0 4px; color: var(--muted); font-size: 12px; }
-.day:first-child th { padding-top: 0; }
-.day th[scope="col"] { font-weight: 500; }
+/* No padding, so the day bars reach both edges of the card. */
+.lessons { padding: 0; overflow: hidden; }
+.lessons h2 { padding: 12px 16px; }
+.lessons td:first-child { padding-left: 16px; }
+.lessons tr > :last-child { padding-right: 16px; }
+.day > * { padding: 8px 8px 8px 0; background: var(--panel-2); border-top: 1px solid var(--border); }
+.lessons table:first-child .day:first-child > * { border-top: 0; }
+.day .date { font-size: 15px; }
+.day.today .date { color: var(--accent); }
+.day th[scope="col"] { color: var(--muted); font-size: 12px; font-weight: 500; }
 .lesson { cursor: pointer; }
 .lesson td { padding: 8px 8px 8px 0; border-top: 1px solid var(--border); }
 /* As narrow as the longest time, with every time right beside its class. */
 .lesson .time { width: 1%; color: var(--muted); font-size: 11px; text-align: right; white-space: nowrap; }
 .lesson .class { width: 36%; }
 .lesson .class small { margin-left: 8px; }
-.lesson:hover td, .lesson.selected td { background: var(--panel-2); }
+/* Tinted, so a picked class does not look like a day bar. */
+.lesson:hover td, .lesson.selected td { background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
 .lesson.skipped button.link { color: var(--muted); }
 
 .badge { display: inline-block; padding: 1px 9px; border: 1px solid var(--border); border-radius: 10px; color: var(--muted); font-size: 12px; white-space: nowrap; }
