@@ -3,7 +3,6 @@ import type { Save } from '../../save';
 import { AddRevisionDay } from './AddRevisionDay';
 import { RevisionDay } from './RevisionDay';
 import { SectionCard } from './SectionCard';
-import { SectionStatus } from './SectionStatus';
 
 interface Props {
   lesson: Lesson;
@@ -18,7 +17,7 @@ export function RevisionSection({ lesson, today, save }: Props) {
   };
 
   return (
-    <SectionCard title="Revised" status={<SectionStatus lesson={lesson} section="revised" />}>
+    <SectionCard title="Revised" lesson={lesson} section="revised">
       {lesson.revisedOn.length > 0 && (
         <ul className="revision-days">
           {lesson.revisedOn.map((revised) => (

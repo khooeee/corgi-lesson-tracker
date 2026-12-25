@@ -1,8 +1,10 @@
 import type { Lesson } from '../../../shared/lesson';
 
+export type Section = 'content' | 'journal' | 'revised';
+
 interface Props {
   lesson: Lesson;
-  section: 'content' | 'journal' | 'revised';
+  section: Section;
 }
 
 /** Where one section of a lesson stands, in the class table and the side panel. Blank when the class doesn't need it. */

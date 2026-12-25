@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { emptyRecord } from '../testing/emptyRecord.ts';
+import { exampleClasses } from '../testing/exampleClasses.ts';
 import { buildLesson } from './buildLesson.ts';
-import { exampleClasses } from './exampleClasses.ts';
 import type { LessonRecord } from './lesson.ts';
 import { progressItems } from './progressItems.ts';
 import type { WeeklyClass } from './weeklyClass.ts';
 
 /** The progress of one pottery lesson from January 7. */
 const items = (record: Partial<LessonRecord>, today = '2030-01-09', needs: Partial<WeeklyClass> = {}) => {
-  const saved = { notes: {}, revisedOn: [], files: [], skip: null, ...record };
+  const saved = { ...emptyRecord, ...record };
   return progressItems(buildLesson({ ...exampleClasses.pottery, ...needs }, '2030-01-07', saved, today));
 };
 

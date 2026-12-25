@@ -1,4 +1,4 @@
-import type { WeeklyClass } from './weeklyClass.ts';
+import type { WeeklyClass } from '../shared/weeklyClass.ts';
 
 /** An invented timetable for the tests. */
 export const exampleClasses = {

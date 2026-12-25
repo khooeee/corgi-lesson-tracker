@@ -1,16 +1,20 @@
 import { useState } from 'react';
 import { classProblem } from '../../../shared/classProblem';
+import { formatDay } from '../../../shared/formatDay';
 import type { Lesson } from '../../../shared/lesson';
+import { scheduleChanges } from '../../../shared/scheduleChanges';
 import type { ClassDetails } from '../../../shared/weeklyClass';
+import { PanelForm } from '../../panel/PanelForm';
+import { RemoveSection } from '../../panel/RemoveSection';
+import { SidePanel } from '../../panel/SidePanel';
 import type { Save } from '../../save';
 import { ClassFields } from './ClassFields';
-import { RemoveClassSection } from './RemoveClassSection';
 import { StartingWeekField } from './StartingWeekField';
 
 interface Props {
   /** One of the class's lessons. Its form starts as the class was that day. */
   lesson: Lesson;
-  /** The week on screen. */
+  /** The week on screen. Removing the class starts with it. */
   monday: string;
   save: Save;
   onClose: () => void;
@@ -21,47 +25,32 @@ export function EditClassPanel({ lesson, monday, save, onClose }: Props) {
   const { weeklyClass } = lesson;
   const [details, setDetails] = useState<ClassDetails>(weeklyClass);
   const [from, setFrom] = useState(monday);
-  const [saving, setSaving] = useState(false);
   const problem = classProblem(details);
-  const asksWeek =
-    details.weekday !== weeklyClass.weekday ||
-    details.journal !== weeklyClass.journal ||
-    details.revisions !== weeklyClass.revisions ||
-    details.upload !== weeklyClass.upload;
-
-  const submit = async () => {
-    setSaving(true);
-    if (await save(window.tracker.editClass(lesson, details, from))) onClose();
-    else setSaving(false);
-  };
 
   return (
-    <aside aria-label={`Edit ${weeklyClass.name}`}>
-      <header>
-        <div><h2>Edit {weeklyClass.name}</h2></div>
-        <button className="plain" aria-label="Close" onClick={onClose}>✕</button>
-      </header>
-      <form
-        className="fields"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void submit();
-        }}
+    <SidePanel title={`Edit ${weeklyClass.name}`} onClose={onClose}>
+      <PanelForm
+        action="Save"
+        disabled={problem !== null}
+        onSave={() => save(window.tracker.editClass(lesson, details, from))}
+        onCancel={onClose}
       >
         <ClassFields details={details} onChange={setDetails} />
-        {asksWeek && (
+        {scheduleChanges(weeklyClass, details) && (
           <>
             <StartingWeekField monday={monday} value={from} onChange={setFrom} />
             <p className="muted">Earlier weeks keep the old day, journal, revise and upload choices.</p>
           </>
         )}
         {problem && <p className="bad">{problem}</p>}
-        <div className="actions">
-          <button className="primary" disabled={saving || problem !== null}>Save</button>
-          <button type="button" className="plain" onClick={onClose}>Cancel</button>
-        </div>
-      </form>
-      <RemoveClassSection classId={weeklyClass.id} monday={monday} save={save} onRemoved={onClose} />
-    </aside>
+      </PanelForm>
+      <RemoveSection
+        what="class"
+        onRemove={() => save(window.tracker.removeClass(weeklyClass.id, monday))}
+        onRemoved={onClose}
+      >
+        Remove it from the week of {formatDay(monday)} on. Earlier weeks keep the class and its saved work.
+      </RemoveSection>
+    </SidePanel>
   );
 }

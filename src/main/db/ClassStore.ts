@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
-import type { ClassDetails, WeeklyClass } from '../../shared/weeklyClass.ts';
+import type { ClassDetails, ClassSchedule, WeeklyClass } from '../../shared/weeklyClass.ts';
 import { newClassId } from './newClassId.ts';
 
 interface Row {
@@ -85,24 +85,27 @@ export class ClassStore {
     if (!changes) throw new Error('The first day is after this class ends.');
   }
 
-  setWeekday(id: string, weekday: number, from: string): void {
+  /** Changes its day or what it needs from `from` on. Whatever isn't in `changes` stays as each week has it. */
+  setSchedule(id: string, { weekday, journal, revisions, upload }: Partial<ClassSchedule>, from: string): void {
     this.#splitAt(id, from);
-    this.#db.prepare('UPDATE schedules SET weekday = ? WHERE class_id = ? AND from_date >= ?').run(weekday, id, from);
-  }
-
-  setJournal(id: string, journal: boolean, from: string): void {
-    this.#splitAt(id, from);
-    this.#db.prepare('UPDATE schedules SET journal = ? WHERE class_id = ? AND from_date >= ?').run(Number(journal), id, from);
-  }
-
-  setRevisions(id: string, revisions: number, from: string): void {
-    this.#splitAt(id, from);
-    this.#db.prepare('UPDATE schedules SET revisions = ? WHERE class_id = ? AND from_date >= ?').run(revisions, id, from);
-  }
-
-  setUpload(id: string, upload: boolean, from: string): void {
-    this.#splitAt(id, from);
-    this.#db.prepare('UPDATE schedules SET upload = ? WHERE class_id = ? AND from_date >= ?').run(Number(upload), id, from);
+    const orKeep = (value?: number | boolean) => (value === undefined ? null : Number(value));
+    this.#db
+      .prepare(
+        `UPDATE schedules SET
+           weekday = COALESCE(:weekday, weekday),
+           journal = COALESCE(:journal, journal),
+           revisions = COALESCE(:revisions, revisions),
+           upload = COALESCE(:upload, upload)
+         WHERE class_id = :id AND from_date >= :from`,
+      )
+      .run({
+        id,
+        from,
+        weekday: orKeep(weekday),
+        journal: orKeep(journal),
+        revisions: orKeep(revisions),
+        upload: orKeep(upload),
+      });
   }
 
   /** Ends a class the day before `from`. */

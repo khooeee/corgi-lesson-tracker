@@ -2,12 +2,10 @@ import { formatClassTime } from '../../../shared/formatClassTime';
 import { formatDay } from '../../../shared/formatDay';
 import { hasContent } from '../../../shared/hasContent';
 import type { Lesson } from '../../../shared/lesson';
-import { partLabel } from '../../../shared/partLabel';
+import { SidePanel } from '../../panel/SidePanel';
 import type { Save } from '../../save';
-import { PartFields } from './PartFields';
+import { PartSection } from './PartSection';
 import { RevisionSection } from './RevisionSection';
-import { SectionCard } from './SectionCard';
-import { SectionStatus } from './SectionStatus';
 import { StatusBadge } from './StatusBadge';
 
 interface Props {
@@ -23,16 +21,12 @@ export function LessonPanel({ lesson, today, save, onEditClass, onClose }: Props
   const { weeklyClass, skip, progress, revisedOn } = lesson;
 
   return (
-    <aside aria-label={weeklyClass.name}>
-      <header>
-        <div>
-          <h2>{weeklyClass.name}</h2>
-          <span className="muted">{[formatDay(lesson.date), formatClassTime(weeklyClass)].filter(Boolean).join(' · ')}</span>
-        </div>
-        <StatusBadge lesson={lesson} />
-        <button className="plain" aria-label="Close" onClick={onClose}>✕</button>
-      </header>
-
+    <SidePanel
+      title={weeklyClass.name}
+      subtitle={[formatDay(lesson.date), formatClassTime(weeklyClass)].filter(Boolean).join(' · ')}
+      badge={<StatusBadge lesson={lesson} />}
+      onClose={onClose}
+    >
       <div className="actions">
         {skip?.by !== 'holiday' && (
           <button onClick={() => void save(window.tracker.setSkipped(lesson, !skip))}>
@@ -43,19 +37,9 @@ export function LessonPanel({ lesson, today, save, onEditClass, onClose }: Props
       </div>
 
       {/* What was saved before a class stopped needing it still shows. */}
-      {(weeklyClass.upload || hasContent(lesson, 'content')) && (
-        <SectionCard title={partLabel('content')} status={<SectionStatus lesson={lesson} section="content" />}>
-          <PartFields lesson={lesson} part="content" save={save} />
-        </SectionCard>
-      )}
-
-      {(weeklyClass.journal || progress.journaled) && (
-        <SectionCard title={partLabel('journal')} status={<SectionStatus lesson={lesson} section="journal" />}>
-          <PartFields lesson={lesson} part="journal" save={save} />
-        </SectionCard>
-      )}
-
+      {(weeklyClass.upload || hasContent(lesson, 'content')) && <PartSection lesson={lesson} part="content" save={save} />}
+      {(weeklyClass.journal || progress.journaled) && <PartSection lesson={lesson} part="journal" save={save} />}
       {(weeklyClass.revisions > 0 || revisedOn.length > 0) && <RevisionSection lesson={lesson} today={today} save={save} />}
-    </aside>
+    </SidePanel>
   );
 }

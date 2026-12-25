@@ -1,8 +1,6 @@
-import { ipcMain } from 'electron';
 import { isDate } from '../../shared/isDate.ts';
-import type { LessonRef } from '../../shared/lesson.ts';
-import type { ClassDetails } from '../../shared/weeklyClass.ts';
 import type { Stores } from '../db/Stores.ts';
+import { handle } from '../handle.ts';
 import { cleanDetails } from './cleanDetails.ts';
 import { editClass } from './editClass.ts';
 import { removeClass } from './removeClass.ts';
@@ -13,16 +11,16 @@ export function registerClassIpc(stores: Stores): void {
     if (!isDate(from)) throw new Error('Pick the starting week.');
   };
 
-  ipcMain.handle('class:add', (_event, details: ClassDetails) => {
+  handle('addClass', (_event, details) => {
     stores.transaction(() => stores.classes.add(cleanDetails(details)));
   });
 
-  ipcMain.handle('class:edit', (_event, lesson: LessonRef, details: ClassDetails, from: string) => {
+  handle('editClass', (_event, lesson, details, from) => {
     checkWeek(from);
     editClass(stores, lesson, details, from);
   });
 
-  ipcMain.handle('class:remove', (_event, classId: string, from: string) => {
+  handle('removeClass', (_event, classId, from) => {
     checkWeek(from);
     removeClass(stores, classId, from);
   });

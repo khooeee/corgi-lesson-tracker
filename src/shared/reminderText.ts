@@ -1,4 +1,5 @@
 import { count } from './count.ts';
+import { isUnfinished } from './isUnfinished.ts';
 import type { Lesson } from './lesson.ts';
 
 const names = new Intl.ListFormat('en-US');
@@ -10,9 +11,7 @@ const names = new Intl.ListFormat('en-US');
 export function reminderText(lessons: Lesson[], toEnter: string[]): string | null {
   const open = lessons.filter((lesson) => lesson.progress.state === 'open');
   const toJournal = open.filter(({ weeklyClass, progress }) => weeklyClass.journal && !progress.journaled);
-  const toUpload = lessons.filter(
-    ({ progress }) => progress.upload === 'missing' && (progress.state === 'open' || progress.state === 'late'),
-  );
+  const toUpload = lessons.filter((lesson) => isUnfinished(lesson) && lesson.progress.upload === 'missing');
 
   const parts = [];
   if (toEnter.length) parts.push(`Enter today’s ${names.format(toEnter)}.`);

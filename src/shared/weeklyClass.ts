@@ -18,6 +18,9 @@ export interface ClassDetails {
   upload: boolean;
 }
 
+/** What can change from some week on. The rest of a class is the same in every week. */
+export type ClassSchedule = Pick<ClassDetails, 'weekday' | 'journal' | 'revisions' | 'upload'>;
+
 /**
  * One line of the timetable, over the days it stays the same. A class that changed its day, or what it
  * needs, has a line for each stretch of days, all with its id. The timetable is only in the database, never in this repo.

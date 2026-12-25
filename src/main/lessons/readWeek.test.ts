@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { exampleClasses } from '../../shared/exampleClasses.ts';
 import type { Lesson } from '../../shared/lesson.ts';
+import { exampleStores } from '../../testing/exampleStores.ts';
 import { openDatabase } from '../db/openDatabase.ts';
 import { Stores } from '../db/Stores.ts';
 import { checkLesson } from './checkLesson.ts';
@@ -10,14 +10,8 @@ import { readWeek } from './readWeek.ts';
 const drums = { classId: 'drums', date: '2030-01-09' };
 const find = (lessons: Lesson[]) => lessons.filter(({ classId, date }) => classId === drums.classId && date === drums.date);
 
-function newStores(): Stores {
-  const stores = new Stores(openDatabase(':memory:'));
-  for (const weeklyClass of Object.values(exampleClasses)) stores.classes.add(weeklyClass);
-  return stores;
-}
-
 test('what is saved for a lesson comes back with its week', () => {
-  const stores = newStores();
+  const stores = exampleStores();
   stores.lessons.saveNotes(drums, 'journal', 'Paradiddles');
   stores.lessons.addRevision(drums, '2030-01-11');
   stores.lessons.addRevision(drums, '2030-01-10');
@@ -30,7 +24,7 @@ test('what is saved for a lesson comes back with its week', () => {
 });
 
 test('last week’s lessons stay due until their next class, on the current week only', () => {
-  const stores = newStores();
+  const stores = exampleStores();
   assert.equal(find(readWeek(stores, '2030-01-14', '2030-01-15').stillDue).length, 1);
   assert.equal(find(readWeek(stores, '2030-01-14', '2030-01-16').stillDue).length, 0);
   assert.equal(find(readWeek(stores, '2030-01-21', '2030-01-15').stillDue).length, 0);
@@ -42,7 +36,7 @@ test('last week’s lessons stay due until their next class, on the current week
 });
 
 test('a lesson that only misses its upload is still due, until it is uploaded', () => {
-  const stores = newStores();
+  const stores = exampleStores();
   const stillDue = () => find(readWeek(stores, '2030-01-14', '2030-01-15').stillDue).length;
   stores.lessons.saveNotes(drums, 'journal', 'Paradiddles');
   stores.lessons.addRevision(drums, '2030-01-10');
@@ -53,7 +47,7 @@ test('a lesson that only misses its upload is still due, until it is uploaded', 
 });
 
 test('a link counts as the upload, like a file', () => {
-  const stores = newStores();
+  const stores = exampleStores();
   const lesson = () => find(readWeek(stores, '2030-01-07', '2030-01-11').lessons)[0];
   assert.equal(lesson().progress.upload, 'missing');
   stores.lessons.addLink(drums, 'content', 'https://example.com/class?id=1');
@@ -64,7 +58,7 @@ test('a link counts as the upload, like a file', () => {
 });
 
 test('a holiday skips classes but not daily practice', () => {
-  const stores = newStores();
+  const stores = exampleStores();
   stores.practices.add({ name: 'Piano', tracks: 'minutes', startsOn: '2030-01-07' });
   stores.holidays.add({ name: 'Ski week', from: '2030-02-18', to: '2030-02-21' });
   const week = readWeek(stores, '2030-02-18', '2030-02-25');
@@ -76,8 +70,9 @@ test('a holiday skips classes but not daily practice', () => {
 test('an empty timetable still opens, and only real lessons can be saved to', () => {
   const week = readWeek(new Stores(openDatabase(':memory:')), '2030-01-07', '2030-01-07');
   assert.deepEqual([week.lessons, week.classesStart], [[], null]);
-  const classes = newStores().classes.all();
-  checkLesson(classes, drums);
-  assert.throws(() => checkLesson(classes, { ...drums, date: '2030-01-10' }));
-  assert.throws(() => checkLesson(classes, { ...drums, classId: '../drums' }));
+  const stores = exampleStores();
+  assert.equal(checkLesson(stores, drums).name, 'Drums');
+  for (const wrong of [{ date: '2030-01-10' }, { date: '../09' }, { classId: '../drums' }]) {
+    assert.throws(() => checkLesson(stores, { ...drums, ...wrong }), /no such class/);
+  }
 });

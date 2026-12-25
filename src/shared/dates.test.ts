@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { exampleClasses } from '../testing/exampleClasses.ts';
 import { addDays } from './addDays.ts';
-import { exampleClasses } from './exampleClasses.ts';
 import { formatDay } from './formatDay.ts';
 import { formatMinutes } from './formatMinutes.ts';
 import { formatWeek } from './formatWeek.ts';

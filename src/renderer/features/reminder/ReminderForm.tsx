@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { ReminderSetting } from '../../../shared/reminderSetting';
+import { PanelForm } from '../../panel/PanelForm';
 import type { Save } from '../../save';
 
 interface Props {
@@ -12,21 +13,16 @@ interface Props {
 export function ReminderForm({ saved, save, onClose }: Props) {
   const [on, setOn] = useState(saved.on);
   const [at, setAt] = useState(saved.at);
-  const [saving, setSaving] = useState(false);
-
-  const saveSetting = async () => {
-    setSaving(true);
-    if (await save(window.tracker.saveReminder({ on, at }))) onClose();
-    else setSaving(false);
-  };
 
   return (
-    <form
-      className="fields"
-      onSubmit={(event) => {
-        event.preventDefault();
-        void saveSetting();
-      }}
+    <PanelForm
+      action="Save"
+      disabled={at === ''}
+      onSave={() => save(window.tracker.saveReminder({ on, at }))}
+      onCancel={onClose}
+      moreActions={
+        <button type="button" className="at-end" onClick={() => void save(window.tracker.showReminder())}>Show it now</button>
+      }
     >
       <label className="check">
         <input autoFocus type="checkbox" checked={on} onChange={(event) => setOn(event.target.checked)} />
@@ -39,11 +35,6 @@ export function ReminderForm({ saved, save, onClose }: Props) {
       <p className="muted">
         Only when daily practice, lesson content or a journal is waiting. The app must be open, though its window can be closed.
       </p>
-      <div className="actions">
-        <button className="primary" disabled={saving || at === ''}>Save</button>
-        <button type="button" className="plain" onClick={onClose}>Cancel</button>
-        <button type="button" className="at-end" onClick={() => void save(window.tracker.showReminder())}>Show it now</button>
-      </div>
-    </form>
+    </PanelForm>
   );
 }

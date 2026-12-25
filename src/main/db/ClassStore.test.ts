@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { exampleClasses } from '../../shared/exampleClasses.ts';
+import { exampleClasses } from '../../testing/exampleClasses.ts';
 import { ClassStore } from './ClassStore.ts';
 import { openDatabase } from './openDatabase.ts';
 

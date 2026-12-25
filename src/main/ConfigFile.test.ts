@@ -1,14 +1,12 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
+import { tempFolder } from '../testing/tempFolder.ts';
 import { ConfigFile } from './ConfigFile.ts';
 
 test('settings are kept, and a file that can’t be read is left alone', (t) => {
-  const root = mkdtempSync(path.join(tmpdir(), 'corgi-'));
-  t.after(() => rmSync(root, { recursive: true }));
-  const file = path.join(root, 'config.json');
+  const file = path.join(tempFolder(t), 'config.json');
   assert.deepEqual(new ConfigFile(file).read(), {});
 
   writeFileSync(file, '{ "other": 1 }');

@@ -98,13 +98,13 @@ main { flex: 1; min-width: 0; overflow: auto; }
 
 table { width: 100%; border-collapse: collapse; }
 th { text-align: left; }
+th[scope="col"] { color: var(--muted); font-size: 12px; font-weight: 500; }
 .practice { display: grid; gap: 10px; }
 /* Every day is as wide as the next, whatever is in it. */
 .practice table { table-layout: fixed; }
 .practice th:first-child { width: 22%; }
 .practice th, .practice td { padding: 8px 8px 8px 0; vertical-align: top; }
 .practice tbody th, .practice tbody td { border-top: 1px solid var(--border); }
-.practice th[scope="col"] { color: var(--muted); font-size: 12px; font-weight: 500; }
 .practice th.today { color: var(--accent); }
 .practice th small, .practice td small { display: block; min-height: 1.45em; }
 .practice .minutes, .practice .tick { display: flex; align-items: center; gap: 4px; height: 36px; color: var(--muted); font-size: 12px; }
@@ -127,7 +127,6 @@ th { text-align: left; }
 .lessons table:first-child .day:first-child > * { border-top: 0; }
 .day .date { font-size: 15px; }
 .day.today .date { color: var(--accent); }
-.day th[scope="col"] { color: var(--muted); font-size: 12px; font-weight: 500; }
 .lesson { cursor: pointer; }
 .lesson td { padding: 8px 8px 8px 0; border-top: 1px solid var(--border); }
 /* As narrow as the longest time, with every time right beside its class. */

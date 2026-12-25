@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import type { Week } from '../../../shared/week';
+import { PanelForm } from '../../panel/PanelForm';
+import { SidePanel } from '../../panel/SidePanel';
 import type { Save } from '../../save';
 
 interface Props {
@@ -13,27 +15,15 @@ export function AddHolidayPanel({ week, save, onClose }: Props) {
   const [name, setName] = useState('');
   const [from, setFrom] = useState(week.monday);
   const [to, setTo] = useState(week.sunday);
-  const [saving, setSaving] = useState(false);
   const valid = from !== '' && to !== '' && from <= to;
 
-  const add = async () => {
-    setSaving(true);
-    if (await save(window.tracker.addHoliday({ name, from, to }))) onClose();
-    else setSaving(false);
-  };
-
   return (
-    <aside aria-label="Add holiday">
-      <header>
-        <div><h2>Add holiday</h2></div>
-        <button className="plain" aria-label="Close" onClick={onClose}>✕</button>
-      </header>
-      <form
-        className="fields"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void add();
-        }}
+    <SidePanel title="Add holiday" onClose={onClose}>
+      <PanelForm
+        action="Add holiday"
+        disabled={!valid}
+        onSave={() => save(window.tracker.addHoliday({ name, from, to }))}
+        onCancel={onClose}
       >
         <label>Name<input autoFocus placeholder="Holiday" value={name} onChange={(event) => setName(event.target.value)} /></label>
         <div className="pair">
@@ -41,11 +31,7 @@ export function AddHolidayPanel({ week, save, onClose }: Props) {
           <label>Last day<input type="date" min={from} value={to} onChange={(event) => setTo(event.target.value)} /></label>
         </div>
         <p className="muted">No classes on these days. Daily practice still counts.</p>
-        <div className="actions">
-          <button className="primary" disabled={saving || !valid}>Add holiday</button>
-          <button type="button" className="plain" onClick={onClose}>Cancel</button>
-        </div>
-      </form>
-    </aside>
+      </PanelForm>
+    </SidePanel>
   );
 }
