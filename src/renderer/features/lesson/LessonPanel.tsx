@@ -1,11 +1,10 @@
 import { formatClassTime } from '../../../shared/formatClassTime';
 import { formatDay } from '../../../shared/formatDay';
 import type { Lesson } from '../../../shared/lesson';
-import { uploadLabel } from '../../../shared/uploadLabel';
+import { partLabel } from '../../../shared/partLabel';
 import type { Save } from '../../save';
 import { FileSection } from './FileSection';
-import { JournalField } from './JournalField';
-import { LinkForm } from './LinkForm';
+import { PartFields } from './PartFields';
 import { RevisionSection } from './RevisionSection';
 import { StatusBadge } from './StatusBadge';
 
@@ -44,26 +43,24 @@ export function LessonPanel({ lesson, today, save, onEditClass, onClose }: Props
 
       {upload && (
         <section>
-          <h3>{uploadLabel[upload]}</h3>
-          <FileSection lesson={lesson} kind={upload} addLabel="Add file" save={save} />
-          <LinkForm lesson={lesson} kind={upload} save={save} />
+          <h3>{partLabel(upload)}</h3>
+          <PartFields lesson={lesson} part={upload} save={save} />
         </section>
       )}
 
       {/* What was saved before a class stopped needing it still shows. */}
       {(weeklyClass.journal || progress.journaled) && (
         <section>
-          <h3>Journal</h3>
-          <JournalField lesson={lesson} save={save} />
-          <FileSection lesson={lesson} kind="journal" addLabel="Add photo or PDF" save={save} />
+          <h3>{partLabel('journal')}</h3>
+          <PartFields lesson={lesson} part="journal" save={save} />
         </section>
       )}
 
       {(weeklyClass.revise || revisedOn.length > 0) && <RevisionSection lesson={lesson} today={today} save={save} />}
 
       <section>
-        <h3>Other files</h3>
-        <FileSection lesson={lesson} kind="other" addLabel="Add file" save={save} />
+        <h3>{partLabel('other')}</h3>
+        <FileSection lesson={lesson} part="other" save={save} />
       </section>
     </aside>
   );

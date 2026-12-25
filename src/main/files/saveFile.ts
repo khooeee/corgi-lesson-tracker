@@ -2,8 +2,9 @@ import { constants, renameSync } from 'node:fs';
 import { copyFile, mkdir, rm } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
-import type { FileKind, LessonRef } from '../../shared/lesson.ts';
+import type { LessonPart, LessonRef } from '../../shared/lesson.ts';
 import type { LessonStore } from '../db/LessonStore.ts';
+import { checkPart } from '../lessons/checkPart.ts';
 import { freePath } from './freePath.ts';
 
 /**
@@ -14,7 +15,7 @@ export async function saveFile(
   root: string,
   store: LessonStore,
   lesson: LessonRef,
-  kind: FileKind,
+  part: LessonPart,
   source: string,
 ): Promise<void> {
   const dir = path.join(root, 'files', lesson.classId, lesson.date);
@@ -22,9 +23,11 @@ export async function saveFile(
   await mkdir(dir, { recursive: true });
   try {
     await copyFile(source, partial, constants.COPYFILE_FICLONE);
+    // A big file takes a while to copy, and its revised day may have been removed since.
+    checkPart(store, lesson, part);
     const target = freePath(dir, path.basename(source));
     renameSync(partial, target);
-    store.addFile(lesson, kind, path.basename(target), path.relative(root, target));
+    store.addFile(lesson, part, path.basename(target), path.relative(root, target));
   } finally {
     await rm(partial, { force: true });
   }

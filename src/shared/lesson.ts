@@ -1,4 +1,4 @@
-import type { WeeklyClass } from './weeklyClass.ts';
+import type { ClassUpload, WeeklyClass } from './weeklyClass.ts';
 
 /** One class on one day. */
 export interface LessonRef {
@@ -6,12 +6,16 @@ export interface LessonRef {
   date: string;
 }
 
-export type FileKind = 'journal' | 'recording' | 'summary' | 'other';
+/** A day he revised a lesson, as `YYYY-MM-DD`. */
+export type RevisedDay = `${number}-${number}-${number}`;
 
-/** A file or a link that was added to a lesson. */
+/** A part of a lesson that things are added to. Each day he revised is a part of its own, named by that day. */
+export type LessonPart = ClassUpload | 'journal' | 'other' | RevisedDay;
+
+/** A file or a link that was added to a part of a lesson. */
 export interface LessonFile {
   id: number;
-  kind: FileKind;
+  part: LessonPart;
   name: string;
   /** Where a link goes. A file has none. */
   url?: string;
@@ -21,9 +25,10 @@ export type Skip = { by: 'lesson' } | { by: 'holiday'; name: string };
 
 /** What was saved for a lesson. */
 export interface LessonRecord {
-  journal: string;
+  /** What was typed for each part that has any. */
+  notes: Partial<Record<LessonPart, string>>;
   /** Days he revised, earliest first. */
-  revisedOn: string[];
+  revisedOn: RevisedDay[];
   files: LessonFile[];
   skip: Skip | null;
 }

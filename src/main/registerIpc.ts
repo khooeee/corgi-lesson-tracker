@@ -1,33 +1,24 @@
 import { ipcMain } from 'electron';
 import { isDate } from '../shared/isDate.ts';
-import type { LessonRef } from '../shared/lesson.ts';
+import type { LessonPart, LessonRef } from '../shared/lesson.ts';
 import { localDate } from '../shared/localDate.ts';
 import { mondayOf } from '../shared/mondayOf.ts';
 import type { Holiday } from '../shared/week.ts';
 import type { Stores } from './db/Stores.ts';
 import { checkLesson } from './lessons/checkLesson.ts';
+import { checkPart } from './lessons/checkPart.ts';
 import { readWeek } from './lessons/readWeek.ts';
 
-/** Answers the window's requests, except the ones about files and the timetable. */
+/** Answers the window's requests, except the ones about files, revising and the timetable. */
 export function registerIpc(stores: Stores): void {
   const today = () => localDate(new Date());
 
   ipcMain.handle('week:get', (_event, monday: string | null) => readWeek(stores, mondayOf(monday ?? today()), today()));
 
-  ipcMain.handle('journal:save', (_event, lesson: LessonRef, text: string) => {
+  ipcMain.handle('notes:save', (_event, lesson: LessonRef, part: LessonPart, text: string) => {
     checkLesson(stores.classes.all(), lesson);
-    stores.lessons.saveJournal(lesson, text);
-  });
-
-  ipcMain.handle('revision:add', (_event, lesson: LessonRef, date: string) => {
-    checkLesson(stores.classes.all(), lesson);
-    if (!isDate(date) || date <= lesson.date) throw new Error('Pick a day after the class.');
-    if (date > today()) throw new Error('That day hasn’t happened yet.');
-    stores.lessons.addRevision(lesson, date);
-  });
-
-  ipcMain.handle('revision:remove', (_event, lesson: LessonRef, date: string) => {
-    stores.lessons.removeRevision(lesson, date);
+    checkPart(stores.lessons, lesson, part);
+    stores.lessons.saveNotes(lesson, part, text);
   });
 
   ipcMain.handle('lesson:skip', (_event, lesson: LessonRef, skipped: boolean) => {

@@ -7,6 +7,7 @@ import { openDatabase } from './main/db/openDatabase.ts';
 import { Stores } from './main/db/Stores.ts';
 import { registerFileIpc } from './main/files/registerFileIpc.ts';
 import { dataRoot } from './main/paths.ts';
+import { registerRevisionIpc } from './main/lessons/registerRevisionIpc.ts';
 import { registerIpc } from './main/registerIpc.ts';
 import { startReminders } from './main/reminder/startReminders.ts';
 import { showWindow } from './main/showWindow.ts';
@@ -20,6 +21,7 @@ function start(): void {
   registerIpc(stores);
   registerClassIpc(stores);
   registerFileIpc(root, stores);
+  registerRevisionIpc(root, stores);
   createWindow();
   startReminders(stores);
   app.on('second-instance', showWindow);

@@ -1,8 +1,7 @@
 import { addDays } from './addDays.ts';
+import { count } from './count.ts';
 import type { Lesson } from './lesson.ts';
 import { revisionsNeeded } from './revisionsNeeded.ts';
-
-const count = (total: number, one: string, many: string) => `${total} ${total === 1 ? one : many}`;
 
 /** What the evening reminder says, or null when nothing is waiting. */
 export function reminderText(lessons: Lesson[], pianoMinutes: number | null, today: string): string | null {
@@ -11,7 +10,7 @@ export function reminderText(lessons: Lesson[], pianoMinutes: number | null, tod
   // Each revision needs its own day, so these run out of days unless he revises tonight.
   const toRevise = open.filter((lesson) => {
     const missing = revisionsNeeded - lesson.revisedOn.length;
-    if (!lesson.weeklyClass.revise || missing <= 0 || today <= lesson.date || lesson.revisedOn.includes(today)) return false;
+    if (!lesson.weeklyClass.revise || missing <= 0 || today <= lesson.date || lesson.revisedOn.some((day) => day === today)) return false;
     return addDays(today, missing - 1) >= lesson.dueBy;
   });
   const toUpload = lessons.filter(

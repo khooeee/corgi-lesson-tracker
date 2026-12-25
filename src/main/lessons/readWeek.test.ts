@@ -20,13 +20,13 @@ function newStores(): Stores {
 
 test('what is saved for a lesson comes back with its week', () => {
   const stores = newStores();
-  stores.lessons.saveJournal(drums, 'Paradiddles');
+  stores.lessons.saveNotes(drums, 'journal', 'Paradiddles');
   stores.lessons.addRevision(drums, '2030-01-11');
   stores.lessons.addRevision(drums, '2030-01-10');
   stores.lessons.addRevision(drums, '2030-01-10');
   stores.lessons.addFile(drums, 'summary', 'class.pdf', 'files/class.pdf');
   const [lesson] = find(readWeek(stores, '2030-01-07', '2030-01-11').lessons);
-  assert.equal(lesson.journal, 'Paradiddles');
+  assert.equal(lesson.notes.journal, 'Paradiddles');
   assert.deepEqual(lesson.revisedOn, ['2030-01-10', '2030-01-11']);
   assert.equal(lesson.progress.state, 'done');
 });
@@ -41,7 +41,7 @@ test('last week’s lessons stay due until their next class, on the current week
 test('a lesson that only misses its upload is still due, until it is uploaded', () => {
   const stores = newStores();
   const stillDue = () => find(readWeek(stores, '2030-01-14', '2030-01-15').stillDue).length;
-  stores.lessons.saveJournal(drums, 'Paradiddles');
+  stores.lessons.saveNotes(drums, 'journal', 'Paradiddles');
   stores.lessons.addRevision(drums, '2030-01-10');
   stores.lessons.addRevision(drums, '2030-01-11');
   assert.equal(stillDue(), 1);

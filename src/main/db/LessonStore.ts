@@ -1,7 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
-import type { FileKind, LessonFile, LessonRecord, LessonRef } from '../../shared/lesson.ts';
+import type { LessonFile, LessonPart, LessonRecord, LessonRef, RevisedDay } from '../../shared/lesson.ts';
 import { lessonKey } from '../../shared/lessonKey.ts';
-import type { ClassUpload } from '../../shared/weeklyClass.ts';
 
 type Row = { class_id: string; lesson_date: string };
 
@@ -20,17 +19,17 @@ export class LessonStore {
       const found = this.#db.prepare(query).all(from, to) as unknown as (Row & T)[];
       return Map.groupBy(found, (row) => lessonKey({ classId: row.class_id, date: row.lesson_date }));
     };
-    const journals = rows<{ text: string }>(', text', 'journals');
-    const revisions = rows<{ revised_on: string }>(', revised_on', 'revisions', 'revised_on');
-    const files = rows<Omit<LessonFile, 'url'> & { url: string | null }>(', id, kind, name, url', 'files', 'id');
+    const notes = rows<{ part: LessonPart; text: string }>(', part, text', 'notes');
+    const revisions = rows<{ revised_on: RevisedDay }>(', revised_on', 'revisions', 'revised_on');
+    const files = rows<Omit<LessonFile, 'url'> & { url: string | null }>(', id, part, name, url', 'files', 'id');
     const skips = rows('', 'skips');
 
     return (lesson) => {
       const key = lessonKey(lesson);
       return {
-        journal: journals.get(key)?.[0]?.text ?? '',
+        notes: Object.fromEntries((notes.get(key) ?? []).map(({ part, text }) => [part, text])),
         revisedOn: (revisions.get(key) ?? []).map((row) => row.revised_on),
-        files: (files.get(key) ?? []).map(({ id, kind, name, url }) => ({ id, kind, name, url: url ?? undefined })),
+        files: (files.get(key) ?? []).map(({ id, part, name, url }) => ({ id, part, name, url: url ?? undefined })),
         skipped: skips.has(key),
       };
     };
@@ -40,7 +39,7 @@ export class LessonStore {
   daysWithWork(classId: string): string[] {
     return this.#db
       .prepare(
-        `SELECT lesson_date FROM journals WHERE class_id = :id
+        `SELECT lesson_date FROM notes WHERE class_id = :id
          UNION SELECT lesson_date FROM revisions WHERE class_id = :id
          UNION SELECT lesson_date FROM files WHERE class_id = :id ORDER BY lesson_date`,
       )
@@ -48,29 +47,37 @@ export class LessonStore {
       .map((row) => String(row.lesson_date));
   }
 
-  saveJournal({ classId, date }: LessonRef, text: string): void {
+  saveNotes({ classId, date }: LessonRef, part: LessonPart, text: string): void {
     if (text.trim() === '') {
-      this.#db.prepare('DELETE FROM journals WHERE class_id = ? AND lesson_date = ?').run(classId, date);
+      this.#db.prepare('DELETE FROM notes WHERE class_id = ? AND lesson_date = ? AND part = ?').run(classId, date, part);
       return;
     }
     this.#db
       .prepare(
-        `INSERT INTO journals (class_id, lesson_date, text) VALUES (?, ?, ?)
+        `INSERT INTO notes (class_id, lesson_date, part, text) VALUES (?, ?, ?, ?)
          ON CONFLICT DO UPDATE SET text = excluded.text`,
       )
-      .run(classId, date, text);
+      .run(classId, date, part, text);
   }
 
-  addRevision({ classId, date }: LessonRef, revisedOn: string): void {
+  isRevised({ classId, date }: LessonRef, day: RevisedDay): boolean {
+    const query = 'SELECT 1 FROM revisions WHERE class_id = ? AND lesson_date = ? AND revised_on = ?';
+    return this.#db.prepare(query).get(classId, date, day) !== undefined;
+  }
+
+  addRevision({ classId, date }: LessonRef, day: RevisedDay): void {
     this.#db
       .prepare('INSERT INTO revisions (class_id, lesson_date, revised_on) VALUES (?, ?, ?) ON CONFLICT DO NOTHING')
-      .run(classId, date, revisedOn);
+      .run(classId, date, day);
   }
 
-  removeRevision({ classId, date }: LessonRef, revisedOn: string): void {
-    this.#db
-      .prepare('DELETE FROM revisions WHERE class_id = ? AND lesson_date = ? AND revised_on = ?')
-      .run(classId, date, revisedOn);
+  /** Forgets the day and everything added to it. The app's copies of its files are left for the caller. */
+  removeRevision({ classId, date }: LessonRef, day: RevisedDay): void {
+    for (const [table, column] of [['notes', 'part'], ['files', 'part'], ['revisions', 'revised_on']]) {
+      this.#db
+        .prepare(`DELETE FROM ${table} WHERE class_id = ? AND lesson_date = ? AND ${column} = ?`)
+        .run(classId, date, day);
+    }
   }
 
   setSkipped({ classId, date }: LessonRef, skipped: boolean): void {
@@ -81,17 +88,25 @@ export class LessonStore {
   }
 
   /** `path` is relative to the data folder, so the folder can move. */
-  addFile({ classId, date }: LessonRef, kind: FileKind, name: string, path: string): void {
+  addFile({ classId, date }: LessonRef, part: LessonPart, name: string, path: string): void {
     this.#db
-      .prepare('INSERT INTO files (class_id, lesson_date, kind, name, path) VALUES (?, ?, ?, ?, ?)')
-      .run(classId, date, kind, name, path);
+      .prepare('INSERT INTO files (class_id, lesson_date, part, name, path) VALUES (?, ?, ?, ?, ?)')
+      .run(classId, date, part, name, path);
+  }
+
+  /** Where the files of one part of a lesson are. Its links have no place in the data folder. */
+  filePaths({ classId, date }: LessonRef, part: LessonPart): string[] {
+    return this.#db
+      .prepare('SELECT path FROM files WHERE class_id = ? AND lesson_date = ? AND part = ? AND path IS NOT NULL')
+      .all(classId, date, part)
+      .map((row) => String(row.path));
   }
 
   /** `url` is a full web address. The link shows as that address, without its `https://`. */
-  addLink({ classId, date }: LessonRef, kind: ClassUpload, url: string): void {
+  addLink({ classId, date }: LessonRef, part: LessonPart, url: string): void {
     this.#db
-      .prepare('INSERT INTO files (class_id, lesson_date, kind, name, url) VALUES (?, ?, ?, ?, ?)')
-      .run(classId, date, kind, url.replace(/^https?:\/\//, ''), url);
+      .prepare('INSERT INTO files (class_id, lesson_date, part, name, url) VALUES (?, ?, ?, ?, ?)')
+      .run(classId, date, part, url.replace(/^https?:\/\//, ''), url);
   }
 
   /** A file has a `path`, and a link has a `url`. */
