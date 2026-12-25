@@ -126,3 +126,4 @@ aside section > button, aside > button { justify-self: start; }
 .link-form { display: flex; gap: 8px; }
 .link-form input { flex: 1; min-width: 0; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions .at-end { margin-left: auto; }

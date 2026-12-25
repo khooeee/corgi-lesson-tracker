@@ -39,7 +39,7 @@ export function LessonPanel({ lesson, today, save, onEditClass, onClose }: Props
             {skip ? 'Don’t skip this class' : 'Skip this class'}
           </button>
         )}
-        <button onClick={onEditClass}>Edit class</button>
+        <button className="at-end" onClick={onEditClass}>Edit class</button>
       </div>
 
       {upload && (
