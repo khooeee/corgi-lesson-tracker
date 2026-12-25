@@ -9,30 +9,20 @@ import type { WeeklyClass } from './weeklyClass.ts';
 /** What the reminder says about one chess lesson from January 11, due by January 17. */
 const about = (record: Partial<LessonRecord>, today: string, needs: Partial<WeeklyClass> = {}) => {
   const saved = { notes: { journal: 'Openings' }, revisedOn: [], files: [], skip: null, ...record };
-  return reminderText([buildLesson({ ...exampleClasses.chess, ...needs }, '2030-01-11', saved, today)], [], today);
+  return reminderText([buildLesson({ ...exampleClasses.chess, ...needs }, '2030-01-11', saved, today)], []);
 };
 
 test('says nothing when nothing is waiting', () => {
-  assert.equal(reminderText([], [], '2030-01-11'), null);
+  assert.equal(reminderText([], []), null);
 });
 
 test('names each practice that is still empty', () => {
-  assert.equal(reminderText([], ['Piano'], '2030-12-25'), 'Enter today’s Piano.');
-  assert.equal(reminderText([], ['Piano', 'Reading'], '2030-12-25'), 'Enter today’s Piano and Reading.');
+  assert.equal(reminderText([], ['Piano']), 'Enter today’s Piano.');
+  assert.equal(reminderText([], ['Piano', 'Reading']), 'Enter today’s Piano and Reading.');
 });
 
-test('asks for revising only once waiting another day would be too late', () => {
-  assert.equal(about({}, '2030-01-15'), null);
-  assert.match(about({}, '2030-01-16') ?? '', /revising tonight/);
-  assert.equal(about({ revisedOn: ['2030-01-16'] }, '2030-01-16'), null);
-  assert.match(about({ revisedOn: ['2030-01-16'] }, '2030-01-17') ?? '', /revising tonight/);
-});
-
-test('asks for revising earlier for a class that needs more days of it', () => {
-  assert.equal(about({}, '2030-01-14', { revisions: 3 }), null);
-  assert.match(about({}, '2030-01-15', { revisions: 3 }) ?? '', /revising tonight/);
-  assert.match(about({}, '2030-01-13', { revisions: 5 }) ?? '', /revising tonight/);
-  assert.equal(about({ revisedOn: ['2030-01-12'] }, '2030-01-17', { revisions: 1 }), null);
+test('never asks for revising, which has no deadline', () => {
+  for (const today of ['2030-01-12', '2030-01-17', '2030-01-18']) assert.equal(about({}, today), null);
 });
 
 test('ignores skipped lessons', () => {
@@ -41,7 +31,6 @@ test('ignores skipped lessons', () => {
 
 test('asks only for what a class needs', () => {
   const lastDay = '2030-01-17';
-  assert.doesNotMatch(about({ notes: {} }, lastDay, { journal: false }) ?? '', /journaled/);
-  assert.doesNotMatch(about({ notes: {} }, lastDay, { revisions: 0 }) ?? '', /revising/);
-  assert.equal(about({ notes: {} }, lastDay, { journal: false, revisions: 0 }), null);
+  assert.equal(about({ notes: {} }, lastDay, { journal: false }), null);
+  assert.match(about({ notes: {} }, lastDay, { revisions: 0 }) ?? '', /journaled/);
 });

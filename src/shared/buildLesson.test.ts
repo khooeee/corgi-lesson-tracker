@@ -44,6 +44,15 @@ test('a lesson turns late once its next class comes round', () => {
   assert.equal(progress('chess', '2030-01-11', {}, '2030-01-18').state, 'late');
 });
 
+test('revising has no deadline, so a lesson that only needs revising never turns late', () => {
+  const state = (id: 'chess' | 'drums', record: Partial<LessonRecord>) => progress(id, '2030-01-09', record, '2030-03-01').state;
+  const notes = { journal: 'Openings' };
+  assert.equal(state('chess', { notes }), 'open');
+  assert.equal(state('chess', { notes, revisedOn: ['2030-02-27', '2030-02-28'] }), 'done');
+  assert.equal(state('drums', { notes }), 'late');
+  assert.equal(state('drums', { notes: { ...notes, content: 'Rolls' } }), 'open');
+});
+
 test('an upload is missing from the day of the class', () => {
   assert.equal(progress('drums', '2030-01-09', {}, '2030-01-08').upload, 'later');
   assert.equal(progress('drums', '2030-01-09', {}, '2030-01-09').upload, 'missing');

@@ -17,12 +17,15 @@ export function buildLesson(weeklyClass: WeeklyClass, date: string, record: Less
     else upload = today < date ? 'later' : 'missing';
   }
 
+  // Revising has no deadline, so only these can make a lesson late.
+  const dueDone = (journaled || !journal) && (upload === 'none' || upload === 'done');
+
   let state: LessonProgress['state'] = 'open';
   if (record.skip) state = 'skipped';
   else if (!journal && !revisions && !needed) state = 'none';
-  else if ((journaled || !journal) && revised && (upload === 'none' || upload === 'done')) state = 'done';
+  else if (dueDone && revised) state = 'done';
   else if (today < date) state = 'upcoming';
-  else if (today > dueBy) state = 'late';
+  else if (!dueDone && today > dueBy) state = 'late';
 
   return { ...record, classId: weeklyClass.id, date, weeklyClass, dueBy, progress: { journaled, revised, upload, state } };
 }

@@ -44,7 +44,7 @@ export interface LessonProgress {
 
 export interface Lesson extends LessonRef, LessonRecord {
   weeklyClass: WeeklyClass;
-  /** The last day before the next class. Work after it still counts, but as late. */
+  /** The last day before the next class. A missing journal or upload makes the lesson late after it. Revising never does. */
   dueBy: string;
   progress: LessonProgress;
 }

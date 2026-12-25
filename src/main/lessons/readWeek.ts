@@ -20,7 +20,7 @@ export function readWeek(stores: Stores, monday: string, today: string): Week {
     stillDue:
       monday === mondayOf(today)
         ? readLessons(stores, addDays(monday, -7), addDays(monday, -1), today).filter(
-            ({ progress }) => progress.state === 'open',
+            ({ progress, dueBy }) => progress.state === 'open' && today <= dueBy,
           )
         : [],
     unfinishedWeeks: readUnfinishedWeeks(stores, monday, today),
