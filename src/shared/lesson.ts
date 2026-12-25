@@ -10,7 +10,7 @@ export interface LessonRef {
 export type RevisedDay = `${number}-${number}-${number}`;
 
 /** A part of a lesson that things are added to. Each day he revised is a part of its own, named by that day. */
-export type LessonPart = ClassUpload | 'journal' | 'other' | RevisedDay;
+export type LessonPart = ClassUpload | 'journal' | RevisedDay;
 
 /** A file or a link that was added to a part of a lesson. */
 export interface LessonFile {
