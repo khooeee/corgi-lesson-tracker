@@ -82,9 +82,10 @@ main { flex: 1; min-width: 0; overflow: auto; }
 
 table { width: 100%; border-collapse: collapse; }
 th { text-align: left; }
-thead th { padding-bottom: 6px; color: var(--muted); font-size: 12px; font-weight: 500; }
-thead th:first-child { color: var(--text); font-size: 15px; font-weight: 700; }
+h2 + table { margin-top: 8px; }
 .day th { padding: 12px 0 4px; color: var(--muted); font-size: 12px; }
+.day:first-child th { padding-top: 0; }
+.day th[scope="col"] { font-weight: 500; }
 .lesson { cursor: pointer; }
 .lesson td { padding: 8px 8px 8px 0; border-top: 1px solid var(--border); }
 /* As narrow as the longest time, with every time right beside its class. */

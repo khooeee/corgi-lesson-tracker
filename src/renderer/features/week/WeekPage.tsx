@@ -30,7 +30,7 @@ export function WeekPage({ week, selectedKey, onSelect, onShowWeek, save }: Prop
       <HolidayList holidays={week.holidays} save={save} />
       {week.stillDue.length > 0 && <LessonTable title="Still due from last week" lessons={week.stillDue} {...table} />}
       {week.lessons.length > 0 ? (
-        <LessonTable title="Classes" lessons={week.lessons} {...table} />
+        <LessonTable lessons={week.lessons} {...table} />
       ) : (
         <EmptyWeek week={week} />
       )}
