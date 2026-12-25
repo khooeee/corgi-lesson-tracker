@@ -1,5 +1,6 @@
 import { formatClassTime } from '../../../shared/formatClassTime';
 import type { Lesson } from '../../../shared/lesson';
+import { SubjectSticker } from '../../storybook/SubjectSticker';
 import { SectionStatus } from '../lesson/SectionStatus';
 import { StatusBadge } from '../lesson/StatusBadge';
 
@@ -16,8 +17,13 @@ export function LessonRow({ lesson, selected, onSelect }: Props) {
     <tr className={`lesson ${progress.state} ${selected ? 'selected' : ''}`} onClick={onSelect}>
       <td className="time">{formatClassTime(weeklyClass) || '–'}</td>
       <td className="class">
-        <button className="link" aria-pressed={selected}>{weeklyClass.name}</button>
-        {weeklyClass.program && <small>{weeklyClass.program}</small>}
+        <div className="subject">
+          <SubjectSticker name={weeklyClass.name} />
+          <div>
+            <button className="link" aria-pressed={selected}>{weeklyClass.name}</button>
+            {weeklyClass.program && <small>{weeklyClass.program}</small>}
+          </div>
+        </div>
       </td>
       <td><SectionStatus lesson={lesson} section="content" /></td>
       <td><SectionStatus lesson={lesson} section="journal" /></td>

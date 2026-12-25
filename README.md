@@ -26,6 +26,7 @@ To build the app yourself, run `npm run package` and copy it from `out/`, or `np
 
 ## Use
 
+- **The corgi’s walk** shows how many of this week’s classes are done. The corgi heads home as you finish classes and naps when they’re all done. Skipped classes and classes that need no work don’t count. The scenery follows your Mac’s appearance and respects Reduce Motion.
 - **Classes**: click one to add its lesson content, the journal, and the days it was revised. Each class needs its own number of different days, any time after the class. A class is late when its journal or lesson content is still missing by its next class. Revising has no deadline.
 - **Still due from last week**: unfinished classes stay on the current week until their next class.
 - **Unfinished weeks**, above the classes, has a button for each earlier week with classes that are late or to do. Click one to go there. On a later week, this week is listed too. A week drops off once its classes are done or skipped.

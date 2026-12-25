@@ -1,0 +1,134 @@
+.week-header {
+  position: relative;
+  margin-inline: calc(-1 * var(--gutter));
+  height: clamp(152px, 20cqi, 276px);
+  background: url(./art/meadow.webp) center/100% 100%;
+}
+@media (prefers-color-scheme: dark) {
+  .week-header { background-image: url(./art/moonlight.webp); }
+}
+
+.week-tools {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: clamp(8px, 1cqi, 14px) var(--gutter) 0;
+}
+.week-tools > button {
+  background: var(--panel) var(--paper);
+  box-shadow: 0 2px 0 var(--border), 0 3px 6px #30140025;
+  border-width: 1.5px;
+  min-width: 38px;
+  height: clamp(32px, 3.4cqi, 44px);
+  font: 550 clamp(15px, 1.65cqi, 21px)/1 var(--display);
+}
+.week-tools > button:nth-child(-n+2) {
+  font: 700 26px/1 var(--body);
+  padding: 0 11px 4px;
+}
+.email-button::before {
+  content: '';
+  display: inline-block;
+  vertical-align: -.02em;
+  width: .94em;
+  height: .62em;
+  margin-right: .36em;
+  border: .1em solid currentColor;
+  border-radius: .18em;
+  background: linear-gradient(34deg, transparent 44%, currentColor 45% 56%, transparent 57%) left top/51% 75%,
+              linear-gradient(-34deg, transparent 44%, currentColor 45% 56%, transparent 57%) right top/51% 75%;
+  background-repeat: no-repeat;
+}
+.week-tools h1 {
+  display: flex;
+  gap: .32em;
+  margin-left: .26em;
+  font: 680 clamp(23px, 3.65cqi, 52px)/1 var(--display);
+  text-shadow: 0 1px 0 var(--bg), 0 0 6px var(--bg), 0 0 14px var(--bg);
+}
+.week-tools h1::before, .week-tools h1::after {
+  content: '';
+  width: .63em;
+  background: url(./art/sprig.webp) center/contain no-repeat;
+}
+.week-tools h1::before { transform: scaleX(-1); }
+
+.signpost {
+  position: absolute;
+  left: 2.8%;
+  bottom: 2%;
+  height: 67%;
+  aspect-ratio: 480/387;
+  background: url(./art/sign.webp) center/contain no-repeat;
+  transform: rotate(-4deg);
+  filter: drop-shadow(0 2px 1px #47200230);
+}
+.signpost span {
+  position: absolute;
+  inset: 12% 4% 37%;
+  align-content: center;
+  text-align: center;
+  color: #52290e;
+  font: 600 clamp(13px, 1.75cqi, 24px)/1.05 var(--display);
+}
+
+/* The trail ends at the corgi's heels. Leave room for the sign and the cottage. */
+.lane { position: absolute; inset: 0 32% 9% 23%; pointer-events: none; }
+.lane > .corgi { left: 46%; }
+.trail { position: relative; height: 100%; }
+.trail::before, .trail::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 4% 0;
+  height: 6%;
+  background: #854325;
+  mask: var(--paw) 0 0 / 4.6cqi 100% repeat-x;
+}
+.trail::after { bottom: 10%; left: 2.3cqi; }
+.corgi {
+  position: absolute;
+  bottom: 0;
+  left: 100%;
+  height: 73%;
+  aspect-ratio: 392/324;
+  background: center bottom/contain no-repeat url(./art/trot.webp);
+  filter: drop-shadow(0 3px 1.5px #52260842);
+}
+.corgi.nap { height: 51%; aspect-ratio: 690/354; background-image: url(./art/nap.webp); }
+.corgi.nap::after {
+  content: 'z ᶻ';
+  position: absolute;
+  left: 55%;
+  top: -28%;
+  transform: rotate(-20deg);
+  color: #ffce61;
+  text-shadow: 0 1px 3px #61351e;
+  font: 600 clamp(16px, 2cqi, 28px)/1 var(--display);
+}
+.corgi.read { background-image: url(./art/read.webp); }
+.corgi.on-holiday { background-image: url(./art/holiday.webp); }
+
+@container (width < 760px) {
+  .week-tools { gap: 6px; }
+  .week-tools > button { min-width: 30px; padding-inline: 8px; }
+  .week-tools h1::before, .week-tools h1::after { display: none; }
+  .signpost { height: 62%; left: 1%; }
+  .corgi { height: 67%; }
+  .corgi.nap { height: 45%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .trail { transition: width .84s ease-in-out; }
+  .corgi.walking { animation: trot .21s steps(1) infinite; }
+  .corgi.nap::after { animation: doze 2.2s ease-in-out 2; }
+}
+@keyframes trot {
+  50% { background-image: url(./art/step.webp); }
+}
+@keyframes doze {
+  0% { opacity: 0; translate: -4px 6px; }
+  45% { opacity: 1; }
+  100% { opacity: 0; translate: 5px -6px; }
+}

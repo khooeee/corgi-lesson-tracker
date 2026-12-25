@@ -8,7 +8,7 @@ export function createWindow(): void {
     minWidth: 900,
     minHeight: 600,
     title: 'Corgi Lesson Tracker',
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#17130f' : '#faf6f1',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#091930' : '#fff5df',
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,

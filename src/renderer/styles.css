@@ -1,43 +1,58 @@
+@import '@fontsource-variable/fredoka';
+@import '@fontsource-variable/nunito';
+@import './storybook/landscape.css';
+@import './features/week/timetable.css';
+@import './features/practice/practice.css';
+
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#faf6f1, #17130f);
-  --panel: light-dark(#ffffff, #211b16);
-  --panel-2: light-dark(#f3ebe1, #2c241d);
-  --picked: light-dark(#ffddb8, #4a331c);
-  --border: light-dark(#e3d7c8, #40352b);
-  --text: light-dark(#2b2118, #f3ece4);
-  --muted: light-dark(#75665a, #a8998b);
-  --accent: light-dark(#b4540a, #f2a154);
-  --on-accent: light-dark(#ffffff, #221407);
-  --ok: light-dark(#1c7a4b, #5fcf95);
-  --bad: light-dark(#bf3030, #ff8a80);
+  --bg: light-dark(#fff5df, #091930);
+  --panel: light-dark(#fffaef, #102640);
+  --panel-2: light-dark(#ffe8bb, #1c4358);
+  --today: light-dark(#ffd69c, #634321);
+  --picked: light-dark(#cceae1, #20565d);
+  --border: light-dark(#d29f64, #526580);
+  --rule: light-dark(#e7c9a4, #354d69);
+  --text: light-dark(#49240f, #fff1d5);
+  --muted: light-dark(#775738, #c1cbdd);
+  --accent: light-dark(#9b4209, #ffd16a);
+  --on-accent: light-dark(#fffdf1, #251706);
+  --ok: light-dark(#126459, #87f1cf);
+  --bad: light-dark(#ae301e, #ff9b88);
+  --paper: url(./storybook/art/paper.svg);
+  --paw: url(./storybook/art/paw.svg);
+  --display: 'Fredoka Variable', ui-rounded, sans-serif;
+  --body: 'Nunito Variable', ui-rounded, sans-serif;
 }
 
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
-body { background: var(--bg); color: var(--text); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+body { background: var(--bg) var(--paper); color: var(--text); font: 600 14px/1.4 var(--body); }
 h1, h2, h3, p, ul { margin: 0; padding: 0; }
-h1 { font-size: 20px; }
-h2 { font-size: 15px; }
-h3 { font-size: 13px; }
+h2, h3 { font: 600 18px/1.25 var(--display); }
+h3 { font-size: 16px; }
 ul { list-style: none; }
 small { font-size: 12px; }
-.muted, small { color: var(--muted); font-weight: 400; }
+.muted, small { color: var(--muted); font-weight: 600; }
 .ok { color: var(--ok); }
 .bad { color: var(--bad); }
 .spacer { flex: 1; }
-.loading, .empty { padding: 40px; text-align: center; color: var(--muted); }
+.loading, .empty { padding: 26px; text-align: center; color: var(--muted); font: 500 19px/1.4 var(--display); }
+.empty h2 { margin-bottom: 6px; color: var(--text); font-size: 30px; }
+.empty .actions { justify-content: center; margin-top: 18px; font: 700 16px/1.5 var(--body); }
 
 button {
-  background: var(--panel-2);
+  background: var(--panel-2) var(--paper);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 6px 12px;
   font: inherit;
+  font-weight: 750;
   cursor: pointer;
 }
 button:hover:not(:disabled) { border-color: var(--accent); }
+button:active:not(:disabled) { box-shadow: inset 0 1px 3px #52290e33; }
 button:disabled { opacity: 0.5; cursor: default; }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 button.plain { background: transparent; border-color: transparent; color: var(--muted); padding: 4px 8px; }
@@ -48,7 +63,8 @@ button.address { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 input, textarea, select {
-  background: var(--bg);
+  background: light-dark(#fffdf5, #091930);
+  accent-color: var(--ok);
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -59,22 +75,30 @@ textarea { width: 100%; resize: vertical; }
 
 .app { display: flex; height: 100%; }
 main { flex: 1; min-width: 0; overflow: auto; }
-.week { display: grid; gap: 16px; padding: 20px 24px; }
-.week-header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.week-header h1 { margin: 0 8px; }
+.week {
+  --gutter: clamp(12px, 1.6vw, 24px);
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  max-width: 1500px;
+  margin-inline: auto;
+  padding: 0 var(--gutter) 32px;
+}
 .menu { position-area: bottom span-left; margin: 4px 0 0; padding: 4px; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 6px 20px rgb(0 0 0 / 20%); }
 .menu button { display: block; width: 100%; background: transparent; border-color: transparent; text-align: left; }
 .menu button:hover:not(:disabled), .menu button:focus-visible { background: var(--picked); border-color: transparent; }
 .unfinished-weeks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .unfinished-weeks [aria-current="true"] { border-color: var(--accent); background: var(--picked); }
-.card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.card { background: var(--panel) var(--paper); border: 1px solid var(--border); border-radius: 13px; padding: 14px 16px; }
 .error { display: flex; justify-content: space-between; align-items: center; padding: 8px 24px; background: var(--panel); border-bottom: 1px solid var(--bad); color: var(--bad); }
 
-.holiday { display: flex; align-items: center; gap: 10px; padding: 8px 16px; border: 1px dashed var(--border); border-radius: 12px; }
+.holiday { display: flex; align-items: center; gap: 10px; padding: 5px 12px; border: 1px dashed var(--border); border-radius: 12px; overflow-wrap: anywhere; }
+.holiday::before { content: ''; flex: none; width: 24px; height: 36px; background: url(./storybook/art/sprig.webp) center/contain no-repeat; }
 .fields { display: grid; gap: 12px; }
 .fields .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .fields input, .fields select { width: 100%; min-width: 0; }
-.fields label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }
+.fields label { display: grid; gap: 4px; color: var(--muted); font-size: 13px; }
 
 /* A box beside its label, not above it like the other fields. */
 .fields .check { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: inherit; }
@@ -96,57 +120,12 @@ main { flex: 1; min-width: 0; overflow: auto; }
 /* Looks like a Gmail message, so it stays light in dark mode. */
 .email-preview { overflow: auto; padding: 16px; border: 1px solid var(--border); border-radius: 8px; background: #ffffff; color: #222222; color-scheme: light; font: 13px/1.5 Arial, sans-serif; }
 
-table { width: 100%; border-collapse: collapse; }
-th { text-align: left; }
-th[scope="col"] { color: var(--muted); font-size: 12px; font-weight: 500; }
-.practice { display: grid; gap: 10px; }
-/* Every day is as wide as the next, whatever is in it. */
-.practice table { table-layout: fixed; }
-.practice th:first-child { width: 22%; }
-.practice th, .practice td { padding: 8px 8px 8px 0; vertical-align: top; }
-.practice tbody th, .practice tbody td { border-top: 1px solid var(--border); }
-.practice th.today { color: var(--accent); }
-.practice th small, .practice td small { display: block; min-height: 1.45em; }
-.practice .minutes, .practice .tick { display: flex; align-items: center; gap: 4px; height: 36px; color: var(--muted); font-size: 12px; }
-.practice .minutes input { width: 100%; min-width: 0; font-size: 16px; appearance: textfield; }
-.practice .minutes input::-webkit-inner-spin-button { display: none; }
-.practice .tick input { width: 20px; height: 20px; margin: 0; accent-color: var(--ok); }
-/* Only an empty box shows its placeholder. */
-.practice .today .minutes input:placeholder-shown { border-color: var(--bad); }
-.practice .today .tick input:not(:focus-visible) { outline: 1px solid var(--bad); }
-.practice .done small { color: var(--ok); }
-.practice .missed small { color: var(--bad); }
-.practice .upcoming { opacity: 0.6; }
-
-/* No padding, so the day bars reach both edges of the card. */
-.lessons { padding: 0; overflow: hidden; }
-.lessons h2 { padding: 12px 16px; }
-.lessons td:first-child { padding-left: 16px; }
-.lessons tr > :last-child { padding-right: 16px; }
-.day > * { padding: 8px 8px 8px 0; background: var(--panel-2); border-top: 1px solid var(--border); }
-.lessons table:first-child .day:first-child > * { border-top: 0; }
-.day .date { font-size: 15px; }
-.day.today .date { color: var(--accent); }
-.lesson { cursor: pointer; }
-.lesson td { padding: 8px 8px 8px 0; border-top: 1px solid var(--border); }
-/* As narrow as the longest time, with every time right beside its class. */
-.lesson .time { width: 1%; color: var(--muted); font-size: 11px; text-align: right; white-space: nowrap; }
-.lesson .class { width: 36%; }
-.lesson .class small { margin-left: 8px; }
-/* Clearly orange, so a picked class does not look like a day bar. */
-.lesson:hover td, .lesson.selected td { background: var(--picked); }
-.lesson.skipped button.link { color: var(--muted); }
-
-.badge { display: inline-block; padding: 1px 9px; border: 1px solid var(--border); border-radius: 10px; color: var(--muted); font-size: 12px; white-space: nowrap; }
-.badge.open { border-color: var(--accent); color: var(--accent); }
-.badge.late { border-color: var(--bad); color: var(--bad); }
-.badge.done { border-color: var(--ok); color: var(--ok); }
-
-aside { width: 360px; flex: none; overflow: auto; display: grid; gap: 20px; align-content: start; padding: 20px; background: var(--panel); border-left: 1px solid var(--border); }
+aside { width: 360px; flex: none; overflow: auto; display: grid; gap: 20px; align-content: start; padding: 20px; background: var(--bg) var(--paper); border-left: 1px solid var(--border); }
 aside header { display: flex; align-items: start; gap: 8px; }
-aside header div { flex: 1; }
+aside header div { flex: 1; overflow-wrap: anywhere; }
 /* Larger than the section titles below it. */
-aside header h2 { font-size: 17px; }
+aside header h2 { font-size: 22px; }
+aside header .badge { max-width: 40%; }
 /* No wider than the panel, however long a link in it is. */
 aside, aside section, .section-body { grid-template-columns: minmax(0, 1fr); }
 aside section, .section-body { display: grid; gap: 8px; }
@@ -155,7 +134,7 @@ aside section > button, .section-body > button, aside > button { justify-self: s
 aside .section-card { gap: 0; padding: 0; }
 /* Rounded itself, because hiding the card's overflow would let a short window squash the card. */
 .section-title { border-radius: 11px 11px 0 0; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 8px 12px; background: var(--panel-2); border-bottom: 1px solid var(--border); }
-.section-title h3 { font-size: 15px; }
+.section-title h3 { font: bold 15px Georgia, serif; }
 .section-body { padding: 12px; }
 .items li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 2px 0; }
 .revision-days { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }

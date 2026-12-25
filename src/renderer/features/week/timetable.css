@@ -1,0 +1,113 @@
+/* Stickers sit beside the same names in the class and practice tables. */
+.subject { display: flex; align-items: center; gap: clamp(6px, 1.2cqi, 18px); }
+.subject > div { min-width: 0; overflow-wrap: anywhere; }
+.subject .link { font: 570 clamp(15px, 1.6cqi, 22px)/1.2 var(--display); }
+.subject small { display: block; margin-top: 2px; }
+.sticker {
+  flex: none;
+  width: clamp(30px, 4.6cqi, 64px);
+  height: clamp(26px, 3.4cqi, 48px);
+  object-fit: contain;
+  filter: drop-shadow(0 1px 1px #3b1c0744);
+}
+
+.card.lessons { padding: 0; overflow: hidden; }
+.lessons h2 { padding: 10px 16px; }
+.lessons table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: clamp(14px, 1.42cqi, 19px);
+  line-height: 1.25;
+}
+.lessons :is(td, th) { padding: 6px 8px; text-align: center; }
+.lessons tr + tr > *, .lessons h2 + table .day > * { border-top: 1px solid var(--rule); }
+.day > * {
+  background: var(--panel-2) var(--paper);
+  font: bold clamp(14px, 1.42cqi, 19px)/1.25 Georgia, serif;
+}
+.day th + th { border-left: 1px solid var(--border); }
+.day .date { text-align: left; padding-left: 1.25em; font-size: 1.13em; }
+.day.today > * { background-color: var(--today); }
+.day.today .date { position: relative; padding-left: 3em; }
+.day.today .date::before, .day.today .date::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: .8em;
+  width: 1.5em;
+  height: calc(100% + 5px);
+}
+.day.today .date::before {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  background: #db5f0a var(--paper);
+  outline: 1px dashed #fff4bf;
+  outline-offset: -3px;
+}
+.day.today .date::after {
+  background-color: #fff7dd;
+  mask: var(--paw) center 37%/64% auto no-repeat;
+}
+
+.lesson { cursor: pointer; }
+.lesson td + td { border-left: 1px solid var(--rule); }
+.lesson .time {
+  width: 13%;
+  font-size: .9em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.lesson .class { width: 31%; text-align: left; padding-inline: 1.1em; }
+.lesson td:last-child { width: 16%; }
+.lesson.skipped button.link { color: var(--muted); }
+.lesson:hover td, .lesson.selected td { background: var(--picked) var(--paper); }
+.lesson.selected .time { box-shadow: inset 4px 0 var(--ok); }
+.lesson :is(.ok, .bad), .section-title .ok { font-weight: 800; }
+.lesson.open .bad, .section-title .bad { color: var(--accent); }
+
+.badge {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+  padding: .15em .55em;
+  border: 2px solid;
+  border-radius: .58em .45em .6em .42em;
+  color: var(--muted);
+  font: 580 .95em/1.2 var(--display);
+  text-align: center;
+  transform: rotate(-2deg);
+}
+.badge::before, #daily-practice::before {
+  content: '';
+  display: inline-block;
+  margin-right: .28em;
+  width: 1.07em;
+  height: 1.07em;
+  vertical-align: -.13em;
+  background: currentColor;
+  mask: var(--paw) center/contain no-repeat;
+}
+.badge.open { color: var(--accent); }
+.badge.late { color: var(--bad); }
+.badge.done { color: var(--ok); }
+
+@container (width < 860px) {
+  .lesson .class { width: 28%; padding-inline: 7px; }
+  .lessons :is(td, th) { padding: 7px 5px; }
+  .lesson .time { font-size: 12px; white-space: normal; }
+  .lesson .badge { font-size: 13px; }
+}
+@container (width < 670px) {
+  .day > * { font-size: 12px; }
+  .lessons table { font-size: 13px; }
+  .lesson .sticker, .lesson .badge::before { display: none; }
+  .lesson .time { overflow-wrap: anywhere; }
+  .lesson .class { width: 25%; }
+  .lesson .badge { padding-inline: .25em; font-size: 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sticker { transition: transform .18s ease; }
+  .lesson:hover .sticker, .practice .subject:hover .sticker { transform: rotate(-7deg) translateY(-1px); }
+  .badge { transition: scale .24s cubic-bezier(.2, 2.8, .5, 1); }
+  .badge.done { scale: 1.06; }
+}
