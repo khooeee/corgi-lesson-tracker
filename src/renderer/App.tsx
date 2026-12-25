@@ -6,11 +6,12 @@ import { AddHolidayPanel } from './features/holidays/AddHolidayPanel';
 import { LessonPanel } from './features/lesson/LessonPanel';
 import { AddPracticePanel } from './features/practice/AddPracticePanel';
 import { EditPracticePanel } from './features/practice/EditPracticePanel';
+import { ReminderPanel } from './features/reminder/ReminderPanel';
 import { WeekPage } from './features/week/WeekPage';
 import { useWeek } from './useWeek';
 
 /** What the side panel shows instead of the picked lesson. */
-type Form = 'addClass' | 'editClass' | 'addPractice' | { editPractice: number } | 'addHoliday';
+type Form = 'addClass' | 'editClass' | 'addPractice' | { editPractice: number } | 'addHoliday' | 'reminder';
 
 export function App() {
   const [monday, setMonday] = useState<string | null>(null);
@@ -44,6 +45,7 @@ export function App() {
           onAddPractice={() => setForm('addPractice')}
           onEditPractice={({ id }) => setForm({ editPractice: id })}
           onAddHoliday={() => setForm('addHoliday')}
+          onReminder={() => setForm('reminder')}
           save={save}
         />
       </main>
@@ -61,6 +63,7 @@ export function App() {
       {form === 'addHoliday' && (
         <AddHolidayPanel key={week.monday} week={week} save={save} onClose={() => setForm(null)} />
       )}
+      {form === 'reminder' && <ReminderPanel save={save} onClose={() => setForm(null)} />}
       {form === 'editClass' && selected && (
         <EditClassPanel key={selectedKey} lesson={selected} monday={week.monday} save={save} onClose={() => setForm(null)} />
       )}

@@ -20,6 +20,7 @@ interface Props {
   onAddPractice: () => void;
   onEditPractice: (practice: Practice) => void;
   onAddHoliday: () => void;
+  onReminder: () => void;
   save: Save;
 }
 
@@ -32,6 +33,7 @@ export function WeekPage({
   onAddPractice,
   onEditPractice,
   onAddHoliday,
+  onReminder,
   save,
 }: Props) {
   const [emailing, setEmailing] = useState(false);
@@ -46,6 +48,7 @@ export function WeekPage({
         onAddClass={onAddClass}
         onAddPractice={onAddPractice}
         onAddHoliday={onAddHoliday}
+        onReminder={onReminder}
       />
       <UnfinishedWeeks week={week} onShowWeek={onShowWeek} />
       {emailing && <EmailDialog week={week} onClose={() => setEmailing(false)} />}

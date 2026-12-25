@@ -9,7 +9,7 @@ import { checkLesson } from './lessons/checkLesson.ts';
 import { checkPart } from './lessons/checkPart.ts';
 import { readWeek } from './lessons/readWeek.ts';
 
-/** Answers the window's requests, except the ones about files, revising, the timetable, daily practice and email. */
+/** Answers the window's requests, except the ones about files, revising, the timetable, daily practice, email and the reminder. */
 export function registerIpc(stores: Stores): void {
   const today = () => localDate(new Date());
 

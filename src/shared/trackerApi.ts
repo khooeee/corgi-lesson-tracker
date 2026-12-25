@@ -2,6 +2,7 @@ import type { EmailDraft } from './emailDraft.ts';
 import type { GmailSetup } from './gmailSetup.ts';
 import type { LessonPart, LessonRef, RevisedDay } from './lesson.ts';
 import type { PracticeDetails } from './practice.ts';
+import type { ReminderSetting } from './reminderSetting.ts';
 import type { Holiday, Week } from './week.ts';
 import type { ClassDetails } from './weeklyClass.ts';
 
@@ -41,4 +42,8 @@ export interface TrackerApi {
   saveEmailTo(to: string): Promise<void>;
   /** Saves a draft in Gmail and opens it in the browser. It is never sent from here. */
   composeEmail(draft: EmailDraft): Promise<void>;
+  getReminder(): Promise<ReminderSetting>;
+  saveReminder(setting: ReminderSetting): Promise<void>;
+  /** Shows what the reminder says right now. Today's still comes at its time. */
+  showReminder(): Promise<void>;
 }

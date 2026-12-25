@@ -16,7 +16,7 @@ Electron app for a family's lessons: weekly classes with journaling, revision an
 - `src/main/classes/` — adding, editing and removing classes, and refusing a change that would hide saved work. `src/shared/classProblem.ts` checks a filled-in class.
 - `src/shared/practice.ts`, `src/shared/practiceDay.ts`, `src/main/practices/`, `src/main/db/PracticeStore.ts` — daily practice: the types, whether a day is done or missed, adding, editing, removing and filling in a day, and saving. Each practice tracks minutes or a tick.
 - `src/shared/exampleClasses.ts` — an invented timetable for tests.
-- `src/shared/buildLesson.ts` — the rules: what counts as journaled, revised, uploaded, late and done. A class that needs nothing is only shown. `reminderText.ts` holds the rules for the evening reminder.
+- `src/shared/buildLesson.ts` — the rules: what counts as journaled, revised, uploaded, late and done. A class that needs nothing is only shown. `reminderText.ts` holds what the daily reminder says.
 - `src/shared/hasContent.ts`, `src/shared/partLabel.ts`, `src/shared/contentSummary.ts` — the parts of a lesson: its content (a recording, a summary or both), journal, and each day it was revised, named by that day. Notes, files and links all belong to a part.
 - `src/shared/lesson.ts`, `src/shared/week.ts`, `src/shared/trackerApi.ts` — the types, and the typed `window.tracker` bridge that `src/preload.ts` provides.
 - `src/main.ts`, `src/main/createWindow.ts`, `src/main/showWindow.ts`, `src/main/registerIpc.ts` — Electron entry, window, and IPC handlers.
@@ -25,11 +25,11 @@ Electron app for a family's lessons: weekly classes with journaling, revision an
 - `src/main/db/` — the tables in `schema.ts`, opening the database, and one store per kind of record.
 - `src/main/lessons/` — joins the timetable with what was saved into a week, finds earlier weeks with classes to finish, and adds and removes revised days.
 - `src/main/files/` — copying, opening and removing a lesson's files and links. Both are rows in `files`. `src/shared/webAddress.ts` checks a link.
-- `src/main/reminder/` — the 7pm notification.
+- `src/main/reminder/` — the daily notification: its setting, when it is due, and showing it.
 - `src/main/email/` — making a Gmail draft with `gog`, a command the user installs and signs in with, and opening it. It never sends.
 - `src/renderer/App.tsx`, `useWeek.ts`, `useAutosave.ts` — layout, loading and saving, and fields that save themselves.
-- `src/renderer/MenuButton.tsx` — a ⋯ button and its menu, such as the one above the week with the Add items.
-- `src/renderer/features/` — `week/` (page, class table, and the buttons to unfinished weeks), `lesson/` (side panel, where `SectionCard.tsx` frames each section, `SectionStatus.tsx` is its status, also used in the class table, and `PartFields.tsx` is the notes, files and links of one part), `classes/` (add and edit forms, in the same place), `practice/` (the daily practice table, and its add and edit forms in the side panel's place), `holidays/` (the list, and the add form in the side panel's place), `email/` (the progress of each class, to copy or compose in Gmail, styled inline because a stylesheet doesn't go along). `src/shared/progressItems.ts` says what is done and not done for a lesson.
+- `src/renderer/MenuButton.tsx` — a ⋯ button and its menu, such as the one above the week with the Add items and Reminder.
+- `src/renderer/features/` — `week/` (page, class table, and the buttons to unfinished weeks), `lesson/` (side panel, where `SectionCard.tsx` frames each section, `SectionStatus.tsx` is its status, also used in the class table, and `PartFields.tsx` is the notes, files and links of one part), `classes/` (add and edit forms, in the same place), `practice/` (the daily practice table, and its add and edit forms in the side panel's place), `holidays/` (the list, and the add form in the side panel's place), `reminder/` (the reminder's setting, in the same place), `email/` (the progress of each class, to copy or compose in Gmail, styled inline because a stylesheet doesn't go along). `src/shared/progressItems.ts` says what is done and not done for a lesson.
 
 ## Conventions
 

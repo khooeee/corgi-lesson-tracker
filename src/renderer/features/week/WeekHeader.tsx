@@ -10,9 +10,18 @@ interface Props {
   onAddClass: () => void;
   onAddPractice: () => void;
   onAddHoliday: () => void;
+  onReminder: () => void;
 }
 
-export function WeekHeader({ week, onShowWeek, onEmail, onAddClass, onAddPractice, onAddHoliday }: Props) {
+export function WeekHeader({
+  week,
+  onShowWeek,
+  onEmail,
+  onAddClass,
+  onAddPractice,
+  onAddHoliday,
+  onReminder,
+}: Props) {
   const isCurrent = week.monday <= week.today && week.today <= week.sunday;
   const expected = week.lessons.filter(({ progress }) => progress.state !== 'skipped' && progress.state !== 'none');
   const done = expected.filter(({ progress }) => progress.state === 'done');
@@ -32,6 +41,7 @@ export function WeekHeader({ week, onShowWeek, onEmail, onAddClass, onAddPractic
           { label: 'Add class', onSelect: onAddClass },
           { label: 'Add daily practice', onSelect: onAddPractice },
           { label: 'Add holiday', onSelect: onAddHoliday },
+          { label: 'Reminder', onSelect: onReminder },
         ]}
       />
     </header>

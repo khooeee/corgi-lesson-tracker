@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 
-/** Remembers which evenings were already checked, so reopening the app doesn't remind twice. */
+/** Remembers which days were already checked, so reopening the app doesn't remind twice. */
 export class ReminderStore {
   readonly #db: DatabaseSync;
 
@@ -14,5 +14,10 @@ export class ReminderStore {
 
   markChecked(date: string): void {
     this.#db.prepare('INSERT INTO reminders (date) VALUES (?) ON CONFLICT DO NOTHING').run(date);
+  }
+
+  /** Lets a day be checked again. */
+  forget(date: string): void {
+    this.#db.prepare('DELETE FROM reminders WHERE date = ?').run(date);
   }
 }
