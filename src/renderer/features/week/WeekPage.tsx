@@ -8,6 +8,7 @@ import { HolidayList } from '../holidays/HolidayList';
 import { PracticeTable } from '../practice/PracticeTable';
 import { EmptyWeek } from './EmptyWeek';
 import { LessonTable } from './LessonTable';
+import { UnfinishedWeeks } from './UnfinishedWeeks';
 import { WeekHeader } from './WeekHeader';
 
 interface Props {
@@ -46,6 +47,7 @@ export function WeekPage({
         onAddPractice={onAddPractice}
         onAddHoliday={onAddHoliday}
       />
+      <UnfinishedWeeks week={week} onShowWeek={onShowWeek} />
       {emailing && <EmailDialog week={week} onClose={() => setEmailing(false)} />}
       <HolidayList holidays={week.holidays} save={save} />
       {week.stillDue.length > 0 && <LessonTable title="Still due from last week" lessons={week.stillDue} {...table} />}
