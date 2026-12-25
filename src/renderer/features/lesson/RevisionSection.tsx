@@ -5,6 +5,8 @@ import type { Lesson, RevisedDay } from '../../../shared/lesson';
 import { revisionsNeeded } from '../../../shared/revisionsNeeded';
 import type { Save } from '../../save';
 import { RevisionDay } from './RevisionDay';
+import { SectionCard } from './SectionCard';
+import { SectionStatus } from './SectionStatus';
 
 interface Props {
   lesson: Lesson;
@@ -27,8 +29,7 @@ export function RevisionSection({ lesson, today, save }: Props) {
   };
 
   return (
-    <section>
-      <h3>Revised</h3>
+    <SectionCard title="Revised" status={<SectionStatus lesson={lesson} section="revised" />}>
       <p className="muted">{revisionsNeeded} different days, by {formatDay(lesson.dueBy)}.</p>
       {lesson.revisedOn.length > 0 && (
         <ul>
@@ -64,6 +65,6 @@ export function RevisionSection({ lesson, today, save }: Props) {
           </button>
         </div>
       )}
-    </section>
+    </SectionCard>
   );
 }
