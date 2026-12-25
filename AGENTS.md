@@ -25,7 +25,7 @@ Electron app for one family: weekly classes with journaling, revision and upload
 - `src/main/files/` — copying, opening and removing a lesson's files and links. Both are rows in `files`. `src/shared/webAddress.ts` checks a link.
 - `src/main/reminder/` — the 7pm notification.
 - `src/renderer/App.tsx`, `useWeek.ts`, `useAutosave.ts` — layout, loading and saving, and fields that save themselves.
-- `src/renderer/features/` — `week/` (page and class table), `lesson/` (side panel, where `SectionCard.tsx` frames each section, `SectionStatus.tsx` is its status, also used in the class table, and `PartFields.tsx` is the notes, files and links of one part), `classes/` (add and edit forms, in the same place), `piano/`, `holidays/`, `email/` (the progress of each class, to copy into an email, styled inline because a stylesheet isn't copied). `src/shared/progressItems.ts` says what is done and not done for a lesson.
+- `src/renderer/features/` — `week/` (page and class table), `lesson/` (side panel, where `SectionCard.tsx` frames each section, `SectionStatus.tsx` is its status, also used in the class table, and `PartFields.tsx` is the notes, files and links of one part), `classes/` (add and edit forms, in the same place), `piano/`, `holidays/` (the list, and the add form in the side panel's place), `email/` (the progress of each class, to copy into an email, styled inline because a stylesheet isn't copied). `src/shared/progressItems.ts` says what is done and not done for a lesson.
 
 ## Conventions
 
