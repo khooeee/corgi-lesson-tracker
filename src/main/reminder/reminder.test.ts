@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { test, type TestContext } from 'node:test';
+import { tempFolder } from '../../testing/tempFolder.ts';
 import { ConfigFile } from '../ConfigFile.ts';
 import { openDatabase } from '../db/openDatabase.ts';
 import { Stores } from '../db/Stores.ts';
@@ -14,9 +14,7 @@ const today = '2030-01-10';
 const clock = (time: string) => new Date(`${today}T${time}:00`);
 
 function setUp(t: TestContext) {
-  const root = mkdtempSync(path.join(tmpdir(), 'corgi-'));
-  t.after(() => rmSync(root, { recursive: true }));
-  const file = path.join(root, 'config.json');
+  const file = path.join(tempFolder(t), 'config.json');
   const config = new ConfigFile(file);
   const stores = new Stores(openDatabase(':memory:'));
   return {

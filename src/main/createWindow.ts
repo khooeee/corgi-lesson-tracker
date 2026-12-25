@@ -1,7 +1,7 @@
 import { BrowserWindow, nativeTheme } from 'electron';
 import path from 'node:path';
 
-export function createWindow(): BrowserWindow {
+export function createWindow(): void {
   const window = new BrowserWindow({
     width: 1180,
     height: 860,
@@ -20,5 +20,4 @@ export function createWindow(): BrowserWindow {
 
   if (MAIN_WINDOW_VITE_DEV_SERVER_URL) void window.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
   else void window.loadFile(path.join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`));
-  return window;
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ReminderSetting } from '../../../shared/reminderSetting';
 import { errorText } from '../../errorText';
+import { SidePanel } from '../../panel/SidePanel';
 import type { Save } from '../../save';
 import { ReminderForm } from './ReminderForm';
 
@@ -19,13 +20,9 @@ export function ReminderPanel({ save, onClose }: Props) {
   }, []);
 
   return (
-    <aside aria-label="Set daily reminder">
-      <header>
-        <div><h2>Set daily reminder</h2></div>
-        <button className="plain" aria-label="Close" onClick={onClose}>✕</button>
-      </header>
+    <SidePanel title="Set daily reminder" onClose={onClose}>
       {error && <p className="bad" role="alert">{error}</p>}
       {saved && <ReminderForm saved={saved} save={save} onClose={onClose} />}
-    </aside>
+    </SidePanel>
   );
 }

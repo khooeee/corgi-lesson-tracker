@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { chmodSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { test, type TestContext } from 'node:test';
+import { tempFolder } from '../../testing/tempFolder.ts';
 import { createDraft } from './createDraft.ts';
 import { findGog } from './findGog.ts';
 
@@ -10,8 +10,7 @@ const draft = { to: 'a@example.com, b@example.com', subject: 'Progress for Mon â
 
 /** A folder with a script in place of gog. */
 function folderWithGog(t: TestContext, script: string): string {
-  const folder = mkdtempSync(path.join(tmpdir(), 'corgi-'));
-  t.after(() => rmSync(folder, { recursive: true }));
+  const folder = tempFolder(t);
   writeFileSync(path.join(folder, 'gog'), `#!/bin/sh\ncd "$(dirname "$0")"\n${script}\n`);
   chmodSync(path.join(folder, 'gog'), 0o755);
   return folder;

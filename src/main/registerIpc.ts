@@ -1,36 +1,22 @@
-import { ipcMain } from 'electron';
-import { isDate } from '../shared/isDate.ts';
-import type { LessonPart, LessonRef } from '../shared/lesson.ts';
-import { localDate } from '../shared/localDate.ts';
-import { mondayOf } from '../shared/mondayOf.ts';
-import type { Holiday } from '../shared/week.ts';
+import type { ConfigFile } from './ConfigFile.ts';
+import { registerClassIpc } from './classes/registerClassIpc.ts';
 import type { Stores } from './db/Stores.ts';
-import { checkLesson } from './lessons/checkLesson.ts';
-import { checkPart } from './lessons/checkPart.ts';
-import { readWeek } from './lessons/readWeek.ts';
+import { registerEmailIpc } from './email/registerEmailIpc.ts';
+import { registerFileIpc } from './files/registerFileIpc.ts';
+import { registerHolidayIpc } from './holidays/registerHolidayIpc.ts';
+import { registerLessonIpc } from './lessons/registerLessonIpc.ts';
+import { registerRevisionIpc } from './lessons/registerRevisionIpc.ts';
+import { registerPracticeIpc } from './practices/registerPracticeIpc.ts';
+import { registerReminderIpc } from './reminder/registerReminderIpc.ts';
 
-/** Answers the window's requests, except the ones about files, revising, the timetable, daily practice, email and the reminder. */
-export function registerIpc(stores: Stores): void {
-  const today = () => localDate(new Date());
-
-  ipcMain.handle('week:get', (_event, monday: string | null) => readWeek(stores, mondayOf(monday ?? today()), today()));
-
-  ipcMain.handle('notes:save', (_event, lesson: LessonRef, part: LessonPart, text: string) => {
-    checkLesson(stores.classes.all(), lesson);
-    checkPart(stores.lessons, lesson, part);
-    stores.lessons.saveNotes(lesson, part, text);
-  });
-
-  ipcMain.handle('lesson:skip', (_event, lesson: LessonRef, skipped: boolean) => {
-    checkLesson(stores.classes.all(), lesson);
-    stores.lessons.setSkipped(lesson, skipped);
-  });
-
-  ipcMain.handle('holiday:add', (_event, { name, from, to }: Omit<Holiday, 'id'>) => {
-    if (!isDate(from) || !isDate(to)) throw new Error('Pick the first and last day.');
-    if (to < from) throw new Error('The last day is before the first.');
-    stores.holidays.add({ name: name.trim() || 'Holiday', from, to });
-  });
-
-  ipcMain.handle('holiday:remove', (_event, id: number) => stores.holidays.remove(id));
+/** Answers everything the window asks for. `root` is the data folder. */
+export function registerIpc(root: string, stores: Stores, config: ConfigFile): void {
+  registerLessonIpc(stores);
+  registerRevisionIpc(root, stores);
+  registerFileIpc(root, stores);
+  registerClassIpc(stores);
+  registerPracticeIpc(stores);
+  registerHolidayIpc(stores);
+  registerEmailIpc(config);
+  registerReminderIpc(stores, config);
 }

@@ -7,6 +7,8 @@ import { usualRevisions } from '../../../shared/usualRevisions';
 import type { Week } from '../../../shared/week';
 import { weekdayOf } from '../../../shared/weekdayOf';
 import type { ClassDetails } from '../../../shared/weeklyClass';
+import { PanelForm } from '../../panel/PanelForm';
+import { SidePanel } from '../../panel/SidePanel';
 import type { Save } from '../../save';
 import { ClassFields } from './ClassFields';
 
@@ -29,38 +31,23 @@ export function AddClassPanel({ week, save, onClose }: Props) {
     revisions: usualRevisions,
     upload: false,
   }));
-  const [saving, setSaving] = useState(false);
   const { startsOn, weekday } = details;
-
-  const add = async () => {
-    setSaving(true);
-    if (await save(window.tracker.addClass(details))) onClose();
-    else setSaving(false);
-  };
+  const problem = classProblem(details);
 
   return (
-    <aside aria-label="Add class">
-      <header>
-        <div><h2>Add class</h2></div>
-        <button className="plain" aria-label="Close" onClick={onClose}>✕</button>
-      </header>
-      <form
-        className="fields"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void add();
-        }}
+    <SidePanel title="Add class" onClose={onClose}>
+      <PanelForm
+        action="Add class"
+        disabled={problem !== null}
+        onSave={() => save(window.tracker.addClass(details))}
+        onCancel={onClose}
       >
         <ClassFields details={details} onChange={setDetails} />
         {isDate(startsOn) && (
           <p className="muted">The first class is {formatDay(addDays(startsOn, (weekday - weekdayOf(startsOn) + 7) % 7))}.</p>
         )}
-        {details.name !== '' && <p className="bad">{classProblem(details)}</p>}
-        <div className="actions">
-          <button className="primary" disabled={saving || classProblem(details) !== null}>Add class</button>
-          <button type="button" className="plain" onClick={onClose}>Cancel</button>
-        </div>
-      </form>
-    </aside>
+        {details.name !== '' && problem && <p className="bad">{problem}</p>}
+      </PanelForm>
+    </SidePanel>
   );
 }

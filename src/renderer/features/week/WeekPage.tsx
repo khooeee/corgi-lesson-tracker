@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Lesson } from '../../../shared/lesson';
-import type { Practice } from '../../../shared/practice';
 import type { Week } from '../../../shared/week';
+import type { Form } from '../../form';
 import type { Save } from '../../save';
 import { EmailDialog } from '../email/EmailDialog';
 import { HolidayList } from '../holidays/HolidayList';
@@ -16,40 +16,17 @@ interface Props {
   selectedKey: string | null;
   onSelect: (lesson: Lesson) => void;
   onShowWeek: (monday: string | null) => void;
-  onAddClass: () => void;
-  onAddPractice: () => void;
-  onEditPractice: (practice: Practice) => void;
-  onAddHoliday: () => void;
-  onReminder: () => void;
+  onOpenForm: (form: Form) => void;
   save: Save;
 }
 
-export function WeekPage({
-  week,
-  selectedKey,
-  onSelect,
-  onShowWeek,
-  onAddClass,
-  onAddPractice,
-  onEditPractice,
-  onAddHoliday,
-  onReminder,
-  save,
-}: Props) {
+export function WeekPage({ week, selectedKey, onSelect, onShowWeek, onOpenForm, save }: Props) {
   const [emailing, setEmailing] = useState(false);
   const table = { today: week.today, selectedKey, onSelect };
 
   return (
     <div className="week">
-      <WeekHeader
-        week={week}
-        onShowWeek={onShowWeek}
-        onEmail={() => setEmailing(true)}
-        onAddClass={onAddClass}
-        onAddPractice={onAddPractice}
-        onAddHoliday={onAddHoliday}
-        onReminder={onReminder}
-      />
+      <WeekHeader week={week} onShowWeek={onShowWeek} onEmail={() => setEmailing(true)} onOpenForm={onOpenForm} />
       <UnfinishedWeeks week={week} onShowWeek={onShowWeek} />
       {emailing && <EmailDialog week={week} onClose={() => setEmailing(false)} />}
       <HolidayList holidays={week.holidays} save={save} />
@@ -59,7 +36,7 @@ export function WeekPage({
       ) : (
         <EmptyWeek week={week} />
       )}
-      <PracticeTable week={week} save={save} onEdit={onEditPractice} />
+      <PracticeTable week={week} save={save} onEdit={({ id }) => onOpenForm({ editPractice: id })} />
     </div>
   );
 }

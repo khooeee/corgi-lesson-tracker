@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { exampleClasses } from '../../shared/exampleClasses.ts';
 import { lessonsBetween } from '../../shared/lessonsBetween.ts';
 import type { ClassDetails } from '../../shared/weeklyClass.ts';
+import { exampleClasses } from '../../testing/exampleClasses.ts';
 import { openDatabase } from '../db/openDatabase.ts';
 import { Stores } from '../db/Stores.ts';
 import { editClass } from './editClass.ts';

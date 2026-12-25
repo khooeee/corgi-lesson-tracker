@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { emptyRecord } from '../testing/emptyRecord.ts';
+import { exampleClasses } from '../testing/exampleClasses.ts';
 import { buildLesson } from './buildLesson.ts';
-import { exampleClasses } from './exampleClasses.ts';
 import type { LessonPart, LessonRecord } from './lesson.ts';
 import type { WeeklyClass } from './weeklyClass.ts';
 
-const nothing: LessonRecord = { notes: {}, revisedOn: [], files: [], skip: null };
 const progress = (id: keyof typeof exampleClasses, date: string, record: Partial<LessonRecord>, today: string) =>
-  buildLesson(exampleClasses[id], date, { ...nothing, ...record }, today).progress;
+  buildLesson(exampleClasses[id], date, { ...emptyRecord, ...record }, today).progress;
 
 test('a lesson is done with a journal, two revision days and its content', () => {
   const record: Partial<LessonRecord> = {
@@ -65,7 +65,7 @@ test('a skipped lesson is never late', () => {
 
 test('only what a class needs counts', () => {
   const state = (needs: Partial<WeeklyClass>, record: Partial<LessonRecord>, today = '2030-01-12') =>
-    buildLesson({ ...exampleClasses.chess, ...needs }, '2030-01-11', { ...nothing, ...record }, today).progress.state;
+    buildLesson({ ...exampleClasses.chess, ...needs }, '2030-01-11', { ...emptyRecord, ...record }, today).progress.state;
   assert.equal(state({ revisions: 0 }, {}), 'open');
   assert.equal(state({ revisions: 0 }, { notes: { journal: 'Openings' } }), 'done');
   assert.equal(state({ journal: false }, { notes: { journal: 'Openings' } }), 'open');
@@ -77,7 +77,7 @@ test('only what a class needs counts', () => {
 
 test('a class that needs nothing is never due, done or late, but can be skipped', () => {
   const state = (record: Partial<LessonRecord>, today: string) =>
-    buildLesson({ ...exampleClasses.chess, journal: false, revisions: 0 }, '2030-01-11', { ...nothing, ...record }, today)
+    buildLesson({ ...exampleClasses.chess, journal: false, revisions: 0 }, '2030-01-11', { ...emptyRecord, ...record }, today)
       .progress.state;
   assert.equal(state({}, '2030-01-10'), 'none');
   assert.equal(state({ notes: { journal: 'Openings' } }, '2030-01-11'), 'none');

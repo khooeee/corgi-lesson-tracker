@@ -1,19 +1,24 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { test } from 'node:test';
-import { openDatabase } from '../db/openDatabase.ts';
+import { test, type TestContext } from 'node:test';
+import { tempFolder } from '../../testing/tempFolder.ts';
 import { LessonStore } from '../db/LessonStore.ts';
+import { openDatabase } from '../db/openDatabase.ts';
 import { saveFile } from './saveFile.ts';
 
+const lesson = { classId: 'pottery', date: '2030-01-07' };
+
+/** An empty data folder, and a file to add to it. */
+function setUp(t: TestContext, name: string, text: string) {
+  const root = tempFolder(t);
+  const source = path.join(root, name);
+  writeFileSync(source, text);
+  return { root, store: new LessonStore(openDatabase(path.join(root, 'lessons.sqlite'))), source };
+}
+
 test('files are copied beside each other, and a failed copy leaves nothing', async (t) => {
-  const root = mkdtempSync(path.join(tmpdir(), 'corgi-'));
-  t.after(() => rmSync(root, { recursive: true }));
-  const store = new LessonStore(openDatabase(path.join(root, 'lessons.sqlite')));
-  const lesson = { classId: 'pottery', date: '2030-01-07' };
-  const source = path.join(root, 'class.mp4');
-  writeFileSync(source, 'video');
+  const { root, store, source } = setUp(t, 'class.mp4', 'video');
 
   await saveFile(root, store, lesson, 'content', source);
   await saveFile(root, store, lesson, 'content', source);
@@ -28,12 +33,7 @@ test('files are copied beside each other, and a failed copy leaves nothing', asy
 });
 
 test('a file for a revised day that is gone by then is not kept', async (t) => {
-  const root = mkdtempSync(path.join(tmpdir(), 'corgi-'));
-  t.after(() => rmSync(root, { recursive: true }));
-  const store = new LessonStore(openDatabase(path.join(root, 'lessons.sqlite')));
-  const lesson = { classId: 'pottery', date: '2030-01-07' };
-  const source = path.join(root, 'page.pdf');
-  writeFileSync(source, 'page');
+  const { root, store, source } = setUp(t, 'page.pdf', 'page');
   store.addRevision(lesson, '2030-01-08');
 
   const saving = saveFile(root, store, lesson, '2030-01-08', source);

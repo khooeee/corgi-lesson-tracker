@@ -1,19 +1,15 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test, type TestContext } from 'node:test';
-import { exampleClasses } from '../../shared/exampleClasses.ts';
+import { exampleClasses } from '../../testing/exampleClasses.ts';
+import { tempFolder } from '../../testing/tempFolder.ts';
 import { ClassStore } from './ClassStore.ts';
 import { openDatabase } from './openDatabase.ts';
 import { PracticeStore } from './PracticeStore.ts';
 
-function newFile(t: TestContext): string {
-  const dir = mkdtempSync(path.join(tmpdir(), 'corgi-'));
-  t.after(() => rmSync(dir, { recursive: true }));
-  return path.join(dir, 'lessons.sqlite');
-}
+const newFile = (t: TestContext) => path.join(tempFolder(t), 'lessons.sqlite');
 
 test('a new file starts empty, and keeps what is saved when opened again', (t) => {
   const file = newFile(t);

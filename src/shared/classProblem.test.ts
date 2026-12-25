@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { exampleClasses } from '../testing/exampleClasses.ts';
 import { classProblem } from './classProblem.ts';
-import { exampleClasses } from './exampleClasses.ts';
 import type { ClassDetails } from './weeklyClass.ts';
 
 const problem = (change: Partial<ClassDetails>) => classProblem({ ...exampleClasses.pottery, ...change });

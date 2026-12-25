@@ -1,27 +1,17 @@
 import { addDays } from '../../../shared/addDays';
 import { formatDay } from '../../../shared/formatDay';
 import type { Week } from '../../../shared/week';
+import type { Form } from '../../form';
 import { MenuButton } from '../../MenuButton';
 
 interface Props {
   week: Week;
   onShowWeek: (monday: string | null) => void;
   onEmail: () => void;
-  onAddClass: () => void;
-  onAddPractice: () => void;
-  onAddHoliday: () => void;
-  onReminder: () => void;
+  onOpenForm: (form: Form) => void;
 }
 
-export function WeekHeader({
-  week,
-  onShowWeek,
-  onEmail,
-  onAddClass,
-  onAddPractice,
-  onAddHoliday,
-  onReminder,
-}: Props) {
+export function WeekHeader({ week, onShowWeek, onEmail, onOpenForm }: Props) {
   const isCurrent = week.monday <= week.today && week.today <= week.sunday;
   const expected = week.lessons.filter(({ progress }) => progress.state !== 'skipped' && progress.state !== 'none');
   const done = expected.filter(({ progress }) => progress.state === 'done');
@@ -38,10 +28,10 @@ export function WeekHeader({
       <MenuButton
         label="More"
         items={[
-          { label: 'Add class', onSelect: onAddClass },
-          { label: 'Add daily practice', onSelect: onAddPractice },
-          { label: 'Add holiday', onSelect: onAddHoliday },
-          { label: 'Set daily reminder', onSelect: onReminder },
+          { label: 'Add class', onSelect: () => onOpenForm('addClass') },
+          { label: 'Add daily practice', onSelect: () => onOpenForm('addPractice') },
+          { label: 'Add holiday', onSelect: () => onOpenForm('addHoliday') },
+          { label: 'Set daily reminder', onSelect: () => onOpenForm('reminder') },
         ]}
       />
     </header>

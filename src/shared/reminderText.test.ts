@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { emptyRecord } from '../testing/emptyRecord.ts';
+import { exampleClasses } from '../testing/exampleClasses.ts';
 import { buildLesson } from './buildLesson.ts';
-import { exampleClasses } from './exampleClasses.ts';
 import type { LessonRecord } from './lesson.ts';
 import { reminderText } from './reminderText.ts';
 import type { WeeklyClass } from './weeklyClass.ts';
 
 /** What the reminder says about one chess lesson from January 11, due by January 17. */
 const about = (record: Partial<LessonRecord>, today: string, needs: Partial<WeeklyClass> = {}) => {
-  const saved = { notes: { journal: 'Openings' }, revisedOn: [], files: [], skip: null, ...record };
+  const saved = { ...emptyRecord, notes: { journal: 'Openings' }, ...record };
   return reminderText([buildLesson({ ...exampleClasses.chess, ...needs }, '2030-01-11', saved, today)], []);
 };
 
