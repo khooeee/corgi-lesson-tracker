@@ -23,7 +23,7 @@ export function readWeek(stores: Stores, monday: string, today: string): Week {
             ({ progress }) => progress.state === 'open',
           )
         : [],
-    unfinishedWeeks: readUnfinishedWeeks(stores, today),
+    unfinishedWeeks: readUnfinishedWeeks(stores, monday, today),
     practices: readPracticeWeek(stores, monday, today),
     holidays: stores.holidays.between(monday, sunday),
   };

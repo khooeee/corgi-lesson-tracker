@@ -19,7 +19,7 @@ For an app you can keep in Applications, run `npm run package` and copy it from 
 
 - **Classes**: click one to add its lesson content, the journal, and the days it was revised. Each class needs its own number of different days, after the class and before its next one. Later days still count, marked late.
 - **Still due from last week**: unfinished classes stay on the current week until their next class.
-- **Unfinished weeks**, above the classes, has a button for each earlier week with classes that are late or to do. Click one to go there. A week drops off once its classes are done or skipped.
+- **Unfinished weeks**, above the classes, has a button for each earlier week with classes that are late or to do. Click one to go there. On a later week, this week is listed too. A week drops off once its classes are done or skipped.
 - **Email**, above the current week, shows the progress of each class. **Compose in Gmail** makes a draft to the address beside **To**, which the app remembers, and opens it in your browser for you to send. Or **Copy** it and paste it into Gmail, with its tables. It has classes still due from last week and this week's classes so far, with what is done in green and what isn't in red.
 - **Edit class**, in a class's side panel, changes or removes it. A new day, or a new journal, revise or upload choice, starts in the week you choose, and earlier weeks stay as they were. Other changes show in every week. **Add class** is in the **⋯** menu above the week.
 - **Upload lesson content**, **Journal** and **Revise**, in the class form, set what a class needs. Beside **Revise**, pick how many days, from 1 to 5. With all three off, it only shows on its day: it is never due and isn't counted.
