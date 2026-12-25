@@ -1,6 +1,7 @@
 import { addDays } from '../../../shared/addDays';
 import { formatDay } from '../../../shared/formatDay';
 import type { Week } from '../../../shared/week';
+import { MenuButton } from '../../MenuButton';
 
 interface Props {
   week: Week;
@@ -25,9 +26,14 @@ export function WeekHeader({ week, onShowWeek, onEmail, onAddClass, onAddPractic
       <span className="spacer" />
       {expected.length > 0 && <span className="muted">{done.length} of {expected.length} classes done</span>}
       {isCurrent && <button onClick={onEmail}>Email</button>}
-      <button onClick={onAddClass}>Add class</button>
-      <button onClick={onAddPractice}>Add practice</button>
-      <button onClick={onAddHoliday}>Add holiday</button>
+      <MenuButton
+        label="More"
+        items={[
+          { label: 'Add class', onSelect: onAddClass },
+          { label: 'Add practice', onSelect: onAddPractice },
+          { label: 'Add holiday', onSelect: onAddHoliday },
+        ]}
+      />
     </header>
   );
 }
