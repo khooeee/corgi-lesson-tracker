@@ -5,34 +5,37 @@ import { lessonKey } from '../../../shared/lessonKey';
 import { LessonRow } from './LessonRow';
 
 interface Props {
-  title: string;
+  title?: string;
   lessons: Lesson[];
   today: string;
   selectedKey: string | null;
   onSelect: (lesson: Lesson) => void;
 }
 
-/** Lessons grouped by day, one row each. */
+/** Lessons grouped by day, one row each. The first day's line also names the columns. */
 export function LessonTable({ title, lessons, today, selectedKey, onSelect }: Props) {
   const days = [...Map.groupBy(lessons, (lesson) => lesson.date)];
   return (
     <section className="card">
+      {title && <h2>{title}</h2>}
       <table>
-        <thead>
-          <tr>
-            {/* Covers the times too, which need no heading. */}
-            <th scope="col" colSpan={2}>{title}</th>
-            <th scope="col">Journal</th>
-            <th scope="col">Revised</th>
-            <th scope="col">Upload</th>
-            <th scope="col">Status</th>
-          </tr>
-        </thead>
         <tbody>
-          {days.map(([date, onDay]) => (
+          {days.map(([date, onDay], index) => (
             <Fragment key={date}>
               <tr className="day">
-                <th scope="rowgroup" colSpan={6}>{formatDay(date)}{date === today && ' · Today'}</th>
+                {/* Keeps the day above the class names, not the times. */}
+                <td />
+                <th>{formatDay(date)}{date === today && ' · Today'}</th>
+                {index === 0 ? (
+                  <>
+                    <th scope="col">Journal</th>
+                    <th scope="col">Revised</th>
+                    <th scope="col">Upload</th>
+                    <th scope="col">Status</th>
+                  </>
+                ) : (
+                  <td colSpan={4} />
+                )}
               </tr>
               {onDay.map((lesson) => (
                 <LessonRow
