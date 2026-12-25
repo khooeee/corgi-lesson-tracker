@@ -12,7 +12,7 @@ export function startReminders(stores: Stores, config: ConfigFile): void {
     try {
       return readReminderSetting(config);
     } catch {
-      // The Reminder panel says what is wrong with the file. An error here would interrupt every minute.
+      // The Set Daily Reminder panel says what is wrong with the file. An error here would interrupt every minute.
       return null;
     }
   };

@@ -38,7 +38,7 @@ To build the app yourself, run `npm run package` and copy it from `out/`, or `np
 - **Daily practice**: enter the minutes for each day, or tick it. An empty or zero past day shows as missed.
 - **Add daily practice**, in the **⋯** menu above the week, adds something to do every day from its first day on, tracked in minutes or with a tick. That choice can't change later. Click a practice's name to change its name or first day, or to remove it. Removing stops it from today, and earlier days keep it.
 - **Skip this class** skips one class. **Add holiday**, in the **⋯** menu, skips every class in a range of days, but not daily practice.
-- **Reminder**, in the **⋯** menu, turns the daily notification on or off and sets its time, 7pm to begin with. It only comes if something other than revising is waiting. The app must be open, though its window can be closed. **Show it now** shows it right away.
+- **Set Daily Reminder**, in the **⋯** menu, turns the daily notification on or off and sets its time, 7pm to begin with. It only comes if something other than revising is waiting. The app must be open, though its window can be closed. **Show it now** shows it right away.
 
 ## Your data
 
