@@ -14,12 +14,14 @@
     "typecheck": "tsc --noEmit --noUnusedLocals --noUnusedParameters",
     "test": "node --test 'src/**/*.test.ts'",
     "package": "electron-forge package",
+    "make": "electron-forge make",
     "check": "npm run typecheck && npm test && npm run package"
   },
   "author": "Chris Khoo",
   "license": "MIT",
   "devDependencies": {
     "@electron-forge/cli": "^8.0.1",
+    "@electron-forge/maker-dmg": "^8.1.2",
     "@electron-forge/plugin-fuses": "^8.0.1",
     "@electron-forge/plugin-vite": "^8.0.1",
     "@electron-forge/shared-types": "8.0.1",
@@ -35,5 +37,10 @@
   "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
+  },
+  "allowScripts": {
+    "fsevents@2.3.3": true,
+    "fs-xattr@0.3.1": true,
+    "macos-alias@0.2.12": true
   }
 }

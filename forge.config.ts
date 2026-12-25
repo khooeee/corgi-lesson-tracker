@@ -1,4 +1,5 @@
 import type { ForgeConfig } from '@electron-forge/shared-types';
+import { MakerDMG } from '@electron-forge/maker-dmg';
 import { FusesPlugin } from '@electron-forge/plugin-fuses';
 import { VitePlugin } from '@electron-forge/plugin-vite';
 import { FuseV1Options, FuseVersion } from '@electron/fuses';
@@ -7,13 +8,21 @@ import { adHocSignApp } from './scripts/ad-hoc-sign-app.mjs';
 
 const name = 'Corgi Lesson Tracker';
 
+/** Set by the release workflow. Without it, the app is signed ad hoc. */
+const signingIdentity = process.env.CORGI_SIGNING_IDENTITY;
+
 const config: ForgeConfig = {
   packagerConfig: {
     asar: true,
     name,
     appBundleId: 'com.khooeee.corgi-lesson-tracker',
     icon: './assets/icon',
+    // Signs after the fuses are set, with the hardened runtime that notarizing needs.
+    osxSign: signingIdentity
+      ? { identity: signingIdentity, keychain: process.env.CORGI_SIGNING_KEYCHAIN, continueOnError: false }
+      : undefined,
   },
+  makers: [new MakerDMG({ icon: './assets/icon.icns' }, ['darwin'])],
   plugins: [
     new VitePlugin({
       build: [
@@ -34,9 +43,9 @@ const config: ForgeConfig = {
     }),
   ],
   hooks: {
-    // Packaging breaks the signature Electron ships with. There is no Developer ID, so sign it ad hoc.
+    // Packaging breaks the signature Electron ships with. Without a Developer ID, sign it ad hoc.
     postPackage: async (_config, { platform, outputPaths }) => {
-      if (platform !== 'darwin') return;
+      if (platform !== 'darwin' || signingIdentity) return;
       for (const outputPath of outputPaths) adHocSignApp(join(outputPath, `${name}.app`));
     },
   },

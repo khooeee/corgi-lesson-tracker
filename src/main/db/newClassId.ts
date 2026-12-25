@@ -1,4 +1,4 @@
-/** An unused id made from a class's name, such as `chamber-music` or `chamber-music-2`. It is also a folder name. */
+/** An unused id made from a class's name, such as `pottery` or `pottery-2`. It is also a folder name. */
 export function newClassId(name: string, taken: Set<string>): string {
   const base =
     name
