@@ -19,9 +19,9 @@ export function ReminderPanel({ save, onClose }: Props) {
   }, []);
 
   return (
-    <aside aria-label="Set Daily Reminder">
+    <aside aria-label="Set daily reminder">
       <header>
-        <div><h2>Set Daily Reminder</h2></div>
+        <div><h2>Set daily reminder</h2></div>
         <button className="plain" aria-label="Close" onClick={onClose}>✕</button>
       </header>
       {error && <p className="bad" role="alert">{error}</p>}

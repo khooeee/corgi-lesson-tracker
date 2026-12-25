@@ -41,7 +41,7 @@ export function WeekHeader({
           { label: 'Add class', onSelect: onAddClass },
           { label: 'Add daily practice', onSelect: onAddPractice },
           { label: 'Add holiday', onSelect: onAddHoliday },
-          { label: 'Set Daily Reminder', onSelect: onReminder },
+          { label: 'Set daily reminder', onSelect: onReminder },
         ]}
       />
     </header>
