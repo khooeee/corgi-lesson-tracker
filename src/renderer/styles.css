@@ -62,6 +62,9 @@ main { flex: 1; min-width: 0; overflow: auto; }
 .week { display: grid; gap: 16px; padding: 20px 24px; }
 .week-header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .week-header h1 { margin: 0 8px; }
+.menu { position-area: bottom span-left; margin: 4px 0 0; padding: 4px; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 6px 20px rgb(0 0 0 / 20%); }
+.menu button { display: block; width: 100%; background: transparent; border-color: transparent; text-align: left; }
+.menu button:hover:not(:disabled), .menu button:focus-visible { background: var(--picked); border-color: transparent; }
 .unfinished-weeks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .unfinished-weeks [aria-current="true"] { border-color: var(--accent); background: var(--picked); }
 .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
