@@ -60,11 +60,11 @@ export function EmailActions({ setup, subject, getEmail, onClose }: Props) {
           onBlur={flush}
         />
       </label>
-      <button onClick={onClose}>Close</button>
-      <button onClick={() => void copy()}>Copy</button>
       <button className="primary" disabled={setup.problem !== null || composing} onClick={() => void compose()}>
         Compose in Gmail
       </button>
+      <button onClick={() => void copy()}>Copy</button>
+      <button onClick={onClose}>Close</button>
     </footer>
   );
 }
