@@ -28,9 +28,15 @@ function hintFor(week: Week) {
   };
 }
 
+function dailyPrompt({ suggestions, today }: Week) {
+  if (!suggestions.length) return 'No more suggestions for today.';
+  if (suggestions.every(({ last }) => last?.day === today)) return 'All done for today!';
+  return 'Pick a lesson to try from memory.';
+}
+
 function revisionHistoryLabel({ last }: RevisionChoice, today: string) {
   if (!last) return 'First revision';
-  const when = last.day === today ? 'Revised today' : `Last revised ${formatDay(last.day)}`;
+  const when = last.day === today ? '✓ Done today' : `Last revised ${formatDay(last.day)}`;
   return last.rating ? `${when} · ${last.rating}` : when;
 }
 
@@ -42,25 +48,31 @@ interface Props {
 }
 
 export function PanelHint({ week, showAll, onShowAll, onRevise }: Props) {
-  if (week.unfinishedRevisions.length) {
-    const lessons = showAll ? week.unfinishedRevisions : week.suggestions;
+  const hasMore = week.unfinishedRevisions.length > 0;
+  if (hasMore || week.suggestions.length) {
+    const showUnfinished = showAll && hasMore;
+    const lessons = showUnfinished ? week.unfinishedRevisions : week.suggestions;
     const choices = lessons.map((lesson) => {
-      const { name, date, ready, next } = lesson;
+      const { name, date, last, revision } = lesson;
       return (
         <button className="revision-choice" key={lessonKey(lesson)} onClick={() => onRevise(lesson)}>
           <SubjectSticker name={name} />
           <span>
             <strong>{name}</strong> · {formatDay(date)}
-            <small>{revisionHistoryLabel(lesson, week.today)}</small>
-            {showAll && (
-              <small className={ready ? 'ok' : undefined}>{ready ? 'Ready today' : `Next ${formatDay(next)}`}</small>
+            <small className={last?.day === week.today ? 'ok' : undefined}>
+              {revisionHistoryLabel(lesson, week.today)}
+            </small>
+            {showUnfinished && revision && (
+              <small className={revision.ready ? 'ok' : undefined}>
+                {revision.ready ? 'Ready today' : `Next ${formatDay(revision.next)}`}
+              </small>
             )}
           </span>
         </button>
       );
     });
 
-    if (showAll) {
+    if (showUnfinished) {
       return (
         <SidePanel title="Unfinished revisions" onClose={() => onShowAll(false)}>
           <section>{choices}</section>
@@ -71,9 +83,9 @@ export function PanelHint({ week, showAll, onShowAll, onRevise }: Props) {
       <aside className="panel-hint suggestions">
         <img src={read} alt="" draggable={false} />
         <h2>Let’s revise</h2>
-        <p>{choices.length ? 'Pick a lesson to try from memory.' : 'No more suggestions for today.'}</p>
+        <p>{dailyPrompt(week)}</p>
         {choices}
-        <button onClick={() => onShowAll(true)}>Do more revision</button>
+        {hasMore && <button onClick={() => onShowAll(true)}>Do more revision</button>}
       </aside>
     );
   }

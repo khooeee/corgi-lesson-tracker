@@ -43,7 +43,7 @@ To build the app yourself, run `npm run package` and copy it from `out/`, or `np
 
 ## Revision
 
-On the current week, close the side panel to see **Let’s revise** when there are unfinished revisions. The corgi suggests up to three lessons a day across all weeks, counting revisions already logged today. Hard lessons come first, then the ones waiting longest. Revision has no deadline and never holds up the weekly walk.
+On the current week, close the side panel to see **Let’s revise**. The corgi suggests up to three lessons a day across all weeks, counting revisions already logged today. Hard lessons come first, then the ones waiting longest. After you rate a suggestion, it stays on the list as **✓ Done today** with your rating until the next day. Click it to see the lesson again. Revision has no deadline and never holds up the weekly walk.
 
 Click **Do more revision** to see every lesson you haven’t finished revising, even after the three daily suggestions. Lessons ready today come first, followed by the rest in order of their next revision date. You can revise early. Today’s lessons and lessons already revised today open their details instead. Close a lesson to return to the list.
 

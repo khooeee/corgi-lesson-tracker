@@ -18,8 +18,8 @@ export interface UnfinishedWeek {
 export interface RevisionChoice extends LessonRef {
   name: string;
   last?: Revision;
-  next: string;
-  ready: boolean;
+  /** A lesson finished after today's revision still appears as done in today's picks. */
+  revision: Lesson['revision'];
 }
 
 /** Everything the week page shows. */
