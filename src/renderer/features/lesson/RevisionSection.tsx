@@ -51,11 +51,6 @@ export function RevisionSection({ lesson, today, save, onRevise }: Props) {
                   ? 'You rated this lesson Good or Easy twice in a row, at least 14 days apart. Ready to finish?'
                   : 'Consider finishing after two Good or Easy ratings in a row, at least 14 days apart.'}
               </p>
-              <p>Finishing stops suggestions for this lesson. You can resume anytime.</p>
-              <p>
-                First revise the day after class. <strong>Hard</strong> means try again the next day. <strong>Good</strong> doubles
-                the number of days you waited and <strong>Easy</strong> quadruples it, up to 60 days.
-              </p>
             </div>
           )}
         </footer>
