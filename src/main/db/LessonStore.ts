@@ -64,11 +64,6 @@ export class LessonStore {
       .run(classId, date, part, text);
   }
 
-  isRevised({ classId, date }: LessonRef, day: RevisedDay): boolean {
-    const query = 'SELECT 1 FROM revisions WHERE class_id = ? AND lesson_date = ? AND revised_on = ?';
-    return this.#db.prepare(query).get(classId, date, day) !== undefined;
-  }
-
   rateRevision({ classId, date }: LessonRef, day: RevisedDay, rating: Rating): void {
     this.#db
       .prepare(

@@ -19,7 +19,7 @@ interface Props {
 
 /** Everything about one lesson, beside the week. */
 export function LessonPanel({ lesson, today, onRevise, save, onEditClass, onClose }: Props) {
-  const { weeklyClass, skip, progress, revisions } = lesson;
+  const { weeklyClass, skip, progress } = lesson;
 
   return (
     <SidePanel
@@ -43,9 +43,7 @@ export function LessonPanel({ lesson, today, onRevise, save, onEditClass, onClos
       {/* What was saved before a class stopped needing it still shows. */}
       {(weeklyClass.upload || hasContent(lesson, 'content')) && <PartSection lesson={lesson} part="content" save={save} />}
       {(weeklyClass.journal || progress.journaled) && <PartSection lesson={lesson} part="journal" save={save} />}
-      {(weeklyClass.revise || revisions.length > 0) && (
-        <RevisionSection lesson={lesson} today={today} save={save} onRevise={onRevise} />
-      )}
+      <RevisionSection lesson={lesson} today={today} save={save} onRevise={onRevise} />
     </SidePanel>
   );
 }

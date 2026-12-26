@@ -1,5 +1,6 @@
 import { hasDayToAdd } from '../../../shared/hasDayToAdd';
 import type { Lesson } from '../../../shared/lesson';
+import { revisionHistory } from '../../../shared/revisionHistory';
 import type { Save } from '../../save';
 import { RevisionDay } from './RevisionDay';
 import { SectionCard } from './SectionCard';
@@ -14,6 +15,9 @@ interface Props {
 /** Finishing pauses suggestions for this lesson alone. Its history stays available. */
 export function RevisionSection({ lesson, today, save, onRevise }: Props) {
   const { revision, revisions, revisionFinished, weeklyClass, skip, date } = lesson;
+  const history = revisionHistory(lesson);
+  if (!weeklyClass.revise && !history.length) return null;
+
   const canRevise = revision && hasDayToAdd(lesson, today);
   const revisedToday = revisions.at(-1)?.day === today;
 
@@ -34,9 +38,9 @@ export function RevisionSection({ lesson, today, save, onRevise }: Props) {
           {canRevise && revisedToday && <button className="link" onClick={onRevise}>Log an earlier day</button>}
         </div>
       )}
-      {revisions.length > 0 && (
+      {history.length > 0 && (
         <ul className="revision-days">
-          {revisions.toReversed().map((entry) => (
+          {history.map((entry) => (
             <RevisionDay key={entry.day} lesson={lesson} entry={entry} save={save} />
           ))}
         </ul>

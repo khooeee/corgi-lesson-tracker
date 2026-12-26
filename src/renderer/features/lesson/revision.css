@@ -24,7 +24,8 @@
 .revision-materials summary { cursor: pointer; color: var(--accent); font-weight: 800; }
 .revision-materials p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .revision-materials button.link { display: block; margin-top: 6px; text-decoration: underline; }
-.rating label { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.revision-date { display: flex; align-items: center; justify-content: space-between; }
+.rating { margin-top: 6px; }
 .rating button { width: 100%; text-align: left; font-weight: 600; }
 .rating strong { display: inline-block; min-width: 3em; color: var(--accent); }
 .finish-hint { color: var(--ok); font-weight: 750; }

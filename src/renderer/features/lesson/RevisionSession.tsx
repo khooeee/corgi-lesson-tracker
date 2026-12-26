@@ -5,6 +5,7 @@ import { isRevisedDay } from '../../../shared/isRevisedDay';
 import { ratings, type Lesson, type Rating } from '../../../shared/lesson';
 import { SidePanel } from '../../panel/SidePanel';
 import type { Save } from '../../save';
+import { PartFields } from './PartFields';
 import { RevisionMaterials } from './RevisionMaterials';
 
 const descriptions: Record<Rating, string> = {
@@ -21,7 +22,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** Show the saved lesson alongside the revision date and rating choices. */
+/** The selected day owns its notes, files and links even before it has a rating. */
 export function RevisionSession({ lesson, today, save, onLesson, onClose }: Props) {
   const revisedToday = lesson.revisions.at(-1)?.day === today;
   const [saving, setSaving] = useState(false);
@@ -39,8 +40,8 @@ export function RevisionSession({ lesson, today, save, onLesson, onClose }: Prop
   return (
     <SidePanel title={lesson.weeklyClass.name} subtitle={`Lesson on ${formatDay(lesson.date)}`} onClose={onClose}>
       <RevisionMaterials lesson={lesson} save={save} />
-      <section className="card rating">
-        <label>
+      <section className="card">
+        <label className="revision-date">
           Revision date
           <input
             type="date"
@@ -52,12 +53,15 @@ export function RevisionSession({ lesson, today, save, onLesson, onClose }: Prop
         </label>
         {alreadyAdded && <small>Already recorded. You can change the rating in the lesson.</small>}
         {!alreadyAdded && !canRate && <small>Pick a day after the lesson, up to today.</small>}
-        <h3>How did you do from memory?</h3>
-        {ratings.map((rating) => (
-          <button key={rating} disabled={!canRate || saving} onClick={() => void rate(rating)}>
-            <strong>{rating}</strong> {descriptions[rating]}
-          </button>
-        ))}
+        {canRate && <PartFields key={day} lesson={lesson} part={day} save={save} />}
+        <section className="rating">
+          <h3>How did you do from memory?</h3>
+          {ratings.map((rating) => (
+            <button key={rating} disabled={!canRate || saving} onClick={() => void rate(rating)}>
+              <strong>{rating}</strong> {descriptions[rating]}
+            </button>
+          ))}
+        </section>
       </section>
       <button className="link" onClick={onLesson}>Edit lesson</button>
     </SidePanel>

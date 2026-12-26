@@ -45,7 +45,9 @@ To build the app yourself, run `npm run package` and copy it from `out/`, or `np
 
 On the current week, close the side panel to see **Let’s revise** when there are suggestions. The corgi offers up to three lessons a day across all weeks, counting revisions already logged today. Hard lessons come first, then the ones waiting longest. You can always open a class to revise on your own. Revision has no deadline and never holds up the weekly walk.
 
-Pick a suggestion or click **Revise** in the timetable. Review your saved work under **Lesson**, choose a revision date and rate how you did from memory. Use **Edit lesson** to change the saved work. Each lesson starts with a one-day gap.
+Pick a suggestion or click **Revise** in the timetable. Review your saved work under **Lesson** and choose a revision date. You can fill in **What was revised?**, add files and paste links before rating how you did from memory. Each lesson starts with a one-day gap.
+
+Your notes, files and links save under the selected date. If you leave before rating, choose **Edit lesson** or open the class to find the **Draft** under **Revision**. Rating the draft records the session and updates your schedule.
 
 | Rating | What happened | When to revise again |
 | --- | --- | --- |
