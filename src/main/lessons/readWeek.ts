@@ -25,7 +25,7 @@ export function readWeek(stores: Stores, monday: string, today: string, subjectA
     stillDue: current
       ? history.filter(({ date, progress }) => date < monday && progress.state === 'open')
       : [],
-    suggestions: current ? revisionSuggestions(history, today) : [],
+    ...revisionSuggestions(current ? history : [], today),
     unfinishedWeeks: readUnfinishedWeeks(history, monday, today),
     practices: readPracticeWeek(stores, monday, today),
     holidays: stores.holidays.between(monday, sunday),

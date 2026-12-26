@@ -1,4 +1,4 @@
-import type { Lesson } from './lesson.ts';
+import type { Lesson, LessonRef, Revision } from './lesson.ts';
 import type { PracticeWeek } from './practice.ts';
 
 export interface Holiday {
@@ -14,6 +14,14 @@ export interface UnfinishedWeek {
   unfinished: number;
 }
 
+/** Just what the picker needs, without every lesson's notes, files and full history. */
+export interface RevisionChoice extends LessonRef {
+  name: string;
+  last?: Revision;
+  next: string;
+  ready: boolean;
+}
+
 /** Everything the week page shows. */
 export interface Week {
   today: string;
@@ -26,8 +34,9 @@ export interface Week {
   lessons: Lesson[];
   /** Unfinished lessons from last week whose next class hasn't come round yet. Only on the current week. */
   stillDue: Lesson[];
-  /** Today's suggestions can come from any week. */
-  suggestions: Lesson[];
+  /** Today's picks and the full list span all weeks. Both are shown only on the current week. */
+  suggestions: RevisionChoice[];
+  unfinishedRevisions: RevisionChoice[];
   /** Every week before the current one with classes to finish, earliest first. On a later week, the current one too. */
   unfinishedWeeks: UnfinishedWeek[];
   /** What is practiced every day. */
