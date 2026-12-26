@@ -1,27 +1,50 @@
 import type { Lesson } from './lesson.ts';
+import { revisionPlan } from './revisionPlan.ts';
 import type { RevisionChoice } from './week.ts';
 
-/** Ready lessons first (Hard, then longest wait), followed by upcoming revisions in date order. */
-function byPriority(a: RevisionChoice, b: RevisionChoice) {
-  if (a.ready !== b.ready) return a.ready ? -1 : 1;
-  if (a.ready) {
-    const hardFirst = Number(b.last?.rating === 'Hard') - Number(a.last?.rating === 'Hard');
-    if (hardFirst) return hardFirst;
-  }
-  return a.next.localeCompare(b.next);
+const dailyLimit = 3;
+
+interface RankedChoice {
+  choice: RevisionChoice;
+  order: number;
+  next: string;
+  ready: boolean;
+  hard: boolean;
 }
 
-/** Only the daily picks are limited to three, including revisions already done today. */
+/** Ready lessons first (Hard, then longest wait), followed by upcoming revisions in date order. */
+function byPriority(a: RankedChoice, b: RankedChoice) {
+  if (a.ready !== b.ready) return a.ready ? -1 : 1;
+  if (a.ready && a.hard !== b.hard) return a.hard ? -1 : 1;
+  return a.next.localeCompare(b.next) || a.order - b.order;
+}
+
+/** Keep today's completed picks in place without changing the schedule in Do more revision. */
 export function revisionSuggestions(lessons: Lesson[], today: string) {
-  const unfinishedRevisions: RevisionChoice[] = [];
-  let done = 0;
-  for (const { classId, date, weeklyClass, revisions, revision } of lessons) {
+  const unfinished: RankedChoice[] = [];
+  const done: RankedChoice[] = [];
+  let remaining = dailyLimit;
+  for (const [order, lesson] of lessons.entries()) {
+    const { classId, date, weeklyClass, revisions, revision } = lesson;
     const last = revisions.at(-1);
-    if (last?.day === today) done++;
-    if (!revision) continue;
-    unfinishedRevisions.push({ classId, date, name: weeklyClass.name, last, next: revision.next, ready: revision.ready });
+    const choice = { classId, date, name: weeklyClass.name, last, revision };
+    if (revision) {
+      unfinished.push({ choice, order, next: revision.next, ready: revision.ready, hard: last?.rating === 'Hard' });
+    }
+    if (last?.day === today) {
+      remaining--;
+      if (lesson.skip || !weeklyClass.revise) continue;
+      // Rank the lesson as it was before today's rating, even if the learner then finished it.
+      const { next } = revisionPlan(date, revisions.slice(0, -1));
+      done.push({ choice, order, next, ready: next <= today, hard: revisions.at(-2)?.rating === 'Hard' });
+    }
   }
-  unfinishedRevisions.sort(byPriority);
-  const suggestions = unfinishedRevisions.slice(0, Math.max(0, 3 - done)).filter(({ ready }) => ready);
-  return { suggestions, unfinishedRevisions };
+
+  unfinished.sort(byPriority);
+  const waiting = unfinished.slice(0, Math.max(0, remaining)).filter(({ ready }) => ready);
+  const daily = [...done, ...waiting].sort(byPriority).slice(0, dailyLimit);
+  return {
+    suggestions: daily.map(({ choice }) => choice),
+    unfinishedRevisions: unfinished.map(({ choice }) => choice),
+  };
 }
