@@ -1,4 +1,4 @@
-/** What you fill in for a class. One without a journal, revising or an upload is only shown on its day. */
+/** What you fill in for a class. With no required work, each lesson can be marked done by hand. */
 export interface ClassDetails {
   name: string;
   /** The program or teacher a class belongs to, when it has one. */

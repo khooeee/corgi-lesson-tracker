@@ -31,6 +31,8 @@ export interface LessonRecord {
   revisedOn: RevisedDay[];
   files: LessonFile[];
   skip: Skip | null;
+  /** Optional mark for this date. Null when the lesson can't be marked by hand. */
+  markedDone: boolean | null;
 }
 
 export interface LessonProgress {
@@ -38,7 +40,7 @@ export interface LessonProgress {
   revised: boolean;
   /** `none` when this class has nothing to upload, `later` before the class is held. */
   upload: 'none' | 'later' | 'missing' | 'done';
-  /** `none` when this class needs nothing, so it is never due, done or late. */
+  /** `none` keeps a class with no required work out of progress counts, even when marked done. */
   state: 'none' | 'skipped' | 'upcoming' | 'open' | 'late' | 'done';
 }
 

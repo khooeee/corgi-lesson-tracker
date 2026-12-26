@@ -27,5 +27,6 @@ export function buildLesson(weeklyClass: WeeklyClass, date: string, record: Less
   else if (today < date) state = 'upcoming';
   else if (!dueDone && today > dueBy) state = 'late';
 
-  return { ...record, classId: weeklyClass.id, date, weeklyClass, dueBy, progress: { journaled, revised, upload, state } };
+  const markedDone = state === 'none' && date <= today ? record.markedDone : null;
+  return { ...record, markedDone, classId: weeklyClass.id, date, weeklyClass, dueBy, progress: { journaled, revised, upload, state } };
 }

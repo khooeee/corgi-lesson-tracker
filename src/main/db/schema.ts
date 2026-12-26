@@ -74,6 +74,15 @@ const PRACTICES = `
   ) STRICT;
 `;
 
+/** Optional marks for classes that have no work to do. Added in version 13. */
+export const DONE_MARKS = `
+  CREATE TABLE done_marks (
+    class_id TEXT NOT NULL,
+    lesson_date TEXT NOT NULL,
+    PRIMARY KEY (class_id, lesson_date)
+  ) STRICT;
+`;
+
 /** Every table in a new database file. */
 export const SCHEMA = `
   ${CLASSES}
@@ -92,6 +101,7 @@ export const SCHEMA = `
     lesson_date TEXT NOT NULL,
     PRIMARY KEY (class_id, lesson_date)
   ) STRICT;
+  ${DONE_MARKS}
   CREATE TABLE holidays (
     id INTEGER PRIMARY KEY,
     name TEXT NOT NULL,
