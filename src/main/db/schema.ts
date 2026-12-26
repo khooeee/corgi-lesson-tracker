@@ -112,6 +112,15 @@ export const ADAPTIVE_REVISION = `
   DROP TABLE old_schedules;
 `;
 
+/** A keepsake, independent of later edits to the timetable. The id preserves discovery order. */
+export const GARDEN = `
+  CREATE TABLE garden_pages (
+    id INTEGER PRIMARY KEY,
+    monday TEXT NOT NULL UNIQUE,
+    classes INTEGER NOT NULL CHECK (classes > 0)
+  ) STRICT;
+`;
+
 /** Every table in a new database file. `reminders` is unused, and can go with the next upgrade. Released versions still need it. */
 export const SCHEMA = `
   ${CLASSES}
@@ -141,6 +150,7 @@ export const SCHEMA = `
     CHECK (to_date >= from_date)
   ) STRICT;
   ${PRACTICES}
+  ${GARDEN}
   CREATE TABLE reminders (
     date TEXT PRIMARY KEY
   ) STRICT;

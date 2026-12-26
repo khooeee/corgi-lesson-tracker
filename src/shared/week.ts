@@ -22,6 +22,11 @@ export interface RevisionChoice extends LessonRef {
   revision: Lesson['revision'];
 }
 
+export interface GardenPage {
+  monday: string;
+  classes: number;
+}
+
 /** Everything the week page shows. */
 export interface Week {
   today: string;
@@ -32,6 +37,8 @@ export interface Week {
   /** The first day of any class, or null with an empty timetable. */
   classesStart: string | null;
   lessons: Lesson[];
+  /** One keepsake per completed week, in the order they were earned. */
+  garden: GardenPage[];
   /** Unfinished lessons from last week whose next class hasn't come round yet. Only on the current week. */
   stillDue: Lesson[];
   /** Today's picks and the full list span all weeks. Both are shown only on the current week. */

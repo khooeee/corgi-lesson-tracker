@@ -1,8 +1,8 @@
 import { DatabaseSync } from 'node:sqlite';
-import { ADAPTIVE_REVISION, DONE_MARKS, SCHEMA } from './schema.ts';
+import { ADAPTIVE_REVISION, DONE_MARKS, GARDEN, SCHEMA } from './schema.ts';
 
 /** Raise this when the tables change, and upgrade files from version 12 on in `openDatabase`. */
-const VERSION = 14;
+const VERSION = 15;
 
 /** Opens the app's one database file, creating the tables in a new one. */
 export function openDatabase(file: string): DatabaseSync {
@@ -14,7 +14,8 @@ export function openDatabase(file: string): DatabaseSync {
     if (version !== 0 && version < 12) {
       throw new Error(`This data was saved by an older version of the app (${version}) and can’t be opened.`);
     }
-    const changes = version === 0 ? SCHEMA : (version === 12 ? DONE_MARKS : '') + ADAPTIVE_REVISION;
+    const changes = version === 0 ? SCHEMA
+      : (version === 12 ? DONE_MARKS : '') + (version < 14 ? ADAPTIVE_REVISION : '') + GARDEN;
     db.exec(`BEGIN; ${changes} PRAGMA user_version = ${VERSION}; COMMIT;`);
     return db;
   } catch (error) {
