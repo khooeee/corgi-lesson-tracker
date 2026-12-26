@@ -9,6 +9,7 @@ import { EditPracticePanel } from './features/practice/EditPracticePanel';
 import { ReminderPanel } from './features/reminder/ReminderPanel';
 import { WeekPage } from './features/week/WeekPage';
 import type { Form } from './form';
+import { PanelHint } from './panel/PanelHint';
 import { useWeek } from './useWeek';
 
 export function App() {
@@ -19,10 +20,35 @@ export function App() {
 
   if (!week) return <p className="loading">{error ?? 'Loading…'}</p>;
 
-  const selected = [...week.lessons, ...week.stillDue].find((lesson) => lessonKey(lesson) === selectedKey);
-  const editing = typeof form === 'object' && week.practices.find(({ practice }) => practice.id === form?.editPractice);
+  const renderPanel = () => {
+    const panel = { save, onClose: () => setForm(null) };
+    if (form === 'addClass') return <AddClassPanel week={week} {...panel} />;
+    if (form === 'addPractice') return <AddPracticePanel today={week.today} {...panel} />;
+    if (form === 'addHoliday') return <AddHolidayPanel key={week.monday} week={week} {...panel} />;
+    if (form === 'reminder') return <ReminderPanel {...panel} />;
+    if (form && typeof form === 'object') {
+      const practice = week.practices.find(({ practice }) => practice.id === form.editPractice)?.practice;
+      if (practice) return <EditPracticePanel key={practice.id} practice={practice} today={week.today} {...panel} />;
+    }
 
-  const panel = { save, onClose: () => setForm(null) };
+    const selected = [...week.lessons, ...week.stillDue].find((lesson) => lessonKey(lesson) === selectedKey);
+    if (form === 'editClass' && selected) {
+      return <EditClassPanel key={selectedKey} lesson={selected} monday={week.monday} {...panel} />;
+    }
+    if (!form && selected) {
+      return (
+        <LessonPanel
+          key={selectedKey}
+          lesson={selected}
+          today={week.today}
+          save={save}
+          onEditClass={() => setForm('editClass')}
+          onClose={() => setSelectedKey(null)}
+        />
+      );
+    }
+    return <PanelHint week={week} />;
+  };
 
   return (
     <div className="app">
@@ -45,26 +71,7 @@ export function App() {
           save={save}
         />
       </main>
-      {form === 'addClass' && <AddClassPanel week={week} {...panel} />}
-      {form === 'addPractice' && <AddPracticePanel today={week.today} {...panel} />}
-      {editing && (
-        <EditPracticePanel key={editing.practice.id} practice={editing.practice} today={week.today} {...panel} />
-      )}
-      {form === 'addHoliday' && <AddHolidayPanel key={week.monday} week={week} {...panel} />}
-      {form === 'reminder' && <ReminderPanel {...panel} />}
-      {form === 'editClass' && selected && (
-        <EditClassPanel key={selectedKey} lesson={selected} monday={week.monday} {...panel} />
-      )}
-      {!form && selected && (
-        <LessonPanel
-          key={selectedKey}
-          lesson={selected}
-          today={week.today}
-          save={save}
-          onEditClass={() => setForm('editClass')}
-          onClose={() => setSelectedKey(null)}
-        />
-      )}
+      {renderPanel()}
     </div>
   );
 }
