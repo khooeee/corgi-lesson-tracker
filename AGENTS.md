@@ -8,6 +8,10 @@ Electron app for a family's lessons: weekly classes with journaling, revision an
 - `npm run package` — Electron Forge package build.
 - `npm run check` — all of the above.
 
+## Demo screenshots
+
+- `npm run screenshots` — rebuild the renderer and refresh the day, night and X card PNGs in `out/demo-x/`. `scripts/screenshots/demoWeek.ts` supplies fictional data in memory. Never use the family’s data for screenshots.
+
 ## Code map
 
 - `~/corgi-lesson-tracker/` — everything the app saves, outside the repo: `lessons.sqlite`, including the timetable, `files/`, and the settings in `config.json`, which `src/main/ConfigFile.ts` reads and the user edits by hand. `CORGI_DATA_ROOT` replaces it.

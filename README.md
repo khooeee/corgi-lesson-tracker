@@ -69,6 +69,23 @@ If you sync that folder between Macs, use the app on one at a time. While it is 
 
 Updating the app can upgrade the database, and older versions of the app can't open it after that.
 
+## Demo screenshots
+
+After `npm install`, run this from the project root whenever you want fresh images:
+
+```sh
+npm run screenshots
+open out/demo-x
+```
+
+The first run downloads Playwright’s headless Chromium if needed. The command builds the current UI and replaces three PNGs in `out/demo-x/`:
+
+- `corgi-lesson-tracker.png` — the card for X, with the daytime timetable and the walk home at night.
+- `day.png` — the full app on Thursday, with three of five classes done.
+- `night.png` — the full app on Friday, with all five done and the corgi asleep.
+
+The screenshots always use a fictional week in an in-memory database. They never use your lessons, settings or `CORGI_DATA_ROOT`. To change the sample week, edit [demoWeek.ts](scripts/screenshots/demoWeek.ts).
+
 ## Checks
 
 ```sh
