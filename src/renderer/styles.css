@@ -5,8 +5,10 @@
 @import './features/practice/practice.css';
 @import './features/lesson/revision.css';
 
-:root {
-  color-scheme: light dark;
+:root { color-scheme: light dark; }
+
+/* Resolve the palette where the appearance is chosen, including the preview's own Day/Night setting. */
+:root, .garden-preview {
   --bg: light-dark(#fff5df, #091930);
   --panel: light-dark(#fffaef, #102640);
   --panel-2: light-dark(#ffe8bb, #1c4358);
