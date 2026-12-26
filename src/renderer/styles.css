@@ -3,6 +3,7 @@
 @import './storybook/landscape.css';
 @import './features/week/timetable.css';
 @import './features/practice/practice.css';
+@import './features/lesson/revision.css';
 
 :root {
   color-scheme: light dark;
@@ -109,9 +110,6 @@ main { overflow: auto; border-right: 1px solid var(--border); }
 /* A box beside its label, not above it like the other fields. */
 .fields .check { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: inherit; }
 .fields .check input { width: auto; margin: 0; }
-/* As tall with its number of days as without, so ticking it moves nothing. */
-.fields .revise { display: flex; align-items: center; gap: 12px; min-height: 34px; }
-.fields .revise select { width: auto; }
 
 /* Sized only while open, so a closed one stays hidden. */
 .email-dialog[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; }
@@ -135,7 +133,7 @@ main { overflow: auto; border-right: 1px solid var(--border); }
   text-align: center;
   text-wrap: balance;
 }
-.panel-hint img { width: 176px; height: 144px; object-fit: contain; margin-bottom: 12px; }
+.panel-hint > img { width: 176px; height: 144px; object-fit: contain; margin-bottom: 12px; }
 .panel-hint h2 { font-size: 24px; }
 .panel-hint p { color: var(--muted); font-size: 16px; }
 
@@ -170,14 +168,6 @@ main { overflow: auto; border-right: 1px solid var(--border); }
 .section-title h3 { font: bold 15px Georgia, serif; }
 .section-body { padding: 12px; }
 .items li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 2px 0; }
-.revision-days { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-/* A box around each day, so its fields don't run into adding another day. */
-.revision-days li { padding: 4px 10px; border: 1px solid var(--border); border-radius: 8px; }
-.revision-day { display: flex; align-items: center; gap: 8px; }
-.revision-day + section { padding: 4px 0 6px; }
-.add-day { display: grid; gap: 4px; }
-.add-day label { font-weight: 600; }
-.revision-days + .add-day { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--border); }
 .link-form { display: flex; gap: 8px; }
 .link-form input { flex: 1; min-width: 0; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }

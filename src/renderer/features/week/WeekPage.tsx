@@ -14,7 +14,7 @@ import { WeekHeader } from './WeekHeader';
 interface Props {
   week: Week;
   selectedKey: string | null;
-  onSelect: (lesson: Lesson) => void;
+  onSelect: (lesson: Lesson, action?: 'revise') => void;
   onShowWeek: (monday: string | null) => void;
   onOpenForm: (form: Form) => void;
   save: Save;

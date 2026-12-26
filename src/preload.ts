@@ -5,7 +5,8 @@ import type { TrackerApi } from './shared/trackerApi';
 const methods: Record<keyof TrackerApi, true> = {
   getWeek: true,
   saveNotes: true,
-  addRevision: true,
+  rateRevision: true,
+  setRevisionFinished: true,
   removeRevision: true,
   setSkipped: true,
   setMarkedDone: true,

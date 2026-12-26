@@ -11,7 +11,7 @@ interface Props {
   lessons: Lesson[];
   today: string;
   selectedKey: string | null;
-  onSelect: (lesson: Lesson) => void;
+  onSelect: (lesson: Lesson, action?: 'revise') => void;
   save: Save;
 }
 
@@ -31,7 +31,7 @@ export function LessonTable({ title, lessons, today, selectedKey, onSelect, save
                   <>
                     <th scope="col">{partLabel('content')}</th>
                     <th scope="col">{partLabel('journal')}</th>
-                    <th scope="col">Revised</th>
+                    <th scope="col">Revision</th>
                     <th scope="col">Status</th>
                   </>
                 ) : (
@@ -43,7 +43,7 @@ export function LessonTable({ title, lessons, today, selectedKey, onSelect, save
                   key={lessonKey(lesson)}
                   lesson={lesson}
                   selected={lessonKey(lesson) === selectedKey}
-                  onSelect={() => onSelect(lesson)}
+                  onSelect={(action) => onSelect(lesson, action)}
                   save={save}
                 />
               ))}

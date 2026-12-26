@@ -9,6 +9,15 @@ export interface LessonRef {
 /** A day a lesson was revised, as `YYYY-MM-DD`. */
 export type RevisedDay = `${number}-${number}-${number}`;
 
+export const ratings = ['Hard', 'Good', 'Easy'] as const;
+export type Rating = (typeof ratings)[number];
+
+export interface Revision {
+  day: RevisedDay;
+  /** Days saved before adaptive revision have no rating. */
+  rating: Rating | null;
+}
+
 /** A part of a lesson that things are added to. Each revised day is a part of its own, named by that day. */
 export type LessonPart = 'content' | 'journal' | RevisedDay;
 
@@ -28,7 +37,8 @@ export interface LessonRecord {
   /** What was typed for each part that has any. */
   notes: Partial<Record<LessonPart, string>>;
   /** Days it was revised, earliest first. */
-  revisedOn: RevisedDay[];
+  revisions: Revision[];
+  revisionFinished: boolean;
   files: LessonFile[];
   skip: Skip | null;
   /** Optional mark for this date. Null when the lesson can't be marked by hand. */
@@ -37,7 +47,6 @@ export interface LessonRecord {
 
 export interface LessonProgress {
   journaled: boolean;
-  revised: boolean;
   /** `none` when this class has nothing to upload, `later` before the class is held. */
   upload: 'none' | 'later' | 'missing' | 'done';
   /** `none` keeps a class with no required work out of progress counts, even when marked done. */
@@ -46,6 +55,8 @@ export interface LessonProgress {
 
 export interface Lesson extends LessonRef, LessonRecord {
   weeklyClass: WeeklyClass;
+  /** Only active lessons have a suggested next day. */
+  revision: { next: string; ready: boolean; suggestFinish: boolean } | null;
   /** The last day before the next class. A missing journal or upload makes the lesson late after it. Revising never does. */
   dueBy: string;
   progress: LessonProgress;

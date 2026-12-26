@@ -8,7 +8,7 @@ import { StatusBadge } from '../lesson/StatusBadge';
 interface Props {
   lesson: Lesson;
   selected: boolean;
-  onSelect: () => void;
+  onSelect: (action?: 'revise') => void;
   save: Save;
 }
 
@@ -16,7 +16,7 @@ export function LessonRow({ lesson, selected, onSelect, save }: Props) {
   const { weeklyClass, progress } = lesson;
 
   return (
-    <tr className={`lesson ${progress.state} ${selected ? 'selected' : ''}`} onClick={onSelect}>
+    <tr className={`lesson ${progress.state} ${selected ? 'selected' : ''}`} onClick={() => onSelect()}>
       <td className="time">{formatClassTime(weeklyClass) || '–'}</td>
       <td className="class">
         <div className="subject">
@@ -29,7 +29,20 @@ export function LessonRow({ lesson, selected, onSelect, save }: Props) {
       </td>
       <td><SectionStatus lesson={lesson} section="content" /></td>
       <td><SectionStatus lesson={lesson} section="journal" /></td>
-      <td><SectionStatus lesson={lesson} section="revised" /></td>
+      <td>
+        {lesson.revision?.ready ? (
+          <button
+            className="revise"
+            aria-label={`Revise ${weeklyClass.name}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              onSelect('revise');
+            }}
+          >
+            Revise
+          </button>
+        ) : <SectionStatus lesson={lesson} section="revised" />}
+      </td>
       <td>
         {lesson.markedDone === false ? (
           <button

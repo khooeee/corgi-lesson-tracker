@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { lessonKey } from '../shared/lessonKey';
+import { mondayOf } from '../shared/mondayOf';
 import { AddClassPanel } from './features/classes/AddClassPanel';
 import { EditClassPanel } from './features/classes/EditClassPanel';
 import { AddHolidayPanel } from './features/holidays/AddHolidayPanel';
 import { LessonPanel } from './features/lesson/LessonPanel';
+import { RevisionSession } from './features/lesson/RevisionSession';
 import { AddPracticePanel } from './features/practice/AddPracticePanel';
 import { EditPracticePanel } from './features/practice/EditPracticePanel';
 import { ReminderPanel } from './features/reminder/ReminderPanel';
@@ -15,8 +17,9 @@ import { useWeek } from './useWeek';
 
 export function App() {
   const [monday, setMonday] = useState<string | null>(null);
-  const [selectedKey, setSelectedKey] = useState<string | null>(null);
-  const [form, setForm] = useState<Form | null>(null);
+  const [selection, setSelection] = useState<{ key: string; suggested: boolean } | null>(null);
+  const selectedKey = selection?.key ?? null;
+  const [form, setForm] = useState<Form | 'revise' | null>(null);
   const { week, error, save, clearError } = useWeek(monday);
 
   if (!week) return <p className="loading">{error ?? 'Loading…'}</p>;
@@ -36,45 +39,76 @@ export function App() {
     if (form === 'editClass' && selected) {
       return <EditClassPanel key={selectedKey} lesson={selected} monday={week.monday} {...panel} />;
     }
-    if (!form && selected) {
+    if (selected && (!form || form === 'revise')) {
+      const close = () => {
+        if (selection?.suggested) setMonday(null);
+        setForm(null);
+        setSelection(null);
+      };
+      if (form === 'revise' && selected.revision) {
+        return (
+          <RevisionSession
+            key={selectedKey}
+            lesson={selected}
+            today={week.today}
+            save={save}
+            onLesson={() => setForm(null)}
+            onClose={close}
+          />
+        );
+      }
       return (
         <LessonPanel
           key={selectedKey}
           lesson={selected}
           today={week.today}
+          onRevise={() => setForm('revise')}
           save={save}
           onEditClass={() => setForm('editClass')}
-          onClose={() => setSelectedKey(null)}
+          onClose={close}
         />
       );
     }
-    return <PanelHint week={week} />;
+    return (
+      <PanelHint
+        week={week}
+        onRevise={(lesson) => {
+          setForm('revise');
+          setSelection({ key: lessonKey(lesson), suggested: true });
+          setMonday(mondayOf(lesson.date));
+        }}
+      />
+    );
   };
 
   return (
-    <div className="app">
-      <main>
-        {error && (
-          <p className="error" role="alert">
-            {error}
-            <button className="plain" onClick={clearError}>Dismiss</button>
-          </p>
-        )}
-        <SubjectAliases value={week.subjectAliases}>
+    <SubjectAliases value={week.subjectAliases}>
+      <div className="app">
+        <main>
+          {error && (
+            <p className="error" role="alert">
+              {error}
+              <button className="plain" onClick={clearError}>Dismiss</button>
+            </p>
+          )}
           <WeekPage
             week={week}
             selectedKey={selectedKey}
-            onSelect={(lesson) => {
-              setSelectedKey(lessonKey(lesson));
-              setForm(null);
+            onSelect={(lesson, action) => {
+              setSelection({ key: lessonKey(lesson), suggested: false });
+              setForm(action ?? null);
             }}
-            onShowWeek={setMonday}
+            onShowWeek={(day) => {
+              if (form === 'revise') setForm(null);
+              setSelection(null);
+              setMonday(day);
+            }}
             onOpenForm={setForm}
             save={save}
           />
-        </SubjectAliases>
-      </main>
-      {renderPanel()}
-    </div>
+        </main>
+        {renderPanel()}
+      </div>
+    </SubjectAliases>
   );
 }

@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
-import type { LessonFile, LessonPart, LessonRecord, LessonRef, RevisedDay } from '../../shared/lesson.ts';
+import type { LessonFile, LessonPart, LessonRecord, LessonRef, Rating, Revision, RevisedDay } from '../../shared/lesson.ts';
 import { lessonKey } from '../../shared/lessonKey.ts';
 
 type Row = { class_id: string; lesson_date: string };
@@ -20,7 +20,8 @@ export class LessonStore {
       return Map.groupBy(found, (row) => lessonKey({ classId: row.class_id, date: row.lesson_date }));
     };
     const notes = rows<{ part: LessonPart; text: string }>(', part, text', 'notes');
-    const revisions = rows<{ revised_on: RevisedDay }>(', revised_on', 'revisions', 'revised_on');
+    const revisions = rows<Revision>(', revised_on AS day, rating', 'revisions', 'revised_on');
+    const finished = rows('', 'finished_revisions');
     const files = rows<Omit<LessonFile, 'url'> & { url: string | null }>(', id, part, name, url', 'files', 'id');
     const skips = rows('', 'skips');
     const doneMarks = rows('', 'done_marks');
@@ -29,7 +30,8 @@ export class LessonStore {
       const key = lessonKey(lesson);
       return {
         notes: Object.fromEntries((notes.get(key) ?? []).map(({ part, text }) => [part, text])),
-        revisedOn: (revisions.get(key) ?? []).map((row) => row.revised_on),
+        revisions: (revisions.get(key) ?? []).map(({ day, rating }) => ({ day, rating })),
+        revisionFinished: finished.has(key),
         files: (files.get(key) ?? []).map(({ id, part, name, url }) => ({ id, part, name, url: url ?? undefined })),
         skipped: skips.has(key),
         markedDone: doneMarks.has(key),
@@ -67,10 +69,20 @@ export class LessonStore {
     return this.#db.prepare(query).get(classId, date, day) !== undefined;
   }
 
-  addRevision({ classId, date }: LessonRef, day: RevisedDay): void {
+  rateRevision({ classId, date }: LessonRef, day: RevisedDay, rating: Rating): void {
     this.#db
-      .prepare('INSERT INTO revisions (class_id, lesson_date, revised_on) VALUES (?, ?, ?) ON CONFLICT DO NOTHING')
-      .run(classId, date, day);
+      .prepare(
+        `INSERT INTO revisions (class_id, lesson_date, revised_on, rating) VALUES (?, ?, ?, ?)
+         ON CONFLICT DO UPDATE SET rating = excluded.rating`,
+      )
+      .run(classId, date, day, rating);
+  }
+
+  setRevisionFinished({ classId, date }: LessonRef, finished: boolean): void {
+    const query = finished
+      ? 'INSERT INTO finished_revisions (class_id, lesson_date) VALUES (?, ?) ON CONFLICT DO NOTHING'
+      : 'DELETE FROM finished_revisions WHERE class_id = ? AND lesson_date = ?';
+    this.#db.prepare(query).run(classId, date);
   }
 
   /** Forgets the day and everything added to it. The app's copies of its files are left for the caller. */
