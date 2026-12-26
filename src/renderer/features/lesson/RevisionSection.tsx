@@ -14,20 +14,15 @@ interface Props {
 
 /** Finishing pauses suggestions for this lesson alone. Its history stays available. */
 export function RevisionSection({ lesson, today, save, onRevise }: Props) {
-  const { revision, revisions, revisionFinished, weeklyClass, skip, date } = lesson;
+  const { revision, revisionFinished, weeklyClass, skip, date } = lesson;
   const history = revisionHistory(lesson);
   if (!weeklyClass.revise && !history.length) return null;
 
   const canRevise = revision && hasDayToAdd(lesson, today);
-  const revisedToday = revisions.at(-1)?.day === today;
 
   return (
     <SectionCard title="Revision" lesson={lesson} section="revised">
-      {canRevise && (
-        <button className={revisedToday ? 'link' : 'primary'} onClick={onRevise}>
-          {revisedToday ? 'Log an earlier day' : 'Revise'}
-        </button>
-      )}
+      {canRevise && <button className="primary" onClick={onRevise}>Revise</button>}
       {history.length > 0 && (
         <ul className="revision-days">
           {history.map((entry) => (
