@@ -28,6 +28,9 @@ export function LessonPanel({ lesson, today, save, onEditClass, onClose }: Props
       onClose={onClose}
     >
       <div className="actions">
+        {lesson.markedDone && (
+          <button onClick={() => void save(window.tracker.setMarkedDone(lesson, false))}>Undo</button>
+        )}
         {skip?.by !== 'holiday' && (
           <button onClick={() => void save(window.tracker.setSkipped(lesson, !skip))}>
             {skip ? 'Don’t skip this class' : 'Skip this class'}

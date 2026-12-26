@@ -22,7 +22,7 @@ interface Props {
 
 export function WeekPage({ week, selectedKey, onSelect, onShowWeek, onOpenForm, save }: Props) {
   const [emailing, setEmailing] = useState(false);
-  const table = { today: week.today, selectedKey, onSelect };
+  const table = { today: week.today, selectedKey, onSelect, save };
 
   return (
     <div className="week">

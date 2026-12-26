@@ -8,6 +8,7 @@ const methods: Record<keyof TrackerApi, true> = {
   addRevision: true,
   removeRevision: true,
   setSkipped: true,
+  setMarkedDone: true,
   addFiles: true,
   addLink: true,
   openFile: true,

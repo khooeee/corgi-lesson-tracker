@@ -3,6 +3,7 @@ import { formatDay } from '../../../shared/formatDay';
 import type { Lesson } from '../../../shared/lesson';
 import { lessonKey } from '../../../shared/lessonKey';
 import { partLabel } from '../../../shared/partLabel';
+import type { Save } from '../../save';
 import { LessonRow } from './LessonRow';
 
 interface Props {
@@ -11,10 +12,11 @@ interface Props {
   today: string;
   selectedKey: string | null;
   onSelect: (lesson: Lesson) => void;
+  save: Save;
 }
 
 /** Lessons grouped by day, one row each. The first day's line also names the columns. */
-export function LessonTable({ title, lessons, today, selectedKey, onSelect }: Props) {
+export function LessonTable({ title, lessons, today, selectedKey, onSelect, save }: Props) {
   const days = [...Map.groupBy(lessons, (lesson) => lesson.date)];
   return (
     <section className="card lessons">
@@ -42,6 +44,7 @@ export function LessonTable({ title, lessons, today, selectedKey, onSelect }: Pr
                   lesson={lesson}
                   selected={lessonKey(lesson) === selectedKey}
                   onSelect={() => onSelect(lesson)}
+                  save={save}
                 />
               ))}
             </Fragment>

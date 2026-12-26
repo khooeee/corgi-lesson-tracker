@@ -23,6 +23,7 @@ export class LessonStore {
     const revisions = rows<{ revised_on: RevisedDay }>(', revised_on', 'revisions', 'revised_on');
     const files = rows<Omit<LessonFile, 'url'> & { url: string | null }>(', id, part, name, url', 'files', 'id');
     const skips = rows('', 'skips');
+    const doneMarks = rows('', 'done_marks');
 
     return (lesson) => {
       const key = lessonKey(lesson);
@@ -31,11 +32,12 @@ export class LessonStore {
         revisedOn: (revisions.get(key) ?? []).map((row) => row.revised_on),
         files: (files.get(key) ?? []).map(({ id, part, name, url }) => ({ id, part, name, url: url ?? undefined })),
         skipped: skips.has(key),
+        markedDone: doneMarks.has(key),
       };
     };
   }
 
-  /** The days of a class with anything saved, earliest first. Skipping one saves no work. */
+  /** Days with saved work, earliest first. Skips and optional marks don't count as work. */
   daysWithWork(classId: string): string[] {
     return this.#db
       .prepare(
@@ -84,6 +86,13 @@ export class LessonStore {
     const query = skipped
       ? 'INSERT INTO skips (class_id, lesson_date) VALUES (?, ?) ON CONFLICT DO NOTHING'
       : 'DELETE FROM skips WHERE class_id = ? AND lesson_date = ?';
+    this.#db.prepare(query).run(classId, date);
+  }
+
+  setMarkedDone({ classId, date }: LessonRef, done: boolean): void {
+    const query = done
+      ? 'INSERT INTO done_marks (class_id, lesson_date) VALUES (?, ?) ON CONFLICT DO NOTHING'
+      : 'DELETE FROM done_marks WHERE class_id = ? AND lesson_date = ?';
     this.#db.prepare(query).run(classId, date);
   }
 

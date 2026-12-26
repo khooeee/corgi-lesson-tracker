@@ -15,6 +15,7 @@ export interface TrackerApi {
   /** Asks first when the day has anything added to it, which goes too. */
   removeRevision(lesson: LessonRef, day: RevisedDay): Promise<void>;
   setSkipped(lesson: LessonRef, skipped: boolean): Promise<void>;
+  setMarkedDone(lesson: LessonRef, done: boolean): Promise<void>;
   /** Asks which files to add, then copies them. */
   addFiles(lesson: LessonRef, part: LessonPart): Promise<void>;
   /** Adds something that is online. */
