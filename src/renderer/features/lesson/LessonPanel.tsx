@@ -39,6 +39,11 @@ export function LessonPanel({ lesson, today, onRevise, save, onEditClass, onClos
         )}
         <button className="at-end" onClick={onEditClass}>Edit class</button>
       </div>
+      {lesson.markedDone === false && !weeklyClass.revise && (
+        <button className="primary" onClick={() => void save(window.tracker.setMarkedDone(lesson, true))}>
+          Mark done
+        </button>
+      )}
 
       {/* What was saved before a class stopped needing it still shows. */}
       {(weeklyClass.upload || hasContent(lesson, 'content')) && <PartSection lesson={lesson} part="content" save={save} />}
