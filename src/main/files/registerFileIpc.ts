@@ -14,7 +14,7 @@ export function registerFileIpc(root: string, stores: Stores): void {
   const store = stores.lessons;
 
   handle('addFiles', async (event, lesson, part) => {
-    checkLessonPart(stores, lesson, part);
+    let startingDraft = checkLessonPart(stores, lesson, part);
     const window = BrowserWindow.fromWebContents(event.sender);
     if (!window) return;
     const { filePaths } = await dialog.showOpenDialog(window, {
@@ -22,7 +22,10 @@ export function registerFileIpc(root: string, stores: Stores): void {
       buttonLabel: 'Add',
       properties: ['openFile', 'multiSelections'],
     });
-    for (const source of filePaths) await saveFile(root, store, lesson, part, source);
+    for (const source of filePaths) {
+      await saveFile(root, stores, lesson, part, source, startingDraft);
+      startingDraft = false;
+    }
   });
 
   handle('addLink', (_event, lesson, part, address) => {
