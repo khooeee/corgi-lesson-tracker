@@ -28,6 +28,8 @@
 .rating { margin-top: 6px; }
 .rating button { width: 100%; text-align: left; font-weight: 600; }
 .rating strong { display: inline-block; min-width: 3em; color: var(--accent); }
+.section-body > * + .revision-finish { border-top: 1px solid var(--rule); padding-top: 12px; margin-top: 4px; }
+.revision-finish .muted { display: grid; gap: 6px; margin-top: 8px; font-size: 13px; }
 .finish-hint { color: var(--ok); font-weight: 750; }
 
 .revision-days { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }

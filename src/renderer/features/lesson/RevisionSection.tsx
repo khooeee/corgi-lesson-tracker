@@ -23,20 +23,10 @@ export function RevisionSection({ lesson, today, save, onRevise }: Props) {
 
   return (
     <SectionCard title="Revision" lesson={lesson} section="revised">
-      {revision?.suggestFinish && (
-        <p className="finish-hint">You remembered this twice, at least two weeks apart. Ready to finish?</p>
-      )}
-      {weeklyClass.revise && !skip && date <= today && (
-        <div className="actions">
-          {canRevise && !revisedToday && <button className="primary" onClick={onRevise}>Revise</button>}
-          <button
-            className={revision?.suggestFinish ? 'primary' : ''}
-            onClick={() => void save(window.tracker.setRevisionFinished(lesson, !revisionFinished))}
-          >
-            {revisionFinished ? 'Resume revising' : 'Finish revising'}
-          </button>
-          {canRevise && revisedToday && <button className="link" onClick={onRevise}>Log an earlier day</button>}
-        </div>
+      {canRevise && (
+        <button className={revisedToday ? 'link' : 'primary'} onClick={onRevise}>
+          {revisedToday ? 'Log an earlier day' : 'Revise'}
+        </button>
       )}
       {history.length > 0 && (
         <ul className="revision-days">
@@ -44,6 +34,31 @@ export function RevisionSection({ lesson, today, save, onRevise }: Props) {
             <RevisionDay key={entry.day} lesson={lesson} entry={entry} save={save} />
           ))}
         </ul>
+      )}
+      {weeklyClass.revise && !skip && date <= today && (
+        <footer className="revision-finish">
+          <button
+            className={revision?.suggestFinish ? 'primary' : ''}
+            aria-describedby={revisionFinished ? undefined : 'finish-revising-note'}
+            onClick={() => void save(window.tracker.setRevisionFinished(lesson, !revisionFinished))}
+          >
+            {revisionFinished ? 'Resume revising' : 'Finish revising'}
+          </button>
+          {!revisionFinished && (
+            <div id="finish-revising-note" className="muted">
+              <p className={revision?.suggestFinish ? 'finish-hint' : undefined}>
+                {revision?.suggestFinish
+                  ? 'You rated this lesson Good or Easy twice in a row, at least 14 days apart. Ready to finish?'
+                  : 'Consider finishing after two Good or Easy ratings in a row, at least 14 days apart.'}
+              </p>
+              <p>Finishing stops suggestions for this lesson. You can resume anytime.</p>
+              <p>
+                First revise the day after class. <strong>Hard</strong> means try again the next day. <strong>Good</strong> doubles
+                the number of days you waited and <strong>Easy</strong> quadruples it, up to 60 days.
+              </p>
+            </div>
+          )}
+        </footer>
       )}
     </SectionCard>
   );
