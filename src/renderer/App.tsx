@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { startTransition, useState } from 'react';
 import { lessonKey } from '../shared/lessonKey';
 import { AddClassPanel } from './features/classes/AddClassPanel';
 import { EditClassPanel } from './features/classes/EditClassPanel';
@@ -22,10 +22,11 @@ export function App() {
   const selected = [...week.lessons, ...week.stillDue].find((lesson) => lessonKey(lesson) === selectedKey);
   const editing = typeof form === 'object' && week.practices.find(({ practice }) => practice.id === form?.editPractice);
 
-  const panel = { save, onClose: () => setForm(null) };
+  const showForm = (next: Form | null) => startTransition(() => setForm(next));
+  const panel = { save, onClose: () => showForm(null) };
 
   return (
-    <div className="app">
+    <>
       <main>
         {error && (
           <p className="error" role="alert">
@@ -36,12 +37,12 @@ export function App() {
         <WeekPage
           week={week}
           selectedKey={selectedKey}
-          onSelect={(lesson) => {
+          onSelect={(lesson) => startTransition(() => {
             setSelectedKey(lessonKey(lesson));
             setForm(null);
-          }}
+          })}
           onShowWeek={setMonday}
-          onOpenForm={setForm}
+          onOpenForm={showForm}
           save={save}
         />
       </main>
@@ -61,10 +62,10 @@ export function App() {
           lesson={selected}
           today={week.today}
           save={save}
-          onEditClass={() => setForm('editClass')}
-          onClose={() => setSelectedKey(null)}
+          onEditClass={() => showForm('editClass')}
+          onClose={() => startTransition(() => setSelectedKey(null))}
         />
       )}
-    </div>
+    </>
   );
 }
