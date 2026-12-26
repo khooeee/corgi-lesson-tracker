@@ -1,18 +1,16 @@
 import { useState } from 'react';
-import type { Week } from '../../shared/week';
-import { weekProgress } from '../../shared/weekProgress';
 import { art } from './garden/art';
 import type { Discovery } from './garden/discoveries';
 
 interface Props {
-  week: Week;
+  done: number;
+  total: number;
+  holiday?: boolean;
   discovery: Discovery;
   onRead: () => void;
 }
 
-/** Only this week's classes with work to do count toward the walk home. */
-export function WeekWalk({ week, discovery, onRead }: Props) {
-  const { done, total, complete } = weekProgress(week.lessons);
+export function WeekWalk({ done, total, holiday, discovery, onRead }: Props) {
   const [walking, setWalking] = useState(false);
   // A completed week opens as a still picture. Only celebrate the walk that earned it.
   const [alreadyEarned] = useState(discovery.classes > 0);
@@ -20,13 +18,13 @@ export function WeekWalk({ week, discovery, onRead }: Props) {
   if (!total) {
     return (
       <div className="lane" aria-hidden="true">
-        <div className={`corgi ${week.holidays.length ? 'on-holiday' : 'read'}`} />
+        <div className={`corgi ${holiday ? 'on-holiday' : 'read'}`} />
       </div>
     );
   }
 
   const progress = done / total;
-  const holiday = week.holidays.some(({ from, to }) => from <= week.today && week.today <= to);
+  const complete = done === total;
   const pose = complete ? 'happy' : holiday ? 'on-holiday' : 'trot';
   const stage = progress < .25 ? 'seed' : progress < .5 ? 'leaves' : 'buds';
   const plant = complete ? discovery.plant : stage;

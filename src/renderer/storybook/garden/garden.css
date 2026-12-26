@@ -30,9 +30,14 @@
 .first-page::before { content: ''; display: block; height: 18cqi; margin-bottom: 16px; background: url(../art/read.webp) center/contain no-repeat; }
 
 /* Each clearing is a single painting. Plot positions are measured from the foot of each plant. */
-.cottage-garden, .illustration { position: relative; background: center/cover url(../art/garden/garden.webp); }
+.cottage-garden, .illustration {
+  --day-scene: url(../art/garden/garden.webp);
+  --night-scene: url(../art/garden/dusk.webp);
+  position: relative;
+  background: center/cover var(--day-scene);
+}
 @media (prefers-color-scheme: dark) {
-  .cottage-garden, .illustration { background-image: url(../art/garden/dusk.webp); }
+  .cottage-garden, .illustration { background-image: var(--night-scene); }
 }
 .cottage-garden { aspect-ratio: 1800/860; overflow: hidden; }
 .cottage-garden img, .illustration img { position: absolute; filter: drop-shadow(0 3px 2px #38270656); }
@@ -84,11 +89,13 @@
   background-position: 91% center;
   mask: radial-gradient(ellipse closest-side, black 88%, transparent 100%);
 }
-.illustration[data-season="Winter"] { background-image: url(../art/garden/snow-garden.webp); }
-.illustration[data-season="Autumn"] { background-image: url(../art/garden/autumn-garden.webp); }
-@media (prefers-color-scheme: dark) {
-  .illustration[data-season="Winter"] { background-image: url(../art/garden/snow-dusk.webp); }
-  .illustration[data-season="Autumn"] { background-image: url(../art/garden/autumn-dusk.webp); }
+.illustration[data-season="Winter"] {
+  --day-scene: url(../art/garden/snow-garden.webp);
+  --night-scene: url(../art/garden/snow-dusk.webp);
+}
+.illustration[data-season="Autumn"] {
+  --day-scene: url(../art/garden/autumn-garden.webp);
+  --night-scene: url(../art/garden/autumn-dusk.webp);
 }
 .illustration .plant { width: 45%; right: 12%; bottom: 30%; }
 .illustration .hero { width: 47%; left: 7%; bottom: 20%; }

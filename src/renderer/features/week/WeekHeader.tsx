@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { addDays } from '../../../shared/addDays';
 import { formatWeek } from '../../../shared/formatWeek';
 import type { Week } from '../../../shared/week';
+import { weekProgress } from '../../../shared/weekProgress';
 import type { Form } from '../../form';
 import { MenuButton } from '../../MenuButton';
 import { discoveries } from '../../storybook/garden/discoveries';
@@ -18,6 +19,8 @@ export function WeekHeader({ week, onShowWeek, onOpenForm }: Props) {
   const [view, setView] = useState<'garden' | 'book' | null>(null);
   const isCurrent = week.monday <= week.today && week.today <= week.sunday;
   const { earned, walk } = discoveries(week.garden, week.monday);
+  const { done, total } = weekProgress(week.lessons);
+  const holiday = week.holidays.some(({ from, to }) => !total || (from <= week.today && week.today <= to));
 
   return (
     <header className="week-header">
@@ -45,7 +48,14 @@ export function WeekHeader({ week, onShowWeek, onOpenForm }: Props) {
           ]}
         />
       </div>
-      <WeekWalk key={week.monday} week={week} discovery={walk} onRead={() => setView('book')} />
+      <WeekWalk
+        key={week.monday}
+        done={done}
+        total={total}
+        holiday={holiday}
+        discovery={walk}
+        onRead={() => setView('book')}
+      />
       {view && (
         <GardenBook
           initial={view}

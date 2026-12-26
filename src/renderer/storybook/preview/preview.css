@@ -1,0 +1,42 @@
+/* Change only the preview's paper, controls and scenery, never the Mac's appearance. */
+.garden-preview[data-appearance="Day"] { color-scheme: light; }
+.garden-preview[data-appearance="Night"] { color-scheme: dark; }
+.garden-preview[data-appearance="Day"] :is(.week-header, .illustration, .cottage-garden) { background-image: var(--day-scene); }
+.garden-preview[data-appearance="Night"] :is(.week-header, .illustration, .cottage-garden) { background-image: var(--night-scene); }
+
+.garden-book.garden-preview { width: min(94vw, 1160px, max(760px, 136vh)); --gutter: 0px; }
+.garden-preview header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--panel) var(--paper);
+  font-size: clamp(16px, 2cqi, 21px);
+  gap: 5px;
+  border-bottom: 1px solid var(--rule);
+}
+.garden-preview header button { padding-inline: 9px; }
+.garden-preview header select { font: 700 15px var(--body); }
+.garden-preview header .exit-preview { color: var(--accent); border-color: var(--border); margin-left: 6px; }
+.garden-preview .week-tools { padding-left: 2cqi; }
+.preview-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 16px;
+  font-size: clamp(14px, 1.55cqi, 17px);
+  font-variant-numeric: tabular-nums;
+}
+.preview-controls label { display: flex; align-items: center; gap: 12px; font-weight: 800; }
+.preview-controls input { width: 30cqi; padding: 0; cursor: pointer; }
+.preview-controls select { min-width: 0; }
+.preview-controls button[aria-pressed="true"] { color: var(--ok); background: var(--picked) var(--paper); }
+.preview-friends { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.4cqi; padding: 2cqi; }
+.preview-friends button {
+  background: var(--bg) var(--paper);
+  text-transform: capitalize;
+  font: 550 2cqi var(--display);
+  padding: 1cqi;
+}
+.preview-friends img { display: block; width: 85%; margin: 0 auto .6cqi; }
+.preview-note { color: var(--muted); text-align: center; padding: 8px; border-top: 1px solid var(--rule); }

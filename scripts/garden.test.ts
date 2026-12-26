@@ -4,7 +4,9 @@ import { test } from 'node:test';
 import { openDatabase } from '../src/main/db/openDatabase.ts';
 import { Stores } from '../src/main/db/Stores.ts';
 import { readWeek } from '../src/main/lessons/readWeek.ts';
+import { adventures } from '../src/renderer/storybook/garden/adventures.ts';
 import { discoveries } from '../src/renderer/storybook/garden/discoveries.ts';
+import { previewPages } from '../src/renderer/storybook/preview/previewPages.ts';
 import { addDays } from '../src/shared/addDays.ts';
 
 const monday = '2026-05-11';
@@ -64,6 +66,25 @@ test('each season resumes after gaps; a visitor can peek out before a page is ea
   assert.notEqual(earned[0].story, earned[5].story);
   assert.equal(walk.classes, 0);
   assert.equal(discoveries([...pages, { monday: walk.monday, classes: 1 }], walk.monday).walk.visitor, walk.visitor);
+});
+
+test('the preview covers every adventure in order, including episodes beyond the sample year', () => {
+  const { year, episodes, seasons, friends } = previewPages();
+  assert.equal(year.length, 52);
+  for (const [plot, page] of year.entries()) {
+    assert.equal(page.plot, plot);
+    assert.equal(page.monday, addDays(year[0].monday, plot * 7));
+    assert.ok(episodes.includes(page));
+  }
+  assert.equal(episodes.length, 56);
+  assert.equal(friends.size, 10);
+  for (const [season, stories] of Object.entries(adventures)) {
+    assert.deepEqual(
+      seasons.get(season)?.map(({ visitor, story }) => [visitor, story]),
+      stories.flatMap(({ episodes }) => episodes),
+    );
+  }
+  for (const episode of episodes) assert.ok(friends.get(episode.visitor)?.includes(episode));
 });
 
 test('a full year of different illustrated episodes, with room for more years', () => {
