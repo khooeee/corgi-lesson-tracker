@@ -111,19 +111,6 @@ main { overflow: auto; border-right: 1px solid var(--border); }
 .fields .check { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: inherit; }
 .fields .check input { width: auto; margin: 0; }
 
-/* Sized only while open, so a closed one stays hidden. */
-.email-dialog[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; }
-.email-dialog { width: 680px; max-height: 85vh; padding: 20px; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 12px; }
-.email-dialog::backdrop { background: rgb(0 0 0 / 45%); }
-.email-dialog footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-/* On its own line, which is there before it says anything, so nothing moves when it does. */
-.email-dialog [role="status"] { flex-basis: 100%; min-height: 1.45em; }
-.email-dialog label { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; margin-right: 8px; color: var(--muted); }
-.email-dialog label input { flex: 1; min-width: 0; }
-.email-dialog input:disabled { opacity: 0.5; }
-/* Looks like a Gmail message, so it stays light in dark mode. */
-.email-preview { overflow: auto; padding: 16px; border: 1px solid var(--border); border-radius: 8px; background: #ffffff; color: #222222; color-scheme: light; font: 13px/1.5 Arial, sans-serif; }
-
 .panel-hint {
   display: grid;
   place-content: center;

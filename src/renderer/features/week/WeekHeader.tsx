@@ -8,11 +8,10 @@ import { WeekWalk } from '../../storybook/WeekWalk';
 interface Props {
   week: Week;
   onShowWeek: (monday: string | null) => void;
-  onEmail: () => void;
   onOpenForm: (form: Form) => void;
 }
 
-export function WeekHeader({ week, onShowWeek, onEmail, onOpenForm }: Props) {
+export function WeekHeader({ week, onShowWeek, onOpenForm }: Props) {
   const isCurrent = week.monday <= week.today && week.today <= week.sunday;
 
   return (
@@ -22,9 +21,7 @@ export function WeekHeader({ week, onShowWeek, onEmail, onOpenForm }: Props) {
         <button aria-label="Next week" onClick={() => onShowWeek(addDays(week.monday, 7))}>›</button>
         <h1>{formatWeek(week.monday)}</h1>
         <span className="spacer" />
-        {isCurrent
-          ? <button className="email-button" onClick={onEmail}>Email</button>
-          : <button onClick={() => onShowWeek(null)}>This week</button>}
+        {!isCurrent && <button onClick={() => onShowWeek(null)}>This week</button>}
         <MenuButton
           label="More"
           items={[
