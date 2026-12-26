@@ -19,6 +19,8 @@ export interface Week {
   today: string;
   monday: string;
   sunday: string;
+  /** Sticker choices by lowercased class or practice name. */
+  subjectAliases: Record<string, string>;
   /** The first day of any class, or null with an empty timetable. */
   classesStart: string | null;
   lessons: Lesson[];

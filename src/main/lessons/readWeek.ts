@@ -8,13 +8,14 @@ import { readLessons } from './readLessons.ts';
 import { readUnfinishedWeeks } from './readUnfinishedWeeks.ts';
 
 /** Everything the week page shows for the week starting on `monday`. */
-export function readWeek(stores: Stores, monday: string, today: string): Week {
+export function readWeek(stores: Stores, monday: string, today: string, subjectAliases: Week['subjectAliases']): Week {
   const sunday = addDays(monday, 6);
 
   return {
     today,
     monday,
     sunday,
+    subjectAliases,
     classesStart: firstClassDay(stores.classes.all()),
     lessons: readLessons(stores, monday, sunday, today),
     stillDue:

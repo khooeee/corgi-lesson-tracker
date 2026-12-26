@@ -1,5 +1,6 @@
 import { isDate } from '../../shared/isDate.ts';
 import { mondayOf } from '../../shared/mondayOf.ts';
+import type { ConfigFile } from '../ConfigFile.ts';
 import type { Stores } from '../db/Stores.ts';
 import { handle } from '../handle.ts';
 import { today } from '../today.ts';
@@ -9,8 +10,11 @@ import { readLessons } from './readLessons.ts';
 import { readWeek } from './readWeek.ts';
 
 /** Reading a week and saving notes, skips and optional done marks. */
-export function registerLessonIpc(stores: Stores): void {
-  handle('getWeek', (_event, monday) => readWeek(stores, mondayOf(monday ?? today()), today()));
+export function registerLessonIpc(stores: Stores, config: ConfigFile): void {
+  handle('getWeek', (_event, monday) => {
+    const date = today();
+    return readWeek(stores, mondayOf(monday ?? date), date, config.subjectAliases());
+  });
 
   handle('saveNotes', (_event, lesson, part, text) => {
     checkLessonPart(stores, lesson, part);

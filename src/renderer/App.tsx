@@ -10,6 +10,7 @@ import { ReminderPanel } from './features/reminder/ReminderPanel';
 import { WeekPage } from './features/week/WeekPage';
 import type { Form } from './form';
 import { PanelHint } from './panel/PanelHint';
+import { SubjectAliases } from './storybook/SubjectAliases';
 import { useWeek } from './useWeek';
 
 export function App() {
@@ -59,17 +60,19 @@ export function App() {
             <button className="plain" onClick={clearError}>Dismiss</button>
           </p>
         )}
-        <WeekPage
-          week={week}
-          selectedKey={selectedKey}
-          onSelect={(lesson) => {
-            setSelectedKey(lessonKey(lesson));
-            setForm(null);
-          }}
-          onShowWeek={setMonday}
-          onOpenForm={setForm}
-          save={save}
-        />
+        <SubjectAliases value={week.subjectAliases}>
+          <WeekPage
+            week={week}
+            selectedKey={selectedKey}
+            onSelect={(lesson) => {
+              setSelectedKey(lessonKey(lesson));
+              setForm(null);
+            }}
+            onShowWeek={setMonday}
+            onOpenForm={setForm}
+            save={save}
+          />
+        </SubjectAliases>
       </main>
       {renderPanel()}
     </div>

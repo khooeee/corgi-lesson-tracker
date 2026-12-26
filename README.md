@@ -44,7 +44,9 @@ To build the app yourself, run `npm run package` and copy it from `out/`, or `np
 
 ## Your data
 
-Everything is in `~/corgi-lesson-tracker`: `lessons.sqlite`, which also holds the timetable, copies of the files you add in `files/<class>/<day>/`, and who the email goes to and when to remind in `config.json`. Back up that folder, and copy it to move to a new Mac. Set `CORGI_DATA_ROOT` to use another one.
+Everything is in `~/corgi-lesson-tracker`, including the timetable in `lessons.sqlite`, copies of the files you add in `files/<class>/<day>/`, and settings in `config.json`. Back up that folder, and copy it to move to a new Mac. Set `CORGI_DATA_ROOT` to use another one.
+
+To choose a sticker for a class or daily practice, add `"subjectAliases": { "Number Club": "math", "Ensemble": "music" }` alongside your other settings in `config.json`. Use the full name as it appears on the timetable. Capitalization doesn't matter. The name stays the same and only the sticker changes.
 
 If you sync that folder between Macs, use the app on one at a time. While it is open, `open.lock` in the folder says on which Mac, and opening it on another one tells you so. Quit it on the first Mac and let the folder sync, or choose **Open Anyway** if it isn't running there, such as after a crash.
 
