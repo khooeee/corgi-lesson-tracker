@@ -11,8 +11,6 @@ You need a Mac with Apple Silicon (M1 or later).
 
 The app doesn't update itself. To update, quit it, then download the new version and replace the old one. Your data stays where it is.
 
-**Compose in Gmail** needs [gog](https://github.com/openclaw/gogcli), signed in to your Google account with Gmail. Without it, everything else works.
-
 ## Run from source
 
 You need [Node.js](https://nodejs.org) 22.18 or later.
@@ -30,10 +28,9 @@ To build the app yourself, run `npm run package` and copy it from `out/`, or `np
 - Click a **class** to add lesson content, write a journal entry or see its revision history. A class is late when its required journal or lesson content is still missing by its next class.
 - **Still due from last week**: unfinished classes stay on the current week until their next class.
 - **Unfinished weeks**, above the classes, has a button for each earlier week with classes that are late or to do. Click one to go there. On a later week, this week is listed too. A week drops off once its classes are done or skipped.
-- **Email**, above the current week, shows the progress of each class. **Compose in Gmail** makes a draft to the address beside **To**, which the app remembers, and opens it in your browser for you to send. Or **Copy** it and paste it into Gmail, with its tables. It has classes still due from last week and this week's classes so far, with what is done in green and what isn't in red.
 - **Edit class**, in a class's side panel, changes or removes it. A new day, or a new journal, revise or upload choice, starts in the week you choose, and earlier weeks stay as they were. Other changes show in every week. **Add class** is in the **⋯** menu above the week.
 - **Upload lesson content** and **Journal** set the required work for a class. Tick **Revise** for separate revision suggestions.
-- **Mark done** appears under **Status** when both required items are off, starting on the day of the class. It marks just that date. Click the class and choose **Undo** to clear it. These classes stay out of the corgi’s walk, email, reminders and unfinished weeks either way.
+- **Mark done** appears under **Status** when both required items are off, starting on the day of the class. It marks just that date. Click the class and choose **Undo** to clear it. These classes stay out of the corgi’s walk, reminders and unfinished weeks either way.
 - **Lesson content**, **Journal** and each day under **Revision** take notes and any number of files and links. Any one of these marks the content or journal as done.
 - **Links** open in your browser, and the app doesn't keep a copy of what they lead to.
 - **Daily practice**: enter the minutes for each day, or tick it. An empty or zero past day shows as missed.

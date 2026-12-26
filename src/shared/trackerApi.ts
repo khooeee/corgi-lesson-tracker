@@ -1,5 +1,3 @@
-import type { EmailDraft } from './emailDraft.ts';
-import type { GmailSetup } from './gmailSetup.ts';
 import type { LessonPart, LessonRef, Rating, RevisedDay } from './lesson.ts';
 import type { PracticeDetails } from './practice.ts';
 import type { ReminderSetting } from './reminderSetting.ts';
@@ -39,11 +37,6 @@ export interface TrackerApi {
   removePractice(id: number): Promise<void>;
   /** Saves the minutes of a day, or 1 for a tick. Null clears the day. */
   setPracticeDay(id: number, date: string, amount: number | null): Promise<void>;
-  getGmailSetup(): Promise<GmailSetup>;
-  /** Remembers who the email goes to. */
-  saveEmailTo(to: string): Promise<void>;
-  /** Saves a draft in Gmail and opens it in the browser. It is never sent from here. */
-  composeEmail(draft: EmailDraft): Promise<void>;
   getReminder(): Promise<ReminderSetting>;
   saveReminder(setting: ReminderSetting): Promise<void>;
   /** Shows what the reminder says right now. Today's still comes at its time. */

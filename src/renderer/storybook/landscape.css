@@ -28,19 +28,6 @@
   font: 700 26px/1 var(--body);
   padding: 0 11px 4px;
 }
-.email-button::before {
-  content: '';
-  display: inline-block;
-  vertical-align: -.02em;
-  width: .94em;
-  height: .62em;
-  margin-right: .36em;
-  border: .1em solid currentColor;
-  border-radius: .18em;
-  background: linear-gradient(34deg, transparent 44%, currentColor 45% 56%, transparent 57%) left top/51% 75%,
-              linear-gradient(-34deg, transparent 44%, currentColor 45% 56%, transparent 57%) right top/51% 75%;
-  background-repeat: no-repeat;
-}
 .week-tools h1 {
   display: flex;
   gap: .32em;

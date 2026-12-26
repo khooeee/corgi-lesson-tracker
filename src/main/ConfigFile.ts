@@ -2,8 +2,6 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import type { ReminderSetting } from '../shared/reminderSetting.ts';
 
 interface Config {
-  /** Who the email about the week goes to. */
-  emailTo?: string;
   reminder?: ReminderSetting;
   /** Local class or practice names and the subjects whose stickers they use. */
   subjectAliases?: Record<string, string>;
