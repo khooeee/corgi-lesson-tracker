@@ -37,7 +37,7 @@ async function capture(colorScheme: 'light' | 'dark') {
   const height = await page.locator('.week').evaluate(el => Math.ceil(el.getBoundingClientRect().height));
   await page.setViewportSize({ width, height });
   await page.evaluate(async () => {
-    // Freeze the sleeping corgi's z's mid-animation so every run catches the same pose.
+    // Keep the scenery still while capturing the week.
     for (const animation of document.getAnimations()) {
       animation.pause();
       animation.currentTime = 500;

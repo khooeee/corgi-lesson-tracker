@@ -7,6 +7,7 @@ Electron app for a family's lessons: weekly classes with journaling, revision an
 - `npm run typecheck` — TypeScript check.
 - `npm run package` — Electron Forge package build.
 - `npm run check` — all of the above.
+- `node --test scripts/garden.test.ts` — garden progress, backfill and seasonal stories.
 
 ## Demo screenshots
 
@@ -32,6 +33,7 @@ Electron app for a family's lessons: weekly classes with journaling, revision an
 - `src/main/files/` — copying, opening and removing a lesson's files and links. Both are rows in `files`. `src/shared/webAddress.ts` checks a link.
 - `src/renderer/App.tsx`, `useWeek.ts`, `useAutosave.ts` — layout, loading and saving, and fields that save themselves.
 - `src/renderer/storybook/` — the corgi's walk through the week, subject stickers, and artwork for day and night. `SubjectSticker.tsx` matches class and practice names, including local `subjectAliases` from `config.json` loaded with the week. `styles.css` sets the colors and type. The class and practice tables have their own styles in `features/week/` and `features/practice/`.
+- `src/shared/weekProgress.ts` counts the walk and the weekly reward. `src/main/lessons/growGarden.ts` and `src/main/db/GardenStore.ts` keep permanent pages in discovery order, including earlier completed weeks. `src/renderer/storybook/garden/` has **My Garden**, **My Storybook** and the seasonal adventures. Keep each season’s episode order stable: it determines existing pages. The illustrations are in `storybook/art/garden/`.
 - `src/renderer/MenuButton.tsx` — a ⋯ button and its menu, such as the one above the week with the Add items.
 - `src/renderer/panel/` — the hint when nothing is open, the side panel's frame, a form with its buttons, and removing after asking. `src/renderer/form.ts` lists the forms that `App.tsx` can show there.
 - `src/renderer/features/` — `week/` (page, class table, and the buttons to unfinished weeks), `lesson/` (side panel, where `SectionCard.tsx` frames each section, `PartSection.tsx` is the content or journal one, `SectionStatus.tsx` is a section's status, also used in the class table, and `PartFields.tsx` is the notes, files and links of one part), `classes/` (add and edit forms, in the same place), `practice/` (the daily practice table, and its add and edit forms in the side panel's place), and `holidays/` (the list, and the add form in the side panel's place).

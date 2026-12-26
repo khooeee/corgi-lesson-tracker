@@ -41,6 +41,20 @@
   background: url(./art/sprig.webp) center/contain no-repeat;
 }
 .week-tools h1::before { transform: scaleX(-1); }
+.week-tools .garden-link, .week-tools .book-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 6px;
+  gap: 4px;
+}
+.garden-link::before, .book-link::before {
+  content: '';
+  width: 1.6em;
+  height: 100%;
+  background: center/contain no-repeat url(./art/flowers.webp);
+}
+.book-link::before { background-image: url(./art/book.webp); }
 
 .signpost {
   position: absolute;
@@ -61,8 +75,20 @@
   font: 600 clamp(13px, 1.75cqi, 24px)/1.05 var(--display);
 }
 
+.read-story {
+  position: absolute;
+  top: 39%;
+  left: 42%;
+  translate: -50% 0;
+  background: var(--panel) var(--paper);
+  color: var(--ok);
+  font: 550 clamp(15px, 1.9cqi, 24px)/1.2 var(--display);
+  box-shadow: 0 2px 4px #30140040;
+}
+
 /* The trail ends at the corgi's heels. Leave room for the sign and the cottage. */
-.lane { position: absolute; inset: 0 32% 9% 23%; pointer-events: none; }
+.walk { position: absolute; inset: 0; pointer-events: none; }
+.lane { position: absolute; inset: 0 37% 9% 23%; pointer-events: none; }
 .lane > .corgi { left: 46%; }
 .trail { position: relative; height: 100%; }
 .trail::before, .trail::after {
@@ -83,19 +109,29 @@
   background: center bottom/contain no-repeat url(./art/trot.webp);
   filter: drop-shadow(0 3px 1.5px #52260842);
 }
-.corgi.nap { height: 51%; aspect-ratio: 690/354; background-image: url(./art/nap.webp); }
-.corgi.nap::after {
-  content: 'z ᶻ';
-  position: absolute;
-  left: 55%;
-  top: -28%;
-  transform: rotate(-20deg);
-  color: #ffce61;
-  text-shadow: 0 1px 3px #61351e;
-  font: 600 clamp(16px, 2cqi, 28px)/1 var(--display);
-}
+.corgi.happy { background-image: url(./art/garden/happy.webp); transform-origin: 50% 100%; }
 .corgi.read { background-image: url(./art/read.webp); }
 .corgi.on-holiday { background-image: url(./art/holiday.webp); }
+
+.seedling {
+  position: absolute;
+  right: 1%;
+  bottom: 4%;
+  width: 13%;
+  filter: drop-shadow(0 2px 2px #52260866);
+}
+.seedling .plant { position: relative; display: block; width: 100%; transform-origin: bottom; }
+.seedling.seed .plant { scale: .55; }
+.seedling.leaves .plant { scale: .78; }
+.seedling .visitor { position: absolute; width: 56%; left: -12%; bottom: 38%; }
+.seedling.bloom .visitor { z-index: 1; width: 75%; left: -48%; bottom: 0; }
+.flower-trail { position: absolute; inset: auto 38% 0 23%; display: flex; justify-content: space-around; }
+.flower-trail i { width: 11%; aspect-ratio: 1; background: url(./art/flowers.webp) bottom/contain no-repeat; transform-origin: bottom; }
+.flower-trail i:nth-child(even) { scale: -.75 .75; }
+.flower-trail i:nth-child(2) { --delay: .12s; }
+.flower-trail i:nth-child(3) { --delay: .24s; }
+.flower-trail i:nth-child(4) { --delay: .36s; }
+.flower-trail i:nth-child(5) { --delay: .48s; }
 
 @container (width < 760px) {
   .week-tools { gap: 6px; }
@@ -103,19 +139,36 @@
   .week-tools h1::before, .week-tools h1::after { display: none; }
   .signpost { height: 62%; left: 1%; }
   .corgi { height: 67%; }
-  .corgi.nap { height: 45%; }
+  .garden-link span { display: none; }
+  .seedling.bloom .visitor { left: -32%; }
+}
+@container (width < 570px) {
+  .week-tools { gap: 4px; }
+  .week-tools h1 { font-size: 18px; margin-left: 2px; }
+  .week-tools > button { padding-inline: 5px; flex-shrink: 0; }
+  .lane { right: 40%; }
+  .flower-trail { right: 41%; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .trail { transition: width .84s ease-in-out; }
   .corgi.walking { animation: trot .21s steps(1) infinite; }
-  .corgi.nap::after { animation: doze 2.2s ease-in-out 2; }
+  .seedling .plant { transition: scale .4s; }
+  .celebrate .happy { animation: wiggle .46s ease-out 2; }
+  .week-header:has(.celebrate) .read-story { animation: reveal .3s 1.4s both; }
+  .celebrate .flower-trail i { animation: bloom .52s var(--delay, 0s) both; }
+  .celebrate .seedling .plant { animation: bloom .52s .72s both; }
+  .celebrate .visitor { animation: bloom .48s 1.08s both; }
 }
 @keyframes trot {
   50% { background-image: url(./art/step.webp); }
 }
-@keyframes doze {
-  0% { opacity: 0; translate: -4px 6px; }
-  45% { opacity: 1; }
-  100% { opacity: 0; translate: 5px -6px; }
+@keyframes reveal { from { opacity: 0; } }
+@keyframes bloom {
+  from { transform: scale(0); }
+  70% { transform: scale(1.12); }
+}
+@keyframes wiggle {
+  30% { transform: translateY(-10%) rotate(-7deg); }
+  70% { transform: rotate(4deg); }
 }

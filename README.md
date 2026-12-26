@@ -24,7 +24,9 @@ To build the app yourself, run `npm run package` and copy it from `out/`, or `np
 
 ## Use
 
-- **The corgi’s walk** shows how many of this week’s classes are done. The corgi heads home as you finish classes and naps when they’re all done. Skipped classes and classes that need no work don’t count. The scenery follows your Mac’s appearance and respects Reduce Motion.
+- **The corgi’s walk** shows how many of this week’s classes are done. As the corgi heads home, a seedling grows by the cottage. Finish the walk to meet a visitor and choose **Read story**. Skipped classes, classes that need no work, revision and daily practice don’t count. The scenery follows your Mac’s appearance and respects Reduce Motion.
+- **My Garden** (flowers) keeps a plant and a friend for every completed week, including earlier weeks. Choose one to read its story. A new clearing opens every twelve weeks you finish. Missing a week or editing old work never takes a discovery away.
+- **My Storybook** (book) lets you turn the pages by date, return to a discovery in **My Garden**, or **Revisit week** to see its lessons. Each season has three adventures, told across fourteen episodes before they repeat. The week’s Monday sets the season. Finishing an older week adds the next episode for that season without changing other pages.
 - Click a **class** to add lesson content, write a journal entry or see its revision history. A class is late when its required journal or lesson content is still missing by its next class.
 - **Still due from last week**: unfinished classes stay on the current week until their next class.
 - **Unfinished weeks**, above the classes, has a button for each earlier week with classes that are late or to do. Click one to go there. On a later week, this week is listed too. A week drops off once its classes are done or skipped.
@@ -82,7 +84,7 @@ The first run downloads Playwright’s headless Chromium if needed. The command 
 
 - `corgi-lesson-tracker.png` — the card for X, with the daytime timetable and the walk home at night.
 - `day.png` — the full app on Thursday, with three of five classes done.
-- `night.png` — the full app on Friday, with all five done and the corgi asleep.
+- `night.png` — the full app on Friday, with all five done and a visitor by the cottage.
 
 The screenshots always use a fictional week in an in-memory database. They never use your lessons, settings or `CORGI_DATA_ROOT`. To change the sample week, edit [demoWeek.ts](scripts/screenshots/demoWeek.ts).
 

@@ -1,0 +1,105 @@
+.garden-book {
+  width: min(94vw, 150vh, 1160px);
+  max-height: 94vh;
+  padding: 0;
+  background: var(--panel) var(--paper);
+  color: var(--text);
+  border: 2px solid var(--border);
+  border-radius: 22px;
+  box-shadow: 0 16px 70px #180c0866;
+  container-type: inline-size;
+  overscroll-behavior: contain;
+}
+.garden-book::backdrop { background: #11192977; backdrop-filter: blur(4px); }
+.garden-book header, .garden-book footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 16px;
+  text-align: center;
+}
+.garden-book header { font: 500 clamp(18px, 2.3cqi, 24px) var(--display); }
+.garden-book header button { background: transparent; border-color: transparent; font-weight: 550; }
+.garden-book header button[aria-pressed="true"] { color: var(--ok); background: var(--picked) var(--paper); }
+.garden-book footer { font-size: clamp(14px, 1.6cqi, 18px); min-height: 54px; }
+.garden-book footer p { flex: 1; }
+.garden-book select { min-width: 0; max-width: 52%; }
+.garden-book img { pointer-events: none; user-select: none; }
+.first-page { padding-block: 7cqi; }
+.first-page::before { content: ''; display: block; height: 18cqi; margin-bottom: 16px; background: url(../art/read.webp) center/contain no-repeat; }
+
+/* Each clearing is a single painting. Plot positions are measured from the foot of each plant. */
+.cottage-garden, .illustration { position: relative; background: center/cover url(../art/garden/garden.webp); }
+@media (prefers-color-scheme: dark) {
+  .cottage-garden, .illustration { background-image: url(../art/garden/dusk.webp); }
+}
+.cottage-garden { aspect-ratio: 1800/860; overflow: hidden; }
+.cottage-garden img, .illustration img { position: absolute; filter: drop-shadow(0 3px 2px #38270656); }
+.gardener { left: 43%; bottom: 14%; width: 12%; }
+.first-seed { bottom: 15%; left: 58%; width: 11%; }
+.plot {
+  position: absolute;
+  width: 15%;
+  aspect-ratio: 1.45;
+  translate: -50% -94%;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+.plot .plant { width: 73%; bottom: 0; left: 0; }
+.plot:nth-child(even) .plant { scale: -1 1; }
+.plot:nth-child(3n) .plant { width: 64%; }
+.plot .visitor { width: 52%; right: 0; bottom: -4%; }
+.plot .pond { left: -12%; width: 122%; bottom: -14%; }
+.plot:focus-visible, .plot:hover { outline: 3px solid #fff5b7; outline-offset: 2px; border-radius: 55%; }
+.plot[aria-current="true"]::before {
+  content: '';
+  position: absolute;
+  inset: -18%;
+  background: radial-gradient(ellipse, #fffcd7 20%, #ffdf69ab 43%, transparent 70%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .plot .visitor { transform-origin: bottom; transition: transform .25s ease-out; }
+  .plot[aria-current="true"] .visitor { animation: greet 1s ease-out 2; }
+  .plot:hover .visitor, .plot:focus-visible .visitor { transform: translateY(-12%) rotate(-7deg); }
+}
+
+@keyframes greet {
+  35% { translate: 0 -10%; rotate: 5deg; }
+  65% { rotate: -4deg; }
+}
+
+/* Two facing paper pages with a soft crease between them. */
+.story {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  border-block: 1px solid var(--rule);
+  background: linear-gradient(90deg, transparent 43%, #63350924 49%, #502a1247 50%, #63350915 51%, transparent 57%);
+}
+.illustration {
+  margin: 2cqi;
+  aspect-ratio: 1.12;
+  background-position: 91% center;
+  mask: radial-gradient(ellipse closest-side, black 88%, transparent 100%);
+}
+.illustration[data-season="Winter"] { background-image: url(../art/garden/snow-garden.webp); }
+.illustration[data-season="Autumn"] { background-image: url(../art/garden/autumn-garden.webp); }
+@media (prefers-color-scheme: dark) {
+  .illustration[data-season="Winter"] { background-image: url(../art/garden/snow-dusk.webp); }
+  .illustration[data-season="Autumn"] { background-image: url(../art/garden/autumn-dusk.webp); }
+}
+.illustration .plant { width: 45%; right: 12%; bottom: 30%; }
+.illustration .hero { width: 47%; left: 7%; bottom: 20%; }
+.illustration .guest { width: 19%; left: 27%; bottom: 56%; }
+.illustration .visitor { width: 33%; right: 15%; bottom: 16%; }
+.illustration .posy { width: 23%; left: 16%; bottom: 4%; }
+.illustration .pond { width: 70%; right: -2%; bottom: 14%; }
+.story-text { text-align: center; text-wrap: balance; padding: 3cqi 4cqi; }
+.story-text strong { color: var(--ok); font-size: clamp(14px, 1.65cqi, 19px); }
+.story-text h2 { margin: 1.2cqi 0 1.6cqi; font-size: 3.5cqi; line-height: 1.06; color: var(--accent); }
+.story-text p { font: 500 clamp(17px, 2.1cqi, 25px)/1.42 Georgia, serif; }
+.keepsake { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 1.6cqi 0; color: var(--muted); font-size: 1.65cqi; }
+.keepsake img { width: 4.7cqi; }
+.story-text button { font-size: clamp(14px, 1.6cqi, 18px); }
