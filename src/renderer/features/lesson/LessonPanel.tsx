@@ -29,9 +29,6 @@ export function LessonPanel({ lesson, today, onRevise, save, onEditClass, onClos
       onClose={onClose}
     >
       <div className="actions">
-        {lesson.markedDone && (
-          <button onClick={() => void save(window.tracker.setMarkedDone(lesson, false))}>Undo</button>
-        )}
         {skip?.by !== 'holiday' && (
           <button onClick={() => void save(window.tracker.setSkipped(lesson, !skip))}>
             {skip ? 'Don’t skip this class' : 'Skip this class'}
@@ -39,6 +36,9 @@ export function LessonPanel({ lesson, today, onRevise, save, onEditClass, onClos
         )}
         <button className="at-end" onClick={onEditClass}>Edit class</button>
       </div>
+      {lesson.markedDone && (
+        <button onClick={() => void save(window.tracker.setMarkedDone(lesson, false))}>Undo</button>
+      )}
       {lesson.markedDone === false && !weeklyClass.revise && (
         <button className="primary" onClick={() => void save(window.tracker.setMarkedDone(lesson, true))}>
           Mark done
