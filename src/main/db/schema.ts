@@ -24,7 +24,7 @@ const SCHEDULES = `
     to_date TEXT,
     weekday INTEGER NOT NULL CHECK (weekday BETWEEN 1 AND 7),
     journal INTEGER NOT NULL DEFAULT 1 CHECK (journal IN (0, 1)),
-    revisions INTEGER NOT NULL DEFAULT 2 CHECK (revisions BETWEEN 0 AND 6),
+    revise INTEGER NOT NULL DEFAULT 1 CHECK (revise IN (0, 1)),
     upload INTEGER NOT NULL DEFAULT 0 CHECK (upload IN (0, 1)),
     PRIMARY KEY (class_id, from_date),
     CHECK (to_date >= from_date)
@@ -83,6 +83,35 @@ export const DONE_MARKS = `
   ) STRICT;
 `;
 
+const RATING = "rating TEXT CHECK (rating IN ('Hard', 'Good', 'Easy'))";
+
+const FINISHED_REVISIONS = `
+  CREATE TABLE finished_revisions (
+    class_id TEXT NOT NULL,
+    lesson_date TEXT NOT NULL,
+    PRIMARY KEY (class_id, lesson_date)
+  ) STRICT;
+`;
+
+/** Keep lessons that met their own target finished before replacing the targets with a checkbox. */
+export const ADAPTIVE_REVISION = `
+  ALTER TABLE revisions ADD COLUMN ${RATING};
+  ${FINISHED_REVISIONS}
+  INSERT INTO finished_revisions (class_id, lesson_date)
+    SELECT r.class_id, r.lesson_date FROM revisions r
+    JOIN schedules s ON s.class_id = r.class_id AND r.lesson_date >= s.from_date
+      AND (s.to_date IS NULL OR r.lesson_date <= s.to_date)
+    WHERE s.revisions > 0
+    GROUP BY r.class_id, r.lesson_date, s.revisions
+    HAVING COUNT(*) >= s.revisions;
+
+  ALTER TABLE schedules RENAME TO old_schedules;
+  ${SCHEDULES}
+  INSERT INTO schedules (class_id, from_date, to_date, weekday, journal, revise, upload)
+    SELECT class_id, from_date, to_date, weekday, journal, revisions > 0, upload FROM old_schedules;
+  DROP TABLE old_schedules;
+`;
+
 /** Every table in a new database file. */
 export const SCHEMA = `
   ${CLASSES}
@@ -92,9 +121,11 @@ export const SCHEMA = `
     class_id TEXT NOT NULL,
     lesson_date TEXT NOT NULL,
     revised_on TEXT NOT NULL,
+    ${RATING},
     PRIMARY KEY (class_id, lesson_date, revised_on),
     CHECK (revised_on > lesson_date)
   ) STRICT;
+  ${FINISHED_REVISIONS}
   ${FILES}
   CREATE TABLE skips (
     class_id TEXT NOT NULL,

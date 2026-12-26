@@ -13,7 +13,7 @@ interface Row {
   first_date: string;
   weekday: number;
   journal: number;
-  revisions: number;
+  revise: number;
   upload: number;
 }
 
@@ -43,7 +43,7 @@ export class ClassStore {
       endsAt: row.ends_at,
       startsOn: row.first_date,
       journal: row.journal === 1,
-      revisions: row.revisions,
+      revise: row.revise === 1,
       upload: row.upload === 1,
       from: row.from_date,
       to: row.to_date,
@@ -51,7 +51,7 @@ export class ClassStore {
   }
 
   /** Returns the new class's id. */
-  add({ name, program, weekday, startsAt, endsAt, startsOn, journal, revisions, upload }: ClassDetails): string {
+  add({ name, program, weekday, startsAt, endsAt, startsOn, journal, revise, upload }: ClassDetails): string {
     // Removed classes keep their row here, so their ids are never used again.
     const taken = new Set(this.#db.prepare('SELECT id FROM classes').all().map((row) => String(row.id)));
     const id = newClassId(name, taken);
@@ -60,10 +60,10 @@ export class ClassStore {
       .run(id, name, program ?? null, startsAt, endsAt);
     this.#db
       .prepare(
-        `INSERT INTO schedules (class_id, from_date, weekday, journal, revisions, upload)
+        `INSERT INTO schedules (class_id, from_date, weekday, journal, revise, upload)
          VALUES (?, ?, ?, ?, ?, ?)`,
       )
-      .run(id, startsOn, weekday, Number(journal), revisions, Number(upload));
+      .run(id, startsOn, weekday, Number(journal), Number(revise), Number(upload));
     return id;
   }
 
@@ -86,7 +86,7 @@ export class ClassStore {
   }
 
   /** Changes its day or what it needs from `from` on. Whatever isn't in `changes` stays as each week has it. */
-  setSchedule(id: string, { weekday, journal, revisions, upload }: Partial<ClassSchedule>, from: string): void {
+  setSchedule(id: string, { weekday, journal, revise, upload }: Partial<ClassSchedule>, from: string): void {
     this.#splitAt(id, from);
     const orKeep = (value?: number | boolean) => (value === undefined ? null : Number(value));
     this.#db
@@ -94,7 +94,7 @@ export class ClassStore {
         `UPDATE schedules SET
            weekday = COALESCE(:weekday, weekday),
            journal = COALESCE(:journal, journal),
-           revisions = COALESCE(:revisions, revisions),
+           revise = COALESCE(:revise, revise),
            upload = COALESCE(:upload, upload)
          WHERE class_id = :id AND from_date >= :from`,
       )
@@ -103,7 +103,7 @@ export class ClassStore {
         from,
         weekday: orKeep(weekday),
         journal: orKeep(journal),
-        revisions: orKeep(revisions),
+        revise: orKeep(revise),
         upload: orKeep(upload),
       });
   }
@@ -119,8 +119,8 @@ export class ClassStore {
     const across = 'class_id = :id AND from_date < :from AND (to_date IS NULL OR to_date >= :from)';
     this.#db
       .prepare(
-        `INSERT INTO schedules (class_id, from_date, to_date, weekday, journal, revisions, upload)
-         SELECT class_id, :from, to_date, weekday, journal, revisions, upload FROM schedules WHERE ${across}`,
+        `INSERT INTO schedules (class_id, from_date, to_date, weekday, journal, revise, upload)
+         SELECT class_id, :from, to_date, weekday, journal, revise, upload FROM schedules WHERE ${across}`,
       )
       .run({ id, from });
     this.#db.prepare(`UPDATE schedules SET to_date = date(:from, '-1 day') WHERE ${across}`).run({ id, from });

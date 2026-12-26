@@ -58,7 +58,7 @@
 }
 .lesson .class { width: 31%; text-align: left; padding-inline: 1.1em; }
 .lesson td:last-child { width: 16%; }
-.lesson .mark-done { padding: .25em .4em; font-size: .9em; white-space: nowrap; }
+.lesson :is(.mark-done, .revise) { padding: .25em .4em; font-size: .9em; white-space: nowrap; }
 .lesson.skipped button.link { color: var(--muted); }
 .lesson:hover td, .lesson.selected td { background: var(--picked) var(--paper); }
 .lesson.selected .time { box-shadow: inset 4px 0 var(--ok); }

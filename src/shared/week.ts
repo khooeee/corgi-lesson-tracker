@@ -26,6 +26,8 @@ export interface Week {
   lessons: Lesson[];
   /** Unfinished lessons from last week whose next class hasn't come round yet. Only on the current week. */
   stillDue: Lesson[];
+  /** Today's suggestions can come from any week. */
+  suggestions: Lesson[];
   /** Every week before the current one with classes to finish, earliest first. On a later week, the current one too. */
   unfinishedWeeks: UnfinishedWeek[];
   /** What is practiced every day. */

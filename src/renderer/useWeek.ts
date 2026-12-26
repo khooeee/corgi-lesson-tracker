@@ -8,24 +8,27 @@ export function useWeek(monday: string | null) {
   const [week, setWeek] = useState<Week | null>(null);
   const [error, setError] = useState<string | null>(null);
   const latest = useRef(0);
+  // A note saved while leaving a suggested lesson may finish after we return to this week.
+  const visibleMonday = useRef(monday);
 
   const refresh = useCallback(async () => {
     const request = ++latest.current;
     try {
-      const loaded = await window.tracker.getWeek(monday);
+      const loaded = await window.tracker.getWeek(visibleMonday.current);
       // A slower answer for a week the user already left must not replace the newer one.
       if (request === latest.current) setWeek(loaded);
     } catch (problem) {
       setError(errorText(problem));
     }
-  }, [monday]);
+  }, []);
 
   useEffect(() => {
+    visibleMonday.current = monday;
     void refresh();
     // The day may have changed while the app was in the background.
     window.addEventListener('focus', refresh);
     return () => window.removeEventListener('focus', refresh);
-  }, [refresh]);
+  }, [monday, refresh]);
 
   const save: Save = useCallback(
     async (change) => {

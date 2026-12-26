@@ -3,7 +3,6 @@ import { addDays } from '../../../shared/addDays';
 import { classProblem } from '../../../shared/classProblem';
 import { formatDay } from '../../../shared/formatDay';
 import { isDate } from '../../../shared/isDate';
-import { usualRevisions } from '../../../shared/usualRevisions';
 import type { Week } from '../../../shared/week';
 import { weekdayOf } from '../../../shared/weekdayOf';
 import type { ClassDetails } from '../../../shared/weeklyClass';
@@ -28,7 +27,7 @@ export function AddClassPanel({ week, save, onClose }: Props) {
     // Not earlier than today, so a new class isn't already behind.
     startsOn: week.monday > week.today ? week.monday : week.today,
     journal: true,
-    revisions: usualRevisions,
+    revise: true,
     upload: false,
   }));
   const { startsOn, weekday } = details;

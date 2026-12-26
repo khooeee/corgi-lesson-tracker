@@ -12,14 +12,14 @@ export interface ClassDetails {
   startsOn: string;
   /** Whether every lesson needs a journal entry. */
   journal: boolean;
-  /** How many different days every lesson must be revised, all after the lesson's own day. 0 when it needn't be. */
-  revisions: number;
+  /** Whether to suggest revising each lesson after the day of the class. */
+  revise: boolean;
   /** Whether every lesson needs its content uploaded, such as a recording or a summary. */
   upload: boolean;
 }
 
 /** What can change from some week on. The rest of a class is the same in every week. */
-export type ClassSchedule = Pick<ClassDetails, 'weekday' | 'journal' | 'revisions' | 'upload'>;
+export type ClassSchedule = Pick<ClassDetails, 'weekday' | 'journal' | 'revise' | 'upload'>;
 
 /**
  * One line of the timetable, over the days it stays the same. A class that changed its day, or what it

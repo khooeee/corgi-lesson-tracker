@@ -1,6 +1,6 @@
 import type { EmailDraft } from './emailDraft.ts';
 import type { GmailSetup } from './gmailSetup.ts';
-import type { LessonPart, LessonRef, RevisedDay } from './lesson.ts';
+import type { LessonPart, LessonRef, Rating, RevisedDay } from './lesson.ts';
 import type { PracticeDetails } from './practice.ts';
 import type { ReminderSetting } from './reminderSetting.ts';
 import type { Holiday, Week } from './week.ts';
@@ -11,7 +11,8 @@ export interface TrackerApi {
   /** The week starting on `monday`, or the current one. */
   getWeek(monday: string | null): Promise<Week>;
   saveNotes(lesson: LessonRef, part: LessonPart, text: string): Promise<void>;
-  addRevision(lesson: LessonRef, day: RevisedDay): Promise<void>;
+  rateRevision(lesson: LessonRef, day: RevisedDay, rating: Rating): Promise<void>;
+  setRevisionFinished(lesson: LessonRef, finished: boolean): Promise<void>;
   /** Asks first when the day has anything added to it, which goes too. */
   removeRevision(lesson: LessonRef, day: RevisedDay): Promise<void>;
   setSkipped(lesson: LessonRef, skipped: boolean): Promise<void>;

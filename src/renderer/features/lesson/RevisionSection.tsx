@@ -1,6 +1,6 @@
-import type { Lesson, RevisedDay } from '../../../shared/lesson';
+import { hasDayToAdd } from '../../../shared/hasDayToAdd';
+import type { Lesson } from '../../../shared/lesson';
 import type { Save } from '../../save';
-import { AddRevisionDay } from './AddRevisionDay';
 import { RevisionDay } from './RevisionDay';
 import { SectionCard } from './SectionCard';
 
@@ -8,24 +8,39 @@ interface Props {
   lesson: Lesson;
   today: string;
   save: Save;
+  onRevise: () => void;
 }
 
-/** The days this lesson was revised. Each day counts once, and the lesson's own day doesn't count. */
-export function RevisionSection({ lesson, today, save }: Props) {
-  const add = async (added: RevisedDay) => {
-    await save(window.tracker.addRevision(lesson, added));
-  };
+/** Finishing pauses suggestions for this lesson alone. Its history stays available. */
+export function RevisionSection({ lesson, today, save, onRevise }: Props) {
+  const { revision, revisions, revisionFinished, weeklyClass, skip, date } = lesson;
+  const canRevise = revision && hasDayToAdd(lesson, today);
+  const revisedToday = revisions.at(-1)?.day === today;
 
   return (
-    <SectionCard title="Revised" lesson={lesson} section="revised">
-      {lesson.revisedOn.length > 0 && (
+    <SectionCard title="Revision" lesson={lesson} section="revised">
+      {revision?.suggestFinish && (
+        <p className="finish-hint">You remembered this twice, at least two weeks apart. Ready to finish?</p>
+      )}
+      {weeklyClass.revise && !skip && date <= today && (
+        <div className="actions">
+          {canRevise && !revisedToday && <button className="primary" onClick={onRevise}>Revise</button>}
+          <button
+            className={revision?.suggestFinish ? 'primary' : ''}
+            onClick={() => void save(window.tracker.setRevisionFinished(lesson, !revisionFinished))}
+          >
+            {revisionFinished ? 'Resume revising' : 'Finish revising'}
+          </button>
+          {canRevise && revisedToday && <button className="link" onClick={onRevise}>Log an earlier day</button>}
+        </div>
+      )}
+      {revisions.length > 0 && (
         <ul className="revision-days">
-          {lesson.revisedOn.map((revised) => (
-            <RevisionDay key={revised} lesson={lesson} day={revised} save={save} />
+          {revisions.toReversed().map((entry) => (
+            <RevisionDay key={entry.day} lesson={lesson} entry={entry} save={save} />
           ))}
         </ul>
       )}
-      <AddRevisionDay lesson={lesson} today={today} onAdd={add} />
     </SectionCard>
   );
 }
