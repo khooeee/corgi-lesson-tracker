@@ -1,6 +1,5 @@
 import type { LessonPart, LessonRef, Rating, RevisedDay } from './lesson.ts';
 import type { PracticeDetails } from './practice.ts';
-import type { ReminderSetting } from './reminderSetting.ts';
 import type { Holiday, Week } from './week.ts';
 import type { ClassDetails } from './weeklyClass.ts';
 
@@ -37,8 +36,4 @@ export interface TrackerApi {
   removePractice(id: number): Promise<void>;
   /** Saves the minutes of a day, or 1 for a tick. Null clears the day. */
   setPracticeDay(id: number, date: string, amount: number | null): Promise<void>;
-  getReminder(): Promise<ReminderSetting>;
-  saveReminder(setting: ReminderSetting): Promise<void>;
-  /** Shows what the reminder says right now. Today's still comes at its time. */
-  showReminder(): Promise<void>;
 }

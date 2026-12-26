@@ -28,7 +28,6 @@ export function WeekHeader({ week, onShowWeek, onOpenForm }: Props) {
             { label: 'Add class', onSelect: () => onOpenForm('addClass') },
             { label: 'Add daily practice', onSelect: () => onOpenForm('addPractice') },
             { label: 'Add holiday', onSelect: () => onOpenForm('addHoliday') },
-            { label: 'Set daily reminder', onSelect: () => onOpenForm('reminder') },
           ]}
         />
       </div>

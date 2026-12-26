@@ -3,7 +3,6 @@ import { ClassStore } from './ClassStore.ts';
 import { HolidayStore } from './HolidayStore.ts';
 import { LessonStore } from './LessonStore.ts';
 import { PracticeStore } from './PracticeStore.ts';
-import { ReminderStore } from './ReminderStore.ts';
 
 /** Everything the app saves, over one database. */
 export class Stores {
@@ -12,7 +11,6 @@ export class Stores {
   readonly lessons: LessonStore;
   readonly holidays: HolidayStore;
   readonly practices: PracticeStore;
-  readonly reminders: ReminderStore;
 
   constructor(db: DatabaseSync) {
     this.#db = db;
@@ -20,7 +18,6 @@ export class Stores {
     this.lessons = new LessonStore(db);
     this.holidays = new HolidayStore(db);
     this.practices = new PracticeStore(db);
-    this.reminders = new ReminderStore(db);
   }
   /** Saves everything `change` does, or nothing when it throws. */
   transaction(change: () => void): void {

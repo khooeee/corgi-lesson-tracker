@@ -1,13 +1,6 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import type { ReminderSetting } from '../shared/reminderSetting.ts';
+import { readFileSync } from 'node:fs';
 
-interface Config {
-  reminder?: ReminderSetting;
-  /** Local class or practice names and the subjects whose stickers they use. */
-  subjectAliases?: Record<string, string>;
-}
-
-/** The app's settings, in a file that can also be edited by hand. */
+/** The app's settings, in a file that is edited by hand. */
 export class ConfigFile {
   readonly #file: string;
 
@@ -15,19 +8,13 @@ export class ConfigFile {
     this.#file = file;
   }
 
-  read(): Config {
-    if (!existsSync(this.#file)) return {};
-    try {
-      return JSON.parse(readFileSync(this.#file, 'utf8'));
-    } catch (error) {
-      throw new Error(`Can’t read ${this.#file}. Fix or delete it.`, { cause: error });
-    }
-  }
-
-  /** A problem with the settings should never stop the timetable from opening. */
+  /**
+   * Local class or practice names and the subjects whose stickers they use.
+   * A missing file or a problem with it should never stop the timetable from opening.
+   */
   subjectAliases(): Record<string, string> {
     try {
-      const aliases = this.read().subjectAliases;
+      const aliases: unknown = JSON.parse(readFileSync(this.#file, 'utf8')).subjectAliases;
       if (!aliases || typeof aliases !== 'object' || Array.isArray(aliases)) return {};
       return Object.fromEntries(
         Object.entries(aliases)
@@ -37,10 +24,5 @@ export class ConfigFile {
     } catch {
       return {};
     }
-  }
-
-  /** Changes some settings and keeps the others. */
-  save(changes: Config): void {
-    writeFileSync(this.#file, `${JSON.stringify({ ...this.read(), ...changes }, null, 2)}\n`);
   }
 }
