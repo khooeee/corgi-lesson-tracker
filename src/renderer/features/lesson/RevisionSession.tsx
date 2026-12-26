@@ -6,6 +6,7 @@ import { ratings, type Lesson, type Rating } from '../../../shared/lesson';
 import { SidePanel } from '../../panel/SidePanel';
 import type { Save } from '../../save';
 import { PartFields } from './PartFields';
+import { ratingHint } from './ratingHint';
 import { RevisionMaterials } from './RevisionMaterials';
 
 const descriptions: Record<Rating, string> = {
@@ -57,7 +58,12 @@ export function RevisionSession({ lesson, today, save, onLesson, onClose }: Prop
         <section className="rating">
           <h3>How did you do from memory?</h3>
           {ratings.map((rating) => (
-            <button key={rating} disabled={!canRate || saving} onClick={() => void rate(rating)}>
+            <button
+              key={rating}
+              title={canRate ? ratingHint(lesson, day, rating) : undefined}
+              disabled={!canRate || saving}
+              onClick={() => void rate(rating)}
+            >
               <strong>{rating}</strong> {descriptions[rating]}
             </button>
           ))}
