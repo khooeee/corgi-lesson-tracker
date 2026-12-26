@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { formatClassTime } from '../../../shared/formatClassTime';
 import { formatDay } from '../../../shared/formatDay';
 import { hasContent } from '../../../shared/hasContent';
@@ -22,12 +21,6 @@ interface Props {
 export function LessonPanel({ lesson, today, onRevise, save, onEditClass, onClose }: Props) {
   const { weeklyClass, skip, progress, revisions } = lesson;
 
-  const revision = (weeklyClass.revise || revisions.length > 0) && (
-    <RevisionSection lesson={lesson} today={today} save={save} onRevise={onRevise} />
-  );
-  // Keep the section in place when finishing, resuming or changing a rating.
-  const [revisionFirst] = useState(lesson.revision?.ready || revisions.at(-1)?.day === today);
-
   return (
     <SidePanel
       title={weeklyClass.name}
@@ -48,10 +41,11 @@ export function LessonPanel({ lesson, today, onRevise, save, onEditClass, onClos
       </div>
 
       {/* What was saved before a class stopped needing it still shows. */}
-      {revisionFirst && revision}
       {(weeklyClass.upload || hasContent(lesson, 'content')) && <PartSection lesson={lesson} part="content" save={save} />}
       {(weeklyClass.journal || progress.journaled) && <PartSection lesson={lesson} part="journal" save={save} />}
-      {!revisionFirst && revision}
+      {(weeklyClass.revise || revisions.length > 0) && (
+        <RevisionSection lesson={lesson} today={today} save={save} onRevise={onRevise} />
+      )}
     </SidePanel>
   );
 }
