@@ -11,7 +11,7 @@ import { registerReminderIpc } from './reminder/registerReminderIpc.ts';
 
 /** Answers everything the window asks for. `root` is the data folder. */
 export function registerIpc(root: string, stores: Stores, config: ConfigFile): void {
-  registerLessonIpc(stores);
+  registerLessonIpc(stores, config);
   registerRevisionIpc(root, stores);
   registerFileIpc(root, stores);
   registerClassIpc(stores);
