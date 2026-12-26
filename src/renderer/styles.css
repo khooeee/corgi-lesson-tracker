@@ -73,7 +73,14 @@ input, textarea, select {
 }
 textarea { width: 100%; resize: vertical; }
 
-main { height: 100%; overflow: auto; isolation: isolate; }
+/* Reserve the panel's column even when it's empty so the week stays in place. */
+.app {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-rows: minmax(0, 1fr);
+}
+main { overflow: auto; border-right: 1px solid var(--border); }
 .week {
   --gutter: clamp(12px, 1.6vw, 24px);
   container-type: inline-size;
@@ -119,11 +126,10 @@ main { height: 100%; overflow: auto; isolation: isolate; }
 /* Looks like a Gmail message, so it stays light in dark mode. */
 .email-preview { overflow: auto; padding: 16px; border: 1px solid var(--border); border-radius: 8px; background: #ffffff; color: #222222; color-scheme: light; font: 13px/1.5 Arial, sans-serif; }
 
-.side-panel {
-  position: fixed;
-  inset: 0 0 0 auto;
-  width: 360px;
-  height: 100%;
+.side-panel[open] {
+  position: static;
+  width: auto;
+  height: auto;
   margin: 0;
   overflow: auto;
   overscroll-behavior: contain;
@@ -132,19 +138,8 @@ main { height: 100%; overflow: auto; isolation: isolate; }
   align-content: start;
   padding: 20px;
   color: var(--text);
-  background: var(--bg) var(--paper);
+  background: transparent;
   border: 0;
-  border-left: 1px solid var(--border);
-  box-shadow: -6px 0 22px rgb(0 0 0 / 16%);
-}
-/* Slide only when the panel opens or closes. Switching classes stays in place. */
-::view-transition-group(side-panel) { animation-duration: 0s; }
-@media (prefers-reduced-motion: no-preference) {
-  ::view-transition-new(side-panel):only-child { animation: slide-panel .18s ease-out; }
-  ::view-transition-old(side-panel):only-child { animation: slide-panel .14s ease-out reverse; }
-}
-@keyframes slide-panel {
-  from { transform: translateX(100%); }
 }
 .side-panel header { display: flex; align-items: start; gap: 8px; }
 .side-panel header div { flex: 1; overflow-wrap: anywhere; }
