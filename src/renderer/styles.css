@@ -73,7 +73,7 @@ input, textarea, select {
 }
 textarea { width: 100%; resize: vertical; }
 
-/* Reserve the panel's column even when it's empty so the week stays in place. */
+/* Keep the week in place when the hint gives way to a lesson or form. */
 .app {
   height: 100%;
   display: grid;
@@ -125,6 +125,19 @@ main { overflow: auto; border-right: 1px solid var(--border); }
 .email-dialog input:disabled { opacity: 0.5; }
 /* Looks like a Gmail message, so it stays light in dark mode. */
 .email-preview { overflow: auto; padding: 16px; border: 1px solid var(--border); border-radius: 8px; background: #ffffff; color: #222222; color-scheme: light; font: 13px/1.5 Arial, sans-serif; }
+
+.panel-hint {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 0 44px;
+  text-align: center;
+  text-wrap: balance;
+}
+.panel-hint img { width: 176px; height: 144px; object-fit: contain; margin-bottom: 12px; }
+.panel-hint h2 { font-size: 24px; }
+.panel-hint p { color: var(--muted); font-size: 16px; }
 
 .side-panel[open] {
   position: static;
