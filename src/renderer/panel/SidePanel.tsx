@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { ViewTransition, type ReactNode } from 'react';
 
 interface Props {
   title: string;
@@ -10,19 +10,31 @@ interface Props {
   children: ReactNode;
 }
 
-/** What shows beside the week, under a title and a button to close it. */
+/** A non-modal dialog lets Escape close the panel while the week stays clickable. */
 export function SidePanel({ title, subtitle, badge, onClose, children }: Props) {
   return (
-    <aside aria-label={title}>
-      <header>
-        <div>
-          <h2>{title}</h2>
-          {subtitle && <span className="muted">{subtitle}</span>}
-        </div>
-        {badge}
-        <button className="plain" aria-label="Close" onClick={onClose}>✕</button>
-      </header>
-      {children}
-    </aside>
+    <ViewTransition name="side-panel">
+      <dialog
+        className="side-panel"
+        open
+        closedby="closerequest"
+        aria-label={title}
+        onCancel={(event) => {
+          // Keep the panel visible until React takes the closing snapshot.
+          event.preventDefault();
+          onClose();
+        }}
+      >
+        <header>
+          <div>
+            <h2>{title}</h2>
+            {subtitle && <span className="muted">{subtitle}</span>}
+          </div>
+          {badge}
+          <button className="plain" aria-label="Close" onClick={onClose}>✕</button>
+        </header>
+        {children}
+      </dialog>
+    </ViewTransition>
   );
 }

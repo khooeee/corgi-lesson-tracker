@@ -73,8 +73,7 @@ input, textarea, select {
 }
 textarea { width: 100%; resize: vertical; }
 
-.app { display: flex; height: 100%; }
-main { flex: 1; min-width: 0; overflow: auto; }
+main { height: 100%; overflow: auto; isolation: isolate; }
 .week {
   --gutter: clamp(12px, 1.6vw, 24px);
   container-type: inline-size;
@@ -120,18 +119,44 @@ main { flex: 1; min-width: 0; overflow: auto; }
 /* Looks like a Gmail message, so it stays light in dark mode. */
 .email-preview { overflow: auto; padding: 16px; border: 1px solid var(--border); border-radius: 8px; background: #ffffff; color: #222222; color-scheme: light; font: 13px/1.5 Arial, sans-serif; }
 
-aside { width: 360px; flex: none; overflow: auto; display: grid; gap: 20px; align-content: start; padding: 20px; background: var(--bg) var(--paper); border-left: 1px solid var(--border); }
-aside header { display: flex; align-items: start; gap: 8px; }
-aside header div { flex: 1; overflow-wrap: anywhere; }
+.side-panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: 360px;
+  height: 100%;
+  margin: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  padding: 20px;
+  color: var(--text);
+  background: var(--bg) var(--paper);
+  border: 0;
+  border-left: 1px solid var(--border);
+  box-shadow: -6px 0 22px rgb(0 0 0 / 16%);
+}
+/* Slide only when the panel opens or closes. Switching classes stays in place. */
+::view-transition-group(side-panel) { animation-duration: 0s; }
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-new(side-panel):only-child { animation: slide-panel .18s ease-out; }
+  ::view-transition-old(side-panel):only-child { animation: slide-panel .14s ease-out reverse; }
+}
+@keyframes slide-panel {
+  from { transform: translateX(100%); }
+}
+.side-panel header { display: flex; align-items: start; gap: 8px; }
+.side-panel header div { flex: 1; overflow-wrap: anywhere; }
 /* Larger than the section titles below it. */
-aside header h2 { font-size: 22px; }
-aside header .badge { max-width: 40%; }
+.side-panel header h2 { font-size: 22px; }
+.side-panel header .badge { max-width: 40%; }
 /* No wider than the panel, however long a link in it is. */
-aside, aside section, .section-body { grid-template-columns: minmax(0, 1fr); }
-aside section, .section-body { display: grid; gap: 8px; }
-aside section > button, .section-body > button, aside > button { justify-self: start; }
+.side-panel, .side-panel section, .section-body { grid-template-columns: minmax(0, 1fr); }
+.side-panel section, .section-body { display: grid; gap: 8px; }
+.side-panel section > button, .section-body > button, .side-panel > button { justify-self: start; }
 /* No padding or gap, so the title bar reaches the edges of the card. */
-aside .section-card { gap: 0; padding: 0; }
+.side-panel .section-card { gap: 0; padding: 0; }
 /* Rounded itself, because hiding the card's overflow would let a short window squash the card. */
 .section-title { border-radius: 11px 11px 0 0; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 8px 12px; background: var(--panel-2); border-bottom: 1px solid var(--border); }
 .section-title h3 { font: bold 15px Georgia, serif; }
