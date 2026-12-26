@@ -2,6 +2,7 @@ import { useContext } from 'react';
 import ball from './art/ball.webp';
 import book from './art/book.webp';
 import flask from './art/flask.webp';
+import globe from './art/globe.webp';
 import goggles from './art/goggles.webp';
 import notes from './art/notes.webp';
 import owl from './art/owl.webp';
@@ -16,6 +17,7 @@ import { SubjectAliases } from './SubjectAliases';
 const subjects: [RegExp, string][] = [
   [/\brobotics\b/i, robot],
   [/\bphilosophy\b/i, owl],
+  [/\bgeography\b/i, globe],
   [/\btriathlon\b/i, sneaker],
   [/\b(piano|keyboard)\b/i, piano],
   [/\b(art|arts|painting|drawing|crafts?)\b/i, palette],
