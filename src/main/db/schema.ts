@@ -112,7 +112,7 @@ export const ADAPTIVE_REVISION = `
   DROP TABLE old_schedules;
 `;
 
-/** Every table in a new database file. */
+/** Every table in a new database file. `reminders` is unused, and can go with the next upgrade. Released versions still need it. */
 export const SCHEMA = `
   ${CLASSES}
   ${SCHEDULES}

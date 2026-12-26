@@ -6,7 +6,6 @@ import { registerHolidayIpc } from './holidays/registerHolidayIpc.ts';
 import { registerLessonIpc } from './lessons/registerLessonIpc.ts';
 import { registerRevisionIpc } from './lessons/registerRevisionIpc.ts';
 import { registerPracticeIpc } from './practices/registerPracticeIpc.ts';
-import { registerReminderIpc } from './reminder/registerReminderIpc.ts';
 
 /** Answers everything the window asks for. `root` is the data folder. */
 export function registerIpc(root: string, stores: Stores, config: ConfigFile): void {
@@ -16,5 +15,4 @@ export function registerIpc(root: string, stores: Stores, config: ConfigFile): v
   registerClassIpc(stores);
   registerPracticeIpc(stores);
   registerHolidayIpc(stores);
-  registerReminderIpc(stores, config);
 }

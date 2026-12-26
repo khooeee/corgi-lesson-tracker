@@ -10,13 +10,11 @@ interface Props {
   onCancel: () => void;
   /** The same as canceling when left out. */
   onSaved?: () => void;
-  /** Beside the buttons to save and cancel. */
-  moreActions?: ReactNode;
   children: ReactNode;
 }
 
 /** Fields in the side panel, with a button to save them, which works once at a time, and one to cancel. */
-export function PanelForm({ action, disabled = false, onSave, onCancel, onSaved = onCancel, moreActions, children }: Props) {
+export function PanelForm({ action, disabled = false, onSave, onCancel, onSaved = onCancel, children }: Props) {
   const [saving, setSaving] = useState(false);
 
   const submit = async () => {
@@ -37,7 +35,6 @@ export function PanelForm({ action, disabled = false, onSave, onCancel, onSaved 
       <div className="actions">
         <button className="primary" disabled={saving || disabled}>{action}</button>
         <button type="button" className="plain" onClick={onCancel}>Cancel</button>
-        {moreActions}
       </div>
     </form>
   );

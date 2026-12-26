@@ -23,9 +23,6 @@ const methods: Record<keyof TrackerApi, true> = {
   editPractice: true,
   removePractice: true,
   setPracticeDay: true,
-  getReminder: true,
-  saveReminder: true,
-  showReminder: true,
 };
 
 const ask = (name: string) => [name, (...args: unknown[]) => ipcRenderer.invoke(name, ...args)] as const;

@@ -8,7 +8,6 @@ import { LessonPanel } from './features/lesson/LessonPanel';
 import { RevisionSession } from './features/lesson/RevisionSession';
 import { AddPracticePanel } from './features/practice/AddPracticePanel';
 import { EditPracticePanel } from './features/practice/EditPracticePanel';
-import { ReminderPanel } from './features/reminder/ReminderPanel';
 import { WeekPage } from './features/week/WeekPage';
 import type { Form } from './form';
 import { PanelHint } from './panel/PanelHint';
@@ -29,7 +28,6 @@ export function App() {
     if (form === 'addClass') return <AddClassPanel week={week} {...panel} />;
     if (form === 'addPractice') return <AddPracticePanel today={week.today} {...panel} />;
     if (form === 'addHoliday') return <AddHolidayPanel key={week.monday} week={week} {...panel} />;
-    if (form === 'reminder') return <ReminderPanel {...panel} />;
     if (form && typeof form === 'object') {
       const practice = week.practices.find(({ practice }) => practice.id === form.editPractice)?.practice;
       if (practice) return <EditPracticePanel key={practice.id} practice={practice} today={week.today} {...panel} />;

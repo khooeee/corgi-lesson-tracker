@@ -10,7 +10,6 @@ import { LockFile } from './main/lock/LockFile.ts';
 import { thisMac } from './main/lock/thisMac.ts';
 import { dataRoot } from './main/paths.ts';
 import { registerIpc } from './main/registerIpc.ts';
-import { startReminders } from './main/reminder/startReminders.ts';
 import { showDevIcon } from './main/showDevIcon.ts';
 import { showWindow } from './main/showWindow.ts';
 
@@ -31,7 +30,6 @@ function start(): void {
   const config = new ConfigFile(path.join(root, 'config.json'));
   registerIpc(root, stores, config);
   createWindow();
-  startReminders(stores, config);
   app.on('second-instance', showWindow);
   app.on('activate', showWindow);
 }
@@ -39,7 +37,7 @@ function start(): void {
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  // On a Mac the app stays open without its window, so the reminder still comes.
+  // On a Mac, apps stay open without a window.
   app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') app.quit();
   });
