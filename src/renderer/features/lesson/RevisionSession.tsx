@@ -21,10 +21,9 @@ interface Props {
   onClose: () => void;
 }
 
-/** Give the learner a chance to recall the lesson before revealing any saved work. */
+/** Show the saved lesson alongside the revision date and rating choices. */
 export function RevisionSession({ lesson, today, save, onLesson, onClose }: Props) {
   const revisedToday = lesson.revisions.at(-1)?.day === today;
-  const [checking, setChecking] = useState(revisedToday);
   const [saving, setSaving] = useState(false);
   const [day, setDay] = useState(revisedToday ? '' : today);
   const alreadyAdded = lesson.revisions.some((revision) => revision.day === day);
@@ -39,38 +38,28 @@ export function RevisionSession({ lesson, today, save, onLesson, onClose }: Prop
 
   return (
     <SidePanel title={lesson.weeklyClass.name} subtitle={`Lesson on ${formatDay(lesson.date)}`} onClose={onClose}>
-      {!checking ? (
-        <section className="card">
-          <h3>What do you remember?</h3>
-          <p>Explain the main idea or try an example without looking at your notes.</p>
-          <button className="primary" onClick={() => setChecking(true)}>Check my answer</button>
-        </section>
-      ) : (
-        <>
-          {!revisedToday && <RevisionMaterials lesson={lesson} save={save} />}
-          <section className="card rating">
-            <label>
-              Revision date
-              <input
-                type="date"
-                min={addDays(lesson.date, 1)}
-                max={today}
-                value={day}
-                onChange={(event) => setDay(event.target.value)}
-              />
-            </label>
-            {alreadyAdded && <small>Already recorded. You can change the rating in the lesson.</small>}
-            {!alreadyAdded && !canRate && <small>Pick a day after the lesson, up to today.</small>}
-            <h3>How did you do from memory?</h3>
-            {ratings.map((rating) => (
-              <button key={rating} disabled={!canRate || saving} onClick={() => void rate(rating)}>
-                <strong>{rating}</strong> {descriptions[rating]}
-              </button>
-            ))}
-          </section>
-        </>
-      )}
-      <button className="link" onClick={onLesson}>View lesson</button>
+      <RevisionMaterials lesson={lesson} save={save} />
+      <section className="card rating">
+        <label>
+          Revision date
+          <input
+            type="date"
+            min={addDays(lesson.date, 1)}
+            max={today}
+            value={day}
+            onChange={(event) => setDay(event.target.value)}
+          />
+        </label>
+        {alreadyAdded && <small>Already recorded. You can change the rating in the lesson.</small>}
+        {!alreadyAdded && !canRate && <small>Pick a day after the lesson, up to today.</small>}
+        <h3>How did you do from memory?</h3>
+        {ratings.map((rating) => (
+          <button key={rating} disabled={!canRate || saving} onClick={() => void rate(rating)}>
+            <strong>{rating}</strong> {descriptions[rating]}
+          </button>
+        ))}
+      </section>
+      <button className="link" onClick={onLesson}>Edit lesson</button>
     </SidePanel>
   );
 }
