@@ -17,9 +17,9 @@ import { useWeek } from './useWeek';
 
 export function App() {
   const [monday, setMonday] = useState<string | null>(null);
-  const [selection, setSelection] = useState<{ key: string; suggested: boolean } | null>(null);
+  const [selection, setSelection] = useState<{ key: string; from: 'week' | 'suggestions' | 'allRevisions' } | null>(null);
   const selectedKey = selection?.key ?? null;
-  const [form, setForm] = useState<Form | 'revise' | null>(null);
+  const [form, setForm] = useState<Form | 'revise' | 'allRevisions' | null>(null);
   const { week, error, save, clearError } = useWeek(monday);
 
   if (!week) return <p className="loading">{error ?? 'Loading…'}</p>;
@@ -41,8 +41,8 @@ export function App() {
     }
     if (selected && (!form || form === 'revise')) {
       const close = () => {
-        if (selection?.suggested) setMonday(null);
-        setForm(null);
+        if (selection?.from !== 'week') setMonday(null);
+        setForm(selection?.from === 'allRevisions' ? 'allRevisions' : null);
         setSelection(null);
       };
       if (form === 'revise' && selected.revision) {
@@ -72,9 +72,12 @@ export function App() {
     return (
       <PanelHint
         week={week}
+        showAll={form === 'allRevisions'}
+        onShowAll={(show) => setForm(show ? 'allRevisions' : null)}
         onRevise={(lesson) => {
-          setForm('revise');
-          setSelection({ key: lessonKey(lesson), suggested: true });
+          // Today's lessons and lessons already revised today open their history instead.
+          setForm(lesson.date === week.today || lesson.last?.day === week.today ? null : 'revise');
+          setSelection({ key: lessonKey(lesson), from: form === 'allRevisions' ? 'allRevisions' : 'suggestions' });
           setMonday(mondayOf(lesson.date));
         }}
       />
@@ -95,11 +98,11 @@ export function App() {
             week={week}
             selectedKey={selectedKey}
             onSelect={(lesson, action) => {
-              setSelection({ key: lessonKey(lesson), suggested: false });
+              setSelection({ key: lessonKey(lesson), from: 'week' });
               setForm(action ?? null);
             }}
             onShowWeek={(day) => {
-              if (form === 'revise') setForm(null);
+              if (form === 'revise' || form === 'allRevisions') setForm(null);
               setSelection(null);
               setMonday(day);
             }}
